@@ -251,7 +251,7 @@ try{const c=localStorage.getItem(RK);if(c&&AC()[c]){loadUser(c);sessionStorage.s
 const KH=k=>({"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
 const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(f)});
 async function ask(){try{const sm=await claude.use("sample");if(sm)return sm}catch(e){}
- if(!getKey()&&!AI_PROXY)throw{message:"AI isn’t available on this site right now."};
+ if(!getKey()&&!AI_PROXY)throw{message:USER?"To use the AI tools, add your own free AI key: tap the 🔑 button at the top (or the “Your AI” card on Home) for a step-by-step guide.":"To use the AI tools, sign in (or sign up) first, then tap the 🔑 button to add your own free AI key. The guide walks you through it."};
  const f=async(p,o={})=>{const t=await gen(p,o.images);if(o.onText)o.onText({text:t});return{text:t}};
  f.json=async p=>JSON.parse((await gen(p+"\nReturn ONLY JSON.")).replace(/```json|```/g,"").trim());f.limits=async()=>({images:true});return f}
 CM.push({l:"sign out / switch account",f:signOut},{l:"my own ai key (guide)",f:keyOpen});
@@ -310,7 +310,7 @@ function iaR(){S.ia=S.ia||{};const up=[];let h="";SUBS.forEach((s,i)=>{const a=S
  up.sort();$("iaup").innerHTML=up.length?up.slice(0,6).map(([d,s,t])=>{const n=Math.ceil((pd(d)-new Date().setHours(0,0,0,0))/864e5);return`<div class="row"><span class="pill">${n<0?-n+"d overdue":n==0?"today":n+"d"}</span> ${s}: ${esc(t)}</div>`}).join(""):'<span class="mu">Add due dates to items and the nearest ones show here.</span>';$("ial").innerHTML=h}
 const _rd2=render;render=function(){_rd2();iaR();lkR()};CM.push({l:"edit syllabus",f:editSyl});
 function bfS(i,v){S.marks=S.marks||{};if(v==="")delete S.marks[SUBS[i]];else S.marks[SUBS[i]]=Math.max(0,Math.min(100,+v));save();bfR()}
-let AI_PROXY="/api/ai";/* paste your deployed proxy URL here, e.g. https://icse-ai.yourname.workers.dev */
+let AI_PROXY="";/* paste your deployed proxy URL here, e.g. https://icse-ai.yourname.workers.dev */
 const gen=(p,i)=>getKey()||!AI_PROXY?viaKey(p,i):viaProxy(p,i);
 async function viaProxy(p,imgs){const im=[];if((imgs||[]).reduce((a,f)=>a+f.size,0)>3e6)throw{message:"Photos are too large (max 3 MB in total). Use a smaller photo."};for(const f of imgs||[]){im.push({mime:f.type,data:await b64(f)})}
  let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);try{r=await fetch(AI_PROXY,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json"},body:JSON.stringify({prompt:p,images:im})})}catch(e){throw{message:e&&e.name=="AbortError"?"The AI took too long. Try fewer chapters or marks.":"Couldn’t reach the AI service. Check your connection and try again."}}finally{clearTimeout(to)}let j={};if(r.status==404)throw{message:"The AI service isn’t set up on this site yet."};try{j=await r.json()}catch(e){}
@@ -344,7 +344,7 @@ let kt=null;
 function keyDlg(v){let d=$("kd");
  if(!d){d=document.createElement("div");d.id="kd";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Use your own AI key");d.style.cssText="position:fixed;inset:0;background:#000c;z-index:70;display:none;place-items:start center;padding:4vh 12px;overflow:auto";
   d.innerHTML='<div class="pbox" style="padding:16px;max-height:92vh;overflow:auto;width:min(680px,96vw)"><h2>Use your own AI key <span class="mu">(optional)</span></h2>'+
-  '<p class="mu">The site’s free AI has a shared daily limit. A free Google Gemini key of your own gives you your own quota. Your key is saved only in this browser, for this account, and goes straight from your browser to Google. We never see it.</p>'+
+  '<p class="mu">The AI tools need your own free Google Gemini key, so you get your own quota and the site never pays for or sees your usage. Your key is saved only in this browser, for this account, and goes straight from your browser to Google. We never see it.</p>'+
   '<h3>Step by step</h3><ol style="padding-left:22px;line-height:1.7">'+
   '<li><b>Under 18?</b> Do this with a parent or guardian. Google’s developer terms are written for adults, so a parent should create the key on their Google account.</li>'+
   '<li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a> in a new tab and sign in with a Google account.</li>'+
@@ -382,7 +382,7 @@ async function keyTest(){const k=$("ki").value.trim(),s=$("ks");s.style.color=""
   s.style.color="var(--ac)";s.textContent="● CONNECTED ("+(g?"Gemini":"Claude")+"). Your requests now use your key.";kbUpdate()}
  catch(e){s.textContent="Couldn’t reach "+(g?"Google":"Anthropic")+". Check your connection and try again."}}
 function kbUpdate(){const b=$("kb");if(b)b.style.display=USER?"":"none";const e=$("aist");if(!e)return;const k=getKey();
- e.textContent=!USER?"You’re using the site’s free AI, which has a shared daily limit. Sign in to add your own key.":k?"● Using your own "+(/^AIza/.test(k)?"Gemini":"Claude")+" key (your own quota).":"Using the site’s free AI (shared daily limit). You can add your own free key for your own quota."}
+ e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^AIza/.test(k)?"Gemini":"Claude")+" key. It stays in this browser only.":"AI tools are off until you add your own free key. It takes about 2 minutes with the guide."}
 const _rd5=render;render=function(){_rd5();kbUpdate()};
 try{localStorage.removeItem(KEYK)}catch(e){}
 addEventListener("keydown",e=>{if(e.key!="Escape")return;["sd","ed","lg"].forEach(i=>{const d=$(i);if(d)d.remove()});const k=$("kd");if(k)k.style.display="none";palette(false)});
