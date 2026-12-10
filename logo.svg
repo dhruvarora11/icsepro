@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ICSE PRO logo">
+<defs>
+<filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="s" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.2" fill="#39ff14" opacity=".13"/></pattern>
+<clipPath id="c"><path d="M10 2h44l8 8v44l-8 8H10l-8-8V10z"/></clipPath>
+</defs>
+<path d="M10 2h44l8 8v44l-8 8H10l-8-8V10z" fill="#030504"/>
+<g clip-path="url(#c)"><rect width="64" height="64" fill="url(#s)"/></g>
+<path d="M10 2h44l8 8v44l-8 8H10l-8-8V10z" fill="none" stroke="#39ff14" stroke-width="2" filter="url(#g)"/>
+<g fill="none" stroke="#39ff14" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" filter="url(#g)">
+<path d="M17 16v32M12 16h10M12 48h10"/>
+<path d="M32 48V16h12a8 8 0 0 1 0 16H32"/>
+</g>
+<path d="M6 56h10M48 8h10" stroke="#39ff14" stroke-width="1.5" opacity=".7"/>
+</svg>
