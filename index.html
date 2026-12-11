@@ -472,7 +472,7 @@ function bfR(){const M=S.marks=S.marks||{},gm=GR.flatMap(g=>g[1]),names=GR.filte
  $("bfo").innerHTML=h}
 const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GU=m=>"https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
 async function viaKey(p,imgs){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
- if(/^AIza/.test(k)){const parts=[];for(const f of imgs||[])parts.push({inline_data:{mime_type:f.type,data:await b64(f)}});parts.push({text:p});
+ if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[])parts.push({inline_data:{mime_type:f.type,data:await b64(f)}});parts.push({text:p});
   for(const m of GM){let r;try{r=await fetch(GU(m),{method:"POST",headers:GH(k),body:JSON.stringify({contents:[{parts}]})})}catch(e){throw{message:"Couldn’t reach Google. Check your connection and try again."}}
    if(r.status==404)continue;
    if(r.status==429)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
@@ -492,10 +492,10 @@ function keyDlg(v){let d=$("kd");
   '<li><b>Under 18?</b> Do this with a parent or guardian. Google’s developer terms are written for adults, so a parent should create the key on their Google account.</li>'+
   '<li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a> in a new tab and sign in with a Google account.</li>'+
   '<li>Click <b>Get API key</b> (in the left menu), then <b>Create API key</b>. If it asks for a project, choose <b>Create API key in new project</b>. Google may label the buttons slightly differently over time.</li>'+
-  '<li>Copy the key. It is one long line of letters and numbers that starts with <code>AIza</code>.</li>'+
+  '<li>Copy the key. It is one long line of letters and numbers that starts with <code>AQ.</code> (older keys start with <code>AIza</code>; both work).</li>'+
   '<li>Come back to this tab and paste it in the box below. It tests itself and shows <b>● CONNECTED</b>.</li>'+
   '<li>Try Practice → Generate. Your requests now use your own key.</li></ol>'+
-  '<div class="row"><input id="ki" type="password" placeholder="Paste your key here (starts with AIza)" autocomplete="off" spellcheck="false" aria-label="API key" style="flex:1;min-width:200px"><button id="ksh" type="button">Show</button></div>'+
+  '<div class="row"><input id="ki" type="password" placeholder="Paste your key here (starts with AQ. or AIza)" autocomplete="off" spellcheck="false" aria-label="API key" style="flex:1;min-width:200px"><button id="ksh" type="button">Show</button></div>'+
   '<div id="ks" class="mu" role="status" style="margin:4px 0 10px"></div>'+
   '<div class="row"><button id="krm" type="button">Remove key</button><button id="kcl" type="button" class="p">Close</button></div>'+
   '<h3>Keep it safe</h3><ul style="padding-left:22px;line-height:1.6"><li>Never share your key or post screenshots of it. Anyone who has it can use your quota.</li>'+
@@ -531,7 +531,7 @@ async function keyTest(){const k=$("ki").value.trim().replace(/^["']|["']$/g,"")
  if(r.status==429||r.status>=500){save("Google is busy or your free quota is used up right now, so I couldn’t fully check it, but I saved it. Try Practice in a minute.");return}
  s.textContent="✗ "+nm+" answered "+r.status+(msg?": "+msg:"")+". "+(r.status==403?"The key may be restricted, or "+nm+" isn’t available in your region or for this key.":"Check the key and try again.")}
 function kbUpdate(){const b=$("kb");if(b)b.style.display=USER?"":"none";const e=$("aist");if(!e)return;const k=getKey();
- e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^AIza/.test(k)?"Gemini":"Claude")+" key. It stays in this browser only.":"AI tools are off until you add your own free key. It takes about 2 minutes with the guide."}
+ e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^sk-ant-/.test(k)?"Claude":"Gemini")+" key. It stays in this browser only.":"AI tools are off until you add your own free key. It takes about 2 minutes with the guide."}
 const _rd5=render;render=function(){_rd5();kbUpdate()};
 try{localStorage.removeItem(KEYK)}catch(e){}
 addEventListener("keydown",e=>{if(e.key!="Escape")return;["sd","ed","lg"].forEach(i=>{const d=$(i);if(d)d.remove()});const k=$("kd");if(k)k.style.display="none";palette(false)});
