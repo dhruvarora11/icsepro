@@ -182,6 +182,26 @@ a{color:var(--ac3)}
 .pg.on>.card:nth-child(7),.pg.on>.stats>.stat:nth-child(7){animation-delay:360ms}
 .pg.on>.card:nth-child(8),.pg.on>.stats>.stat:nth-child(8){animation-delay:420ms}
 
+
+.think{display:grid;grid-template-columns:auto 1fr;gap:16px 20px;align-items:center;padding:18px;border-radius:18px;background:var(--glass),rgba(255,255,255,.03);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);box-shadow:0 0 40px -18px color-mix(in srgb,var(--ac) 70%,transparent)}
+.orb{position:relative;width:66px;height:66px;display:grid;place-items:center;font-size:26px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--ac);animation:orb 1.2s linear infinite}
+.orb i:nth-child(2){inset:7px;border-top-color:var(--ac3);animation-duration:1.7s;animation-direction:reverse}
+.orb i:nth-child(3){inset:14px;border-top-color:var(--ac4);animation-duration:2.3s}
+.orb b{animation:pulse 1.6s ease-in-out infinite;filter:drop-shadow(0 0 8px var(--ac))}
+@keyframes orb{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.25) rotate(12deg)}}
+.tk-msg{font:400 20px var(--fd);letter-spacing:.06em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .25s}
+.tk-dots{display:inline-flex;gap:5px;margin:6px 0 2px}.tk-dots s{width:8px;height:8px;border-radius:50%;background:var(--ac);animation:dot 1s ease-in-out infinite}
+.tk-dots s:nth-child(2){animation-delay:.15s;background:var(--ac3)}.tk-dots s:nth-child(3){animation-delay:.3s;background:var(--ac4)}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-7px);opacity:1}}
+.tk-sub{font-size:12px}
+.tk-lines{grid-column:1/-1;display:grid;gap:9px}
+.tk-lines u{display:block;height:11px;border-radius:99px;text-decoration:none;background:linear-gradient(90deg,rgba(255,255,255,.05) 20%,color-mix(in srgb,var(--ac) 35%,transparent) 50%,rgba(255,255,255,.05) 80%);background-size:300% 100%;animation:sk 1.6s linear infinite}
+.tk-lines u:nth-child(1){width:92%}.tk-lines u:nth-child(2){width:78%;animation-delay:.2s}.tk-lines u:nth-child(3){width:86%;animation-delay:.4s}.tk-lines u:nth-child(4){width:52%;animation-delay:.6s}
+@keyframes sk{to{background-position:-300% 0}}
+#thk{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg) 84%,#fff 5%);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);backdrop-filter:blur(14px);box-shadow:0 14px 34px -10px color-mix(in srgb,var(--ac) 60%,#000);animation:rise .35s both}
+#thk[hidden]{display:none}#thk .orb{width:30px;height:30px;font-size:13px}#thk .orb i{border-width:2px}#thk .orb i:nth-child(2){inset:4px}#thk .orb i:nth-child(3){display:none}
+#thk .tk-msg{font-size:15px}#thk .tk-sec{color:var(--mu);font-size:12px;font-variant-numeric:tabular-nums}
 html[data-lite=on] #bgfx{display:none}html[data-lite=on] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-duration:.01s!important}
 #ts{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:#0009;backdrop-filter:blur(5px);animation:rise .3s both}
 #ts .pbox{padding:22px;width:min(520px,94vw);max-height:92vh;overflow:auto}
@@ -344,12 +364,12 @@ function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(
 function tDone(){const t=S.tasks[S.cur];if(!t)return;fin({clientX:innerWidth/2,clientY:300},S.cur);if(!S.tasks[S.cur].d)fin({clientX:0,clientY:0},S.cur);tReset();$("doneBtn").style.display="none";$("tl").textContent="Free focus session";go("plan")}
 $("fm").onchange=$("bm").onchange=()=>{if(!T.run)tReset()};
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-async function stream(el,prompt,opts={}){el.classList.remove("mu");el.textContent="⏳ Thinking…";let out="";
+async function stream(el,prompt,opts={}){el.classList.remove("mu");if(window.thinkHTML){el.innerHTML=thinkHTML(prompt);window.thinkInline=1}else el.textContent="⏳ Thinking…";let out="";
  try{const sm=await ask();const r=await sm(prompt,{cache:false,modelTier:"complex",...opts,onText:({text})=>{out=text;el.innerHTML=fmt(text)}});out=r.text;el.innerHTML=fmt(out)+(r.truncated?`<p class="warn">Cut off. Try fewer chapters or marks.</p>`:"")}
- catch(e){el.innerHTML=`<span class="warn">${esc(e.message||"Something went wrong.")}</span>`}return out}
+ catch(e){el.innerHTML=`<span class="warn">${esc(e.message||"Something went wrong.")}</span>`}finally{window.thinkInline=0}return out}
 async function genQ(){const s=SUBS[QS],c=$("qc").value.trim(),d=DIF[QD][0],k=$("qk").value;if(!c){toast("Enter at least one chapter");return}
  const b=`You are an expert ICSE Class 10 (CISCE) ${s} paper-setter. Draw on recurring patterns, question types, command words, mark weightage and frequently repeated questions from past ICSE board papers over the decades and typical school pre-board papers. Chapter(s): ${c}. Difficulty: ${d} (Easy = direct recall; Moderate = standard board level; Difficult = multi-step application; Boss level = toughest, tricky twists, HOTS, combined concepts, what separates 95%+ scorers). Follow the current ICSE Class 10 syllabus and style for ${s}.`;
- const o=await stream($("qo"),QM=="p"?`${b}\nCreate a complete model paper of ${k} marks: header (subject, suggested time, max marks), general instructions, ICSE-style sections (compulsory Section A, choice-based Section B), marks in brackets for every question and sub-part. No answers. Tag questions that echo commonly asked past-paper questions "(PYQ-style)".`:`${b}\nGenerate about ${k} marks of practice questions (varied: MCQ, short, long, numerical/diagram where relevant), marks in brackets, grouped by chapter. Then add a short "Examiner’s notes" list of what ICSE usually tests here. No answers.`);
+ const o=await stream($("qo"),QM=="p"?`${b}\nCreate a complete model paper of ${k} marks: header (subject, suggested time, max marks), general instructions, ICSE-style sections (compulsory Section A, choice-based Section B), marks in brackets for every question and sub-part. No answers. Tag questions that echo commonly asked past-paper questions "(PYQ-style)". Output only the paper, with no introduction or closing remarks.`:`${b}\nGenerate about ${k} marks of practice questions (varied: MCQ, short, long, numerical/diagram where relevant), marks in brackets, grouped by chapter. Then add a short "Examiner’s notes" list of what ICSE usually tests here. No answers.`);
  if(o&&!o.startsWith("⏳")){S.hist.unshift({n:`${s} · ${c.slice(0,40)} · ${d}`,t:QM=="p"?"Paper":"Qs",o});S.hist=S.hist.slice(0,10);save();$("hist").innerHTML=""}render()}
 function loadH(i){$("qo").classList.remove("mu");$("qo").innerHTML=fmt(S.hist[i].o)}
 function cp(id){navigator.clipboard.writeText($(id).innerText).then(()=>toast("Copied 📋"),()=>toast("Couldn’t copy"))}
@@ -395,7 +415,7 @@ const KH=k=>({"content-type":"application/json","x-api-key":k,"anthropic-version
 const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(f)});
 async function ask(){try{const sm=await claude.use("sample");if(sm)return sm}catch(e){}
  if(!getKey()&&!AI_PROXY)throw{message:USER?"To use the AI tools, add your own free AI key: tap the 🔑 button at the top (or the “Your AI” card on Home) for a step-by-step guide.":"To use the AI tools, sign in (or sign up) first, then tap the 🔑 button to add your own free AI key. The guide walks you through it."};
- const f=async(p,o={})=>{const t=await gen(p,o.images);if(o.onText)o.onText({text:t});return{text:t}};
+ const f=async(p,o={})=>{const t=await gen(p,o.images,o.onText?(x=>o.onText({text:x})):null);if(o.onText)o.onText({text:t});return{text:t}};
  f.json=async p=>JSON.parse((await gen(p+"\nReturn ONLY JSON.")).replace(/```json|```/g,"").trim());f.limits=async()=>({images:true});return f}
 CM.push({l:"sign out / switch account",f:signOut},{l:"my own ai key (guide)",f:keyOpen});
 const SYL={"Physics":"Force|Work, Power and Energy|Machines|Refraction of Light at Plane Surfaces|Refraction through Lens|Spectrum|Sound|Current Electricity|Household Circuits|Electro-magnetism|Calorimetry|Radioactivity",
@@ -454,7 +474,8 @@ function iaR(){S.ia=S.ia||{};const up=[];let h="";SUBS.forEach((s,i)=>{const a=S
 const _rd2=render;render=function(){_rd2();iaR();lkR()};CM.push({l:"edit syllabus",f:editSyl});
 function bfS(i,v){S.marks=S.marks||{};if(v==="")delete S.marks[SUBS[i]];else S.marks[SUBS[i]]=Math.max(0,Math.min(100,+v));save();bfR()}
 let AI_PROXY="";/* paste your deployed proxy URL here, e.g. https://icse-ai.yourname.workers.dev */
-const gen=(p,i)=>getKey()||!AI_PROXY?viaKey(p,i):viaProxy(p,i);
+const gen0=(p,i,cb)=>getKey()||!AI_PROXY?viaKey(p,i,cb):viaProxy(p,i);
+const gen=async(p,i,cb)=>{window.thinkOn&&thinkOn(p);try{return await gen0(p,i,cb)}finally{window.thinkOff&&thinkOff()}};
 async function viaProxy(p,imgs){const im=[];if((imgs||[]).reduce((a,f)=>a+f.size,0)>3e6)throw{message:"Photos are too large (max 3 MB in total). Use a smaller photo."};for(const f of imgs||[]){im.push({mime:f.type,data:await b64(f)})}
  let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);try{r=await fetch(AI_PROXY,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json"},body:JSON.stringify({prompt:p,images:im})})}catch(e){throw{message:e&&e.name=="AbortError"?"The AI took too long. Try fewer chapters or marks.":"Couldn’t reach the AI service. Check your connection and try again."}}finally{clearTimeout(to)}let j={};if(r.status==404)throw{message:"The AI service isn’t set up on this site yet."};try{j=await r.json()}catch(e){}
  if(r.status==429)throw{message:j.error||"Daily free limit reached. Try again tomorrow."};if(!r.ok)throw{message:j.error||"AI service error ("+r.status+")"};return j.text}
@@ -470,14 +491,23 @@ function bfR(){const M=S.marks=S.marks||{},gm=GR.flatMap(g=>g[1]),names=GR.filte
   const out=ent.filter(x=>!top.includes(x));if(out.length)h+=`<p class="mu">Not counted: ${out.map(x=>x[0]+" ("+x[1]+")").join(", ")}</p>`;if(!comp)h+='<p class="warn">Enter marks for your compulsory subject so it counts.</p>';
   const t=+S.bft;if(t>0){const need=t*5-sum,sl=5-n;h+=sl>0?`<p>To reach ${t}%, you need an average of <b>${(need/sl).toFixed(1)}</b> in the other ${sl} counted subject${sl>1?"s":""}.</p>`:`<p>${need<=0?"✓ You’re at or above your target.":"You’re <b>"+need.toFixed(0)+"</b> marks short of your target across the five."}</p>`}}
  $("bfo").innerHTML=h}
-const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GU=m=>"https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
-async function viaKey(p,imgs){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
+const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GB="https://generativelanguage.googleapis.com/v1beta/models/",GU=m=>GB+m+":generateContent",GS=m=>GB+m+":streamGenerateContent?alt=sse",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
+const GT=m=>m.startsWith("gemini-2.5")?{thinkingBudget:0}:{thinkingLevel:"low"};
+async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
  if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[])parts.push({inline_data:{mime_type:f.type,data:await b64(f)}});parts.push({text:p});
-  for(const m of GM){let r;try{r=await fetch(GU(m),{method:"POST",headers:GH(k),body:JSON.stringify({contents:[{parts}]})})}catch(e){throw{message:"Couldn’t reach Google. Check your connection and try again."}}
+  const call=(m,th)=>fetch(cb?GS(m):GU(m),{method:"POST",headers:GH(k),body:JSON.stringify({contents:[{parts}],generationConfig:th?{thinkingConfig:GT(m)}:{}})});
+  for(const m of GM){let r;try{r=await call(m,true);if(r.status==400)r=await call(m,false)}catch(e){throw{message:"Couldn’t reach Google. Check your connection and try again."}}
    if(r.status==404)continue;
    if(r.status==429)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
    if(r.status==400||r.status==403)throw{message:"Gemini rejected your key or the request. Check the key in 🔑."};if(!r.ok)throw{message:"Gemini error "+r.status};
-   const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("");if(!t)throw{message:"Gemini returned no text. Try rephrasing."};return t}
+   const tx=j=>(((((j.candidates||[])[0]||{}).content||{}).parts)||[]).map(x=>x.text||"").join("");
+   if(!cb){const t=tx(await r.json());if(!t)throw{message:"Gemini returned no text. Try rephrasing."};return t}
+   const rd=r.body.getReader(),dc=new TextDecoder();let buf="",acc="",lt=0;
+   try{for(;;){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
+    while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln.slice(0,5)!="data:")continue;const d=ln.slice(5).trim();if(!d)continue;
+     try{const add=tx(JSON.parse(d));if(add){acc+=add;const n=Date.now();if(n-lt>120){lt=n;cb(acc)}}}catch(e){}}}}
+   catch(e){if(!acc)throw{message:"The connection to Google dropped. Please try again."}}
+   if(!acc)throw{message:"Gemini returned no text. Try rephrasing."};return acc}
   throw{message:"No Gemini model is available for this key."}}
  const c=[];for(const f of imgs||[])c.push({type:"image",source:{type:"base64",media_type:f.type,data:await b64(f)}});c.push({type:"text",text:p});
  let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:KH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:8000,messages:[{role:"user",content:c}]})})}catch(e){throw{message:"Couldn’t reach Anthropic. Check your connection and try again."}}
@@ -558,6 +588,19 @@ applySubs();adInit();render();go("home");initDB();bootInit();aria();if(PG.some(x
 (function(){
 "use strict";
 var RM=matchMedia("(prefers-reduced-motion:reduce)").matches,R=document.documentElement;
+/* "AI is thinking" animation */
+var TM={paper:["Reading your chapters","Recalling past-paper patterns","Balancing the marks","Writing Section A","Writing Section B","Polishing the wording"],key:["Reading the paper","Working out each answer","Checking the marking scheme","Formatting the answer key"],plan:["Looking at your syllabus","Counting the days left","Sorting your tasks"],gen:["Thinking","Reading your request","Putting it together","Almost there"]};
+function tKind(p){p=String(p||"");return /model paper|paper of/i.test(p)?"paper":/answer key|marking scheme/i.test(p)?"key":/syllabus|plan/i.test(p)&&/JSON/.test(p)?"plan":"gen"}
+var tT=0,tS=0,tK="gen",tI=0,tN=0;
+function tTick(){var el=Math.round((Date.now()-tS)/1000),m=TM[tK];if(el>0&&el%3==0&&el!=tN){tN=el;tI=(tI+1)%m.length}
+  document.querySelectorAll(".tk-msg").forEach(function(x){x.textContent=m[tI]+"…"});
+  document.querySelectorAll(".tk-sec").forEach(function(x){x.textContent=el+"s"})}
+window.thinkHTML=function(p){tK=tKind(p);tI=0;return '<div class="think" role="status" aria-live="polite"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><b>✨</b></div><div><div class="tk-msg">'+TM[tK][0]+'…</div><div class="tk-dots" aria-hidden="true"><s></s><s></s><s></s></div><div class="mu tk-sub">'+(tK=="paper"?"Papers usually take 10 to 40 seconds. ":"")+'<span class="tk-sec">0s</span></div></div><div class="tk-lines" aria-hidden="true"><u></u><u></u><u></u><u></u></div></div>'};
+window.thinkOn=function(p){tK=tKind(p);tI=0;tS=Date.now();tN=0;clearInterval(tT);tT=setInterval(tTick,500);
+  setTimeout(function(){if(!tT||window.thinkInline||document.getElementById("thk"))return;var d=document.createElement("div");d.id="thk";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+   d.innerHTML='<div class="orb" aria-hidden="true"><i></i><i></i><b>✨</b></div><span class="tk-msg">'+TM[tK][0]+'…</span><span class="tk-sec">0s</span>';document.body.appendChild(d)},350)};
+window.thinkOff=function(){clearInterval(tT);tT=0;var d=document.getElementById("thk");if(d)d.remove()};
+
 var THEMES=[["aurora","Aurora","#a78bfa,#22d3ee,#f472b6"],["sunset","Sunset","#ff8a5b,#ff4d8d,#ffc857"],["ocean","Ocean","#22d3ee,#3b82f6,#34d399"],["candy","Candy","#ff6ad5,#8b7bff,#5cf2ff"],["matrix","Matrix","#39ff14,#00e5a0,#c6ff00"],["amber","Amber","#ffb000,#ff6a00,#ffe066"]];
 var UK="icse_ui",P={theme:"aurora",bg:"on",tilt:"on",lite:"off",custom:""};
 try{var s=JSON.parse(localStorage.getItem(UK)||"{}");for(var k in s)if(k in P)P[k]=String(s[k])}catch(e){}
