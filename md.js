@@ -175,6 +175,42 @@ function drawPie(g){
   return svgWrap(W,H,b,g.title||"Pie chart");
 }
 
+
+/* geometry figures: the app computes the construction, the AI only describes it */
+function drawGeo(g){
+  var P={},C=[],NM=[],S=[];
+  Object.keys(g.pts||{}).forEach(function(k){P[k]=[num(g.pts[k][0],0),num(g.pts[k][1],0)];NM.push(k)});
+  function pt(v){if(Array.isArray(v))return [num(v[0],0),num(v[1],0)];if(P[v])return P[v];throw 0}
+  (g.circles||[]).slice(0,6).forEach(function(c){C.push({c:pt(c.c),r:Math.abs(num(c.r,1)),n:c.l})});
+  function dirv(d){if(d.length==2&&typeof d[0]=="string"){var a=pt(d[0]),b=pt(d[1]);return [b[0]-a[0],b[1]-a[1]]}return [num(d[0],1),num(d[1],0)]}
+  (g.ops||[]).slice(0,40).forEach(function(o){
+    var k=o.op,c;
+    if(k=="inter"){var A=C[o.circles[0]],B=C[o.circles[1]],dx=B.c[0]-A.c[0],dy=B.c[1]-A.c[1],d=Math.hypot(dx,dy),a=(A.r*A.r-B.r*B.r+d*d)/(2*d),h2=A.r*A.r-a*a;if(h2<0||!d)throw 0;var h=Math.sqrt(h2),ux=dx/d,uy=dy/d,mx=A.c[0]+a*ux,my=A.c[1]+a*uy;
+      P[o.names[0]]=[mx-h*uy,my+h*ux];P[o.names[1]]=[mx+h*uy,my-h*ux];NM.push(o.names[0],o.names[1])}
+    else if(k=="tangent"){c=C[o.circle];var F=pt(o.from),th=Math.atan2(F[1]-c.c[1],F[0]-c.c[0]),dd=Math.hypot(F[0]-c.c[0],F[1]-c.c[1]);if(dd<=c.r)throw 0;var al=Math.acos(c.r/dd)*(o.side<0?-1:1);
+      P[o.name]=[c.c[0]+c.r*Math.cos(th+al),c.c[1]+c.r*Math.sin(th+al)];NM.push(o.name)}
+    else if(k=="oncircle"){c=C[o.circle];var an=num(o.angle,0)*Math.PI/180;P[o.name]=[c.c[0]+c.r*Math.cos(an),c.c[1]+c.r*Math.sin(an)];NM.push(o.name)}
+    else if(k=="linecircle"){c=C[o.circle];var F2=pt(o.from),dv=dirv(o.dir),dd2=dv[0]*dv[0]+dv[1]*dv[1],t=-2*((F2[0]-c.c[0])*dv[0]+(F2[1]-c.c[1])*dv[1])/dd2;P[o.name]=[F2[0]+t*dv[0],F2[1]+t*dv[1]];NM.push(o.name)}
+    else if(k=="mid"){var a1=pt(o.of[0]),b1=pt(o.of[1]);P[o.name]=[(a1[0]+b1[0])/2,(a1[1]+b1[1])/2];NM.push(o.name)}
+    else if(k=="online"){var a2=pt(o.a),b2=pt(o.b),tt=num(o.t,0.5);P[o.name]=[a2[0]+tt*(b2[0]-a2[0]),a2[1]+tt*(b2[1]-a2[1])];NM.push(o.name)}
+    else throw 0;
+  });
+  var all=[];C.forEach(function(c){all.push([c.c[0]-c.r,c.c[1]-c.r],[c.c[0]+c.r,c.c[1]+c.r])});NM.forEach(function(n){all.push(P[n])});
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+  if(!isFinite(x0))throw 0;
+  var W=460,H=400,M=34,sc=Math.min((W-2*M)/((x1-x0)||1),(H-2*M)/((y1-y0)||1)),ox=(W-sc*(x1-x0))/2,oy=(H-sc*(y1-y0))/2;
+  function X(x){return ox+(x-x0)*sc}function Y(y){return H-oy-(y-y0)*sc}
+  var b="";
+  C.forEach(function(c){b+='<circle cx="'+r2(X(c.c[0]))+'" cy="'+r2(Y(c.c[1]))+'" r="'+r2(c.r*sc)+'" stroke-width="2"/>'});
+  (g.segs||[]).slice(0,40).forEach(function(s){var a=pt(s[0]),c2=pt(s[1]);b+='<line x1="'+r2(X(a[0]))+'" y1="'+r2(Y(a[1]))+'" x2="'+r2(X(c2[0]))+'" y2="'+r2(Y(c2[1]))+'" stroke-width="2"'+(s[2]=="dash"?' stroke-dasharray="6 4"':"")+'/>'});
+  var cx=(x0+x1)/2,cy=(y0+y1)/2;
+  NM.forEach(function(n){if(n[0]=="_")return;var q=P[n],qx=X(q[0]),qy=Y(q[1]),vx=qx-X(cx),vy=qy-Y(cy),m=Math.hypot(vx,vy)||1;
+    b+='<circle cx="'+r2(qx)+'" cy="'+r2(qy)+'" r="3.4" fill="#111" stroke="none"/>'+lbl(qx+vx/m*14,qy+vy/m*14+4,n,"middle",'class="pl"')});
+  (g.circles||[]).slice(0,6).forEach(function(c,i){if(c.cl){var q=C[i].c;b+='<circle cx="'+r2(X(q[0]))+'" cy="'+r2(Y(q[1]))+'" r="2.6" fill="#111" stroke="none"/>'+lbl(X(q[0])+8,Y(q[1])+16,c.cl,"start",'class="pl"')}});
+  if(g.title)b+=lbl(W/2,18,g.title,"middle",'class="ft"');
+  return svgWrap(W,H,b,g.title||"Geometry figure");
+}
+
 function drawGraph(src){
   var g;try{g=JSON.parse(src)}catch(e){return null}
   if(!g||typeof g!="object")return null;
@@ -183,6 +219,7 @@ function drawGraph(src){
     if(t=="numberline")return drawNumberLine(g);
     if(t=="bars"||t=="hist")return drawBars(g);
     if(t=="pie")return drawPie(g);
+    if(t=="geo")return drawGeo(g);
     return drawCoord(g);
   }catch(e){return null}
 }
