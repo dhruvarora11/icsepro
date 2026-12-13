@@ -220,6 +220,8 @@ function drawGraph(src){
     if(t=="bars"||t=="hist")return drawBars(g);
     if(t=="pie")return drawPie(g);
     if(t=="geo")return drawGeo(g);
+    if(t=="std"&&window.MDF)return MDF.std(g);
+    if(t=="ray"&&window.MDF)return MDF.ray(g);
     return drawCoord(g);
   }catch(e){return null}
 }
@@ -260,7 +262,7 @@ function figure(kind,src,done){
   if(!done)return '<div class="fig fig-wait">✎ Drawing figure…</div>';
   var k=kind+src;if(fcache[k])return fcache[k];
   var s=kind=="graph"?drawGraph(src):safeSVG(src);
-  var h=s?'<div class="fig">'+s+'</div>':'<div class="fig fig-wait">[figure could not be drawn]</div>';
+  var wv=s&&/viewBox="-?[\d.]+ 0 ([\d.]+)/.exec(s);var h=s?'<div class="fig'+(wv&&+wv[1]>640?' wide':'')+'">'+s+'</div>':'<div class="fig fig-wait">[figure could not be drawn]</div>';
   if(Object.keys(fcache).length>200)fcache={};
   return fcache[k]=h;
 }
