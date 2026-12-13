@@ -226,5 +226,46 @@ function drawRay(g){
   if(!bl)b+='<text x="'+r2(X(ix)-4)+'" y="'+(cy+(iy>0?36:-(Math.abs(iy)*sc)-18))+'" class="pl">'+(g.imgname||"Image")+'</text>';
   return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ray diagram for a '+(convex?"convex":"concave")+' lens">'+b+'</svg>';
 }
-window.MDF={std:drawStd,ray:drawRay,parts:function(n){return D[n]?Object.keys(D[n].parts):null}};
+
+/* ---------- circuit diagrams (computed layout) ---------- */
+function drawCircuit(g){
+  var items=(g.items||[]).slice(0,8),cellL=g.cell||"",rr=g.r||"";
+  var X0=70,top=70,STEP=96,svg='',x=X0,maxBr=1;
+  function lbl(x,y,t,a){return '<text x="'+r2(x)+'" y="'+r2(y)+'" text-anchor="'+(a||"middle")+'" class="pl" style="font-size:12px">'+esc(t)+'</text>'}
+  function sym(it,cx,cy){ // draws element centred at cx,cy on a horizontal wire; returns svg
+    var k=String(it),t="",n=k.indexOf(":");if(n>0){t=k.slice(n+1);k=k.slice(0,n)}
+    var w=26,o='<line x1="'+(cx-STEP/2+8)+'" y1="'+cy+'" x2="'+(cx-w)+'" y2="'+cy+'"/><line x1="'+(cx+w)+'" y1="'+cy+'" x2="'+(cx+STEP/2-8)+'" y2="'+cy+'"/>';
+    if(k=="res")o+='<polyline points="'+(cx-w)+','+cy+' '+(cx-w+5)+','+(cy-8)+' '+(cx-w+14)+','+(cy+8)+' '+(cx-w+23)+','+(cy-8)+' '+(cx-w+32)+','+(cy+8)+' '+(cx-w+41)+','+(cy-8)+' '+(cx+w)+','+cy+'" fill="none"/>'+lbl(cx,cy-16,t);
+    else if(k=="lamp")o+='<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="#fff"/><path d="M'+(cx-10)+','+(cy-10)+'L'+(cx+10)+','+(cy+10)+'M'+(cx+10)+','+(cy-10)+'L'+(cx-10)+','+(cy+10)+'"/><line x1="'+(cx-w)+'" y1="'+cy+'" x2="'+(cx-14)+'" y2="'+cy+'"/><line x1="'+(cx+14)+'" y1="'+cy+'" x2="'+(cx+w)+'" y2="'+cy+'"/>'+lbl(cx,cy-22,t);
+    else if(k=="amm"||k=="volt")o+='<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="#fff"/>'+lbl(cx,cy+5,k=="amm"?"A":"V")+'<line x1="'+(cx-w)+'" y1="'+cy+'" x2="'+(cx-14)+'" y2="'+cy+'"/><line x1="'+(cx+14)+'" y1="'+cy+'" x2="'+(cx+w)+'" y2="'+cy+'"/>'+lbl(cx,cy-22,t);
+    else if(k=="sw")o+='<circle cx="'+(cx-w+3)+'" cy="'+cy+'" r="3" fill="#111"/><circle cx="'+(cx+w-3)+'" cy="'+cy+'" r="3" fill="#111"/><line x1="'+(cx-w+3)+'" y1="'+cy+'" x2="'+(cx+w-6)+'" y2="'+(cy-16)+'"/>'+lbl(cx,cy+22,t||"S");
+    else if(k=="fuse")o+='<rect x="'+(cx-w)+'" y="'+(cy-6)+'" width="'+(2*w)+'" height="12" fill="#fff"/><line x1="'+(cx-w)+'" y1="'+cy+'" x2="'+(cx+w)+'" y2="'+cy+'"/>'+lbl(cx,cy-14,t||"fuse");
+    else if(k=="rheo")o+='<rect x="'+(cx-w)+'" y="'+(cy-7)+'" width="'+(2*w)+'" height="14" fill="#fff"/><path d="M'+(cx-8)+','+(cy-24)+'L'+(cx+8)+','+(cy-24)+'L'+(cx+8)+','+(cy-8)+'M'+(cx+8)+','+(cy-8)+'l-4,-6M'+(cx+8)+','+(cy-8)+'l4,-6" fill="none"/>'+lbl(cx,cy+24,t||"rheostat");
+    else o+='<rect x="'+(cx-w)+'" y="'+(cy-8)+'" width="'+(2*w)+'" height="16" fill="#fff"/>'+lbl(cx,cy-14,t||k);
+    return o}
+  var wire='<g stroke-width="1.8">',cur=x;
+  var seq=[];items.forEach(function(it){seq.push(it)});
+  var xs=[],xx=X0+30;
+  seq.forEach(function(it){var br=(it&&it.par)?it.par.length:1;maxBr=Math.max(maxBr,br);xs.push(xx+STEP/2);xx+=STEP+((it&&it.par)?24:0)});
+  var X1=xx+10,bottom=top+Math.max(130,(maxBr-1)*58+70);
+  // main wires
+  wire+='<polyline points="'+X0+','+top+' '+X1+','+top+' '+X1+','+bottom+' '+X0+','+bottom+'" fill="none"/>';
+  // cell on left wire
+  var cy=(top+bottom)/2;
+  wire+='<line x1="'+X0+'" y1="'+top+'" x2="'+X0+'" y2="'+(cy-14)+'"/><line x1="'+X0+'" y1="'+(cy+14)+'" x2="'+X0+'" y2="'+bottom+'"/>';
+  wire+='<line x1="'+(X0-16)+'" y1="'+(cy-14)+'" x2="'+(X0+16)+'" y2="'+(cy-14)+'" stroke-width="2.6"/><line x1="'+(X0-9)+'" y1="'+(cy+14)+'" x2="'+(X0+9)+'" y2="'+(cy+14)+'" stroke-width="4"/>';
+  wire+=lbl(X0-14,cy-18,"+","end")+lbl(X0-14,cy+22,"−","end")+lbl(X0+22,cy+4,cellL,"start");
+  if(rr)wire+=lbl(X0+22,cy+20,"r = "+rr.replace(/^r\s*=\s*/,""),"start");
+  // items
+  seq.forEach(function(it,i){var cx=xs[i];
+    if(it&&it.par){var br=it.par,ix0=cx-STEP/2-4,ix1=cx+STEP/2+4,ys=br.map(function(_,j){return top+j*58});
+      wire+='<line x1="'+(cx-STEP/2-12)+'" y1="'+top+'" x2="'+ix0+'" y2="'+top+'"/><line x1="'+ix1+'" y1="'+top+'" x2="'+(cx+STEP/2+12)+'" y2="'+top+'"/>';
+      wire+='<line x1="'+ix0+'" y1="'+top+'" x2="'+ix0+'" y2="'+ys[ys.length-1]+'"/><line x1="'+ix1+'" y1="'+top+'" x2="'+ix1+'" y2="'+ys[ys.length-1]+'"/>';
+      br.forEach(function(b,j){wire+='<g>'+sym(b,cx,ys[j]).replace(new RegExp('x1="'+(cx-STEP/2+8)+'"','g'),'x1="'+ix0+'"').replace(new RegExp('x2="'+(cx+STEP/2-8)+'"','g'),'x2="'+ix1+'"')+'</g>';if(j>0||br.length>1)wire+='<circle cx="'+ix0+'" cy="'+ys[j]+'" r="2.6" fill="#111"/><circle cx="'+ix1+'" cy="'+ys[j]+'" r="2.6" fill="#111"/>'});
+    }else wire+=sym(it,cx,top)});
+  wire+='</g>';
+  var W=X1+40,H=bottom+30;
+  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuit diagram"><g stroke="#111" fill="none" stroke-width="1.8">'+wire+'</g></svg>';
+}
+window.MDF={std:drawStd,ray:drawRay,circuit:drawCircuit,parts:function(n){return D[n]?Object.keys(D[n].parts):null}};
 })();

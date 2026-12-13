@@ -222,6 +222,7 @@ function drawGraph(src){
     if(t=="geo")return drawGeo(g);
     if(t=="std"&&window.MDF)return MDF.std(g);
     if(t=="ray"&&window.MDF)return MDF.ray(g);
+    if(t=="circuit"&&window.MDF)return MDF.circuit(g);
     return drawCoord(g);
   }catch(e){return null}
 }
