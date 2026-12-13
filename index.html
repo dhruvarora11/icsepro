@@ -51,6 +51,7 @@ textarea{width:100%;min-height:100px}input:focus,textarea:focus{outline:2px soli
 .fig svg text{fill:#111;stroke:none;font-size:12px}.fig svg text.pl{font-size:13px;font-weight:700}.fig svg text.ax{font-style:italic;font-size:13px}.fig svg text.ft{font-size:14px;font-weight:700}
 .fig-wait{padding:18px;text-align:center;color:#555;font-style:italic;box-shadow:none;border:1px dashed #aaa}
 @media print{.md,.md *{color:#000!important}.md th{background:#eee!important}.md th,.md td{border-color:#000!important}.fig{box-shadow:none;border:1px solid #999}.md .mh,.fig,.md table{break-inside:avoid}}
+.keygate{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #ffd43b88;background:linear-gradient(135deg,#ffd43b22,#ff8c0022);color:var(--fg,#fff);line-height:1.5}.keygate b{color:#ffd43b}.keygate button{white-space:nowrap}button.nokey{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
 @media print{header,.row,.noprint{display:none}body{background:#fff;color:#000}.card{border:none}}
 html:root:root{color-scheme:dark;--bg:#030504;--card:#0a100c;--tx:#d8ffe2;--mu:#6fa07e;--ac:#39ff14;--ac2:#0d2a12;--bd:#1a3a24;--wa:#ff3030}
 html:root:root[data-theme=amber]{--ac:#ffb000;--ac2:#2a1d04;--bd:#3b2c0f;--mu:#a88a4a;--tx:#ffeccb}
@@ -248,7 +249,7 @@ html[data-lite=on] #bgfx{display:none}html[data-lite=on] *{backdrop-filter:none!
 <section class="pg" id="p-list">
  <div class="card"><h2>Add syllabus &amp; exam dates</h2>
   <textarea id="syl" placeholder="Paste your whole syllabus, any format. e.g. Physics: Force, Work Power Energy…"></textarea>
-  <div class="row"><button class="p" onclick="parseSyl()">✨ Sort with Claude</button><span id="sylMsg" class="mu"></span></div>
+  <div class="row"><button class="p" onclick="parseSyl()">✨ Sort with AI</button><span id="sylMsg" class="mu"></span></div>
   <div class="row"><button onclick="subjDlg()">🎓 Choose my subjects &amp; load CISCE syllabus</button><button onclick="editSyl()">✎ Edit syllabus &amp; categories</button></div><div class="row"><select id="mSub"></select><input id="mCh" placeholder="Or add one chapter" style="flex:1" onkeydown="if(event.key=='Enter')addCh()"><button onclick="addCh()">Add</button></div>
   <details><summary class="mu" style="cursor:pointer">Exam dates &amp; categories</summary><h3>Exam dates</h3><div id="exams" class="grid"></div><h3>Categories</h3><div class="row" id="cats"></div><div class="row"><input id="newCat" placeholder="New category" onkeydown="if(event.key=='Enter')addCat()"><button onclick="addCat()">Add</button></div></details></div>
  <div class="row"><input id="find" placeholder="🔍 Search chapters" oninput="render()" style="flex:1;min-width:180px"><button onclick="openAll(1)">Expand</button><button onclick="openAll(0)">Collapse</button></div>
@@ -546,7 +547,7 @@ function keyOpen(){if(!USER){toast("Own keys need an account: press Ctrl+K, choo
 let kt=null;
 function keyDlg(v){let d=$("kd");
  if(!d){d=document.createElement("div");d.id="kd";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Use your own AI key");d.style.cssText="position:fixed;inset:0;background:#000c;z-index:70;display:none;place-items:start center;padding:4vh 12px;overflow:auto";
-  d.innerHTML='<div class="pbox" style="padding:16px;max-height:92vh;overflow:auto;width:min(680px,96vw)"><h2>Use your own AI key <span class="mu">(optional)</span></h2>'+
+  d.innerHTML='<div class="pbox" style="padding:16px;max-height:92vh;overflow:auto;width:min(680px,96vw)"><h2>Add your free AI key</h2>'+
   '<p class="mu">The AI tools need your own free Google Gemini key, so you get your own quota and the site never pays for or sees your usage. Your key is saved only in this browser, for this account, and goes straight from your browser to Google. We never see it.</p>'+
   '<h3>Step by step</h3><ol style="padding-left:22px;line-height:1.7">'+
   '<li><b>Under 18?</b> Do this with a parent or guardian. Google’s developer terms are written for adults, so a parent should create the key on their Google account.</li>'+
@@ -592,6 +593,19 @@ async function keyTest(){const k=$("ki").value.trim().replace(/^["']|["']$/g,"")
  s.textContent="✗ "+nm+" answered "+r.status+(msg?": "+msg:"")+". "+(r.status==403?"The key may be restricted, or "+nm+" isn’t available in your region or for this key.":"Check the key and try again.")}
 function kbUpdate(){const b=$("kb");if(b)b.style.display=USER?"":"none";const e=$("aist");if(!e)return;const k=getKey();
  e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^sk-ant-/.test(k)?"Claude":"Gemini")+" key. It stays in this browser only.":"AI tools are off until you add your own free key. It takes about 2 minutes with the guide."}
+
+/* AI features need the user's own free key: show a notice and lock the buttons until it is added */
+const GATED=["p-q","p-a","p-ck"],GBTN='button[onclick^="genQ"],button[onclick^="genA"],button[onclick^="ckGo"],button[onclick^="parseSyl"],button[onclick^="vfy"]';let _gs="";
+function keyGate(){const has=!!(USER&&getKey()),st=(USER?"u":"n")+(has?"k":"-");if(st==_gs)return;_gs=st;
+ const msg=!USER?'<span>🔑 <b>Sign in first</b>, then add your <b>free</b> AI key to use this feature. The key costs nothing, no card needed.</span>':'<span>🔑 <b>Add your free AI key to use this.</b> The key itself is <b>free</b> (no card needed) and takes about 2 minutes to get. This feature stays locked until you add it.</span>';
+ GATED.concat(["p-list"]).forEach(id=>{const sec=$(id);if(!sec)return;let g=sec.querySelector(".keygate");
+  if(has){if(g)g.remove();return}
+  if(id=="p-list"){const b=sec.querySelector('button[onclick^="parseSyl"]');if(!b)return;const host=b.closest(".row")||b.parentElement;if(!host.previousElementSibling||!host.previousElementSibling.classList.contains("keygate")){host.insertAdjacentHTML("beforebegin",'<div class="keygate"></div>');}g=host.previousElementSibling}
+  else if(!g){const c=sec.querySelector(".card");if(!c)return;c.insertAdjacentHTML("afterbegin",'<div class="keygate"></div>');g=c.firstElementChild}
+  g.innerHTML=msg+(USER?'<button class="p" onclick="keyDlg(1)">Add my key</button>':'')});
+ document.querySelectorAll(GBTN).forEach(b=>{b.classList.toggle("nokey",!has);b.title=has?"":"Add your free AI key first (🔑 button at the top)"})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nokey");if(b){e.stopImmediatePropagation();e.preventDefault();toast(USER?"Add your free AI key first: tap 🔑":"Sign in first, then add your free AI key");if(USER)keyDlg(1)}},true);
+const _kb2=kbUpdate;kbUpdate=function(){_kb2();_gs="";keyGate()};setInterval(keyGate,1000);keyGate();
 const _rd5=render;render=function(){_rd5();kbUpdate()};
 try{localStorage.removeItem(KEYK)}catch(e){}
 addEventListener("keydown",e=>{if(e.key!="Escape")return;["sd","ed","lg"].forEach(i=>{const d=$(i);if(d)d.remove()});const k=$("kd");if(k)k.style.display="none";palette(false)});
