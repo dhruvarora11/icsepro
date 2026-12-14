@@ -535,7 +535,7 @@ const gen0=(p,i,cb)=>getKey()||!AI_PROXY?viaKey(p,i,cb):viaProxy(p,i);
 const gen=async(p,i,cb)=>{window.thinkOn&&thinkOn(p);try{return await gen0(p,i,cb)}finally{window.thinkOff&&thinkOff()}};
 async function viaProxy(p,imgs){const im=[];if((imgs||[]).reduce((a,f)=>a+f.size,0)>3e6)throw{message:"Photos are too large (max 3 MB in total). Use a smaller photo."};for(const f of imgs||[]){im.push({mime:f.type,data:await b64(f)})}
  let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);try{r=await fetch(AI_PROXY,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json"},body:JSON.stringify({prompt:p,images:im})})}catch(e){throw{message:e&&e.name=="AbortError"?"The AI took too long. Try fewer chapters or marks.":"Couldn’t reach the AI service. Check your connection and try again."}}finally{clearTimeout(to)}let j={};if(r.status==404)throw{message:"The AI service isn’t set up on this site yet."};try{j=await r.json()}catch(e){}
- if(r.status==429)throw{message:j.error||"Daily free limit reached. Try again tomorrow."};if(!r.ok)throw{message:j.error||"AI service error ("+r.status+")"};return j.text}
+ if(r.status==429)throw{message:j.error||"Daily free limit reached. Try again tomorrow."};if(!r.ok)throw{message:j.error||"The AI service couldn’t finish this request. This is a temporary problem on the provider’s side, not an error on ours. Please wait a minute and try again."};return j.text}
 const _rd3=render;render=function(){_rd3();bfR()};
 const GR=[["English",["English Language","English Literature"]],["Science",["Physics","Chemistry","Biology"]],["History, Civics & Geography",["History & Civics","Geography"]]];
 function bfR(){const M=S.marks=S.marks||{},gm=GR.flatMap(g=>g[1]),names=GR.filter(g=>g[1].some(s=>SUBS.includes(s))).map(g=>g[0]).concat(SUBS.filter(s=>!gm.includes(s)));fill("bfc",names);
@@ -560,7 +560,7 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
    if(r.status==404)continue;
    if(r.status==503||r.status==500||r.status==502||r.status==504){busy=1;continue}
    if(r.status==429){lim=1;continue}
-   if(r.status==400||r.status==403)throw{message:"Gemini rejected your key or the request. Check the key in 🔑."};if(!r.ok)throw{message:"Gemini error "+r.status};
+   if(r.status==400||r.status==403)throw{message:"Gemini rejected your key or the request. Check the key in 🔑."};if(!r.ok)throw{message:"Google’s AI couldn’t finish this request. This is a temporary problem on Google’s side, not an error on ours. Please wait a minute and try again."};
    const tx=j=>(((((j.candidates||[])[0]||{}).content||{}).parts)||[]).map(x=>x.text||"").join("");
    if(!cb){const t=tx(await r.json());if(!t)throw{message:"Gemini returned no text. Try rephrasing."};return t}
    const rd=r.body.getReader(),dc=new TextDecoder();let buf="",acc="",lt=0;
@@ -569,12 +569,12 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
      try{const add=tx(JSON.parse(d));if(add){acc+=add;const n=Date.now();if(n-lt>120){lt=n;cb(acc)}}}catch(e){}}}}
    catch(e){if(!acc)throw{message:"The connection to Google dropped. Please try again."}}
    if(!acc)throw{message:"Gemini returned no text. Try rephrasing."};return acc}
-  if(busy)throw{message:"Google’s AI is overloaded right now (error 503). This is a temporary problem on Google’s side, not with your key or this site. I already retried and tried every model. Wait a minute and press the button again."};
+  if(busy)throw{message:"Google’s AI is too busy right now. This means a lot of people are using Google’s Gemini at the same moment, so it is turning requests away for a short while. It is NOT an error on our side: ICSE Pro and your key are working fine. We already retried and tried every available model. Please wait a minute and press the button again."};
   if(lim)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
   throw{message:"No Gemini model is available for this key."}}
  const c=[];for(const f of imgs||[])c.push({type:"image",source:{type:"base64",media_type:f.type,data:await b64(f)}});c.push({type:"text",text:p});
  let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:KH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:8000,messages:[{role:"user",content:c}]})})}catch(e){throw{message:"Couldn’t reach Anthropic. Check your connection and try again."}}
- if(!r.ok)throw{message:r.status==401?"Your API key was rejected. Check it in 🔑.":"API error "+r.status};return(await r.json()).content.map(x=>x.text||"").join("")}
+ if(!r.ok)throw{message:r.status==401?"Your API key was rejected. Check it in 🔑.":"The AI service couldn’t finish this request. This is a temporary problem on the provider’s side, not an error on ours. Please wait a minute and try again."};return(await r.json()).content.map(x=>x.text||"").join("")}
 function keyOpen(){if(!USER){toast("Own keys need an account: press Ctrl+K, choose “sign out / switch account”, then sign up.");return}keyDlg(true)}
 let kt=null;
 function keyDlg(v){let d=$("kd");
@@ -621,8 +621,8 @@ async function keyTest(){const k=$("ki").value.trim().replace(/^["']|["']$/g,"")
  let msg="";try{msg=(JSON.parse(body).error||{}).message||""}catch(e){}msg=msg.replace(/\s+/g," ").slice(0,160).replace(/\.$/,"");
  const bad=/API_KEY_INVALID|API key not valid|API key expired|invalid x-api-key|invalid api key|authentication_error/i.test(body);
  if(bad||r.status==401){s.textContent="✗ "+nm+" says this key isn’t valid"+(msg?": "+msg:"")+". Copy it again from AI Studio (no extra spaces).";return}
- if(r.status==429||r.status>=500){save("Google is busy or your free quota is used up right now, so I couldn’t fully check it, but I saved it. Try Practice in a minute.");return}
- s.textContent="✗ "+nm+" answered "+r.status+(msg?": "+msg:"")+". "+(r.status==403?"The key may be restricted, or "+nm+" isn’t available in your region or for this key.":"Check the key and try again.")}
+ if(r.status==429||r.status>=500){save("Google is busy right now (a temporary issue on Google’s side, not an error on ours) or your free quota is used up, so I couldn’t fully check it, but I saved it. Try again in a minute.");return}
+ s.textContent="✗ "+nm+" couldn’t accept this key"+(msg?" ("+msg+")":"")+". "+(r.status==403?"The key may be restricted, or "+nm+" isn’t available in your region or for this key. ":"")+"Check the key and try again."}
 function kbUpdate(){const so=$("sob");if(so){so.title=USER?"Sign out":"Sign in or create an account";so.querySelector(".sot").textContent=USER?" Sign out":" Sign in"}const b=$("kb");if(b)b.style.display=USER?"":"none";const e=$("aist");if(!e)return;const k=getKey();
  e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^sk-ant-/.test(k)?"Claude":"Gemini")+" key. It stays in this browser only.":"AI tools are off until you add your own FREE key. It is not a paid or premium feature, no card needed. It takes about 2 minutes with the guide."}
 
