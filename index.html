@@ -553,9 +553,13 @@ const GT=(m,lv)=>m.startsWith("gemini-2.5")?{thinkingBudget:0}:{thinkingLevel:lv
 async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
  if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[])parts.push({inline_data:{mime_type:f.type,data:await b64(f)}});parts.push({text:p});
   const call=(m,th)=>fetch(cb?GS(m):GU(m),{method:"POST",headers:GH(k),body:JSON.stringify({contents:[{parts}],generationConfig:{...(th?{thinkingConfig:GT(m,th==2?"minimal":"low")}:{}),...(window.aiFast?{maxOutputTokens:1200}:{})}})});
-  for(const m of GM){let r;try{r=await call(m,window.aiFast?2:1);if(r.status==400&&window.aiFast)r=await call(m,1);if(r.status==400)r=await call(m,0)}catch(e){throw{message:"Couldn’t reach Google. Check your connection and try again."}}
+  let busy=0,lim=0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const m of GM){let r,tries=0;
+   for(;;){try{r=await call(m,window.aiFast?2:1);if(r.status==400&&window.aiFast)r=await call(m,1);if(r.status==400)r=await call(m,0)}catch(e){throw{message:"Couldn’t reach Google. Check your connection and try again."}}
+    if((r.status==503||r.status==500||r.status==502||r.status==504)&&tries<1){tries++;await sl(1500);continue}break}
    if(r.status==404)continue;
-   if(r.status==429)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
+   if(r.status==503||r.status==500||r.status==502||r.status==504){busy=1;continue}
+   if(r.status==429){lim=1;continue}
    if(r.status==400||r.status==403)throw{message:"Gemini rejected your key or the request. Check the key in 🔑."};if(!r.ok)throw{message:"Gemini error "+r.status};
    const tx=j=>(((((j.candidates||[])[0]||{}).content||{}).parts)||[]).map(x=>x.text||"").join("");
    if(!cb){const t=tx(await r.json());if(!t)throw{message:"Gemini returned no text. Try rephrasing."};return t}
@@ -565,6 +569,8 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
      try{const add=tx(JSON.parse(d));if(add){acc+=add;const n=Date.now();if(n-lt>120){lt=n;cb(acc)}}}catch(e){}}}}
    catch(e){if(!acc)throw{message:"The connection to Google dropped. Please try again."}}
    if(!acc)throw{message:"Gemini returned no text. Try rephrasing."};return acc}
+  if(busy)throw{message:"Google’s AI is overloaded right now (error 503). This is a temporary problem on Google’s side, not with your key or this site. I already retried and tried every model. Wait a minute and press the button again."};
+  if(lim)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
   throw{message:"No Gemini model is available for this key."}}
  const c=[];for(const f of imgs||[])c.push({type:"image",source:{type:"base64",media_type:f.type,data:await b64(f)}});c.push({type:"text",text:p});
  let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:KH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:8000,messages:[{role:"user",content:c}]})})}catch(e){throw{message:"Couldn’t reach Anthropic. Check your connection and try again."}}
