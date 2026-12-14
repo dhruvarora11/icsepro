@@ -452,8 +452,8 @@ async function doAuth(m){const er=$("ae"),b=$("aok");er.style.color="var(--wa)";
  else if(!p){er.textContent="ENTER YOUR PASSWORD";return}
  b.disabled=true;b.textContent="Please wait…";
  try{const r=m=="up"?await CL.signUp(u,em,p):await CL.signIn(em,p);
-  if(r.error){er.textContent=r.error;return}
-  if(r.pending){er.style.color="var(--ac3)";er.textContent="ACCOUNT CREATED. CHECK YOUR EMAIL (AND SPAM) TO CONFIRM, THEN SIGN IN.";return}
+  if(r.error){er.textContent=r.error;if(r.unconfirmed){const rb=document.createElement("button");rb.textContent="Resend confirmation email";rb.style.cssText="display:block;margin-top:8px";rb.onclick=async()=>{rb.disabled=true;const x=await CL.resend(em);er.style.color=x.error?"var(--wa)":"var(--ac3)";er.textContent=x.error||"CONFIRMATION EMAIL SENT AGAIN. CHECK YOUR INBOX AND SPAM FOLDER."};er.append(rb)}return}
+  if(r.pending){er.style.color="var(--ac3)";er.textContent=r.repeat?"THIS EMAIL ALREADY STARTED SIGN-UP AS “"+r.username.toUpperCase()+"”. WE SENT THE CONFIRMATION LINK AGAIN. OPEN IT, THEN USE “SIGN IN”. (TO USE A DIFFERENT USERNAME, USE A DIFFERENT EMAIL.)":"ACCOUNT CREATED FOR “"+r.username.toUpperCase()+"”. CHECK YOUR EMAIL (AND SPAM) AND OPEN THE CONFIRMATION LINK, THEN COME BACK AND USE “SIGN IN”.";return}
   await cloudEnter(r.session,rem,null,m=="up")}
  catch(e){er.textContent="SOMETHING WENT WRONG. TRY AGAIN"}
  finally{if(b.isConnected){b.disabled=false;b.textContent="Enter"}}}

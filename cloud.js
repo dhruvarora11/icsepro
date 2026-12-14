@@ -55,13 +55,18 @@ async function authed(path,o){o=o||{};let t=await tok();if(!t||t==="expired")ret
 CL.available=async function(u){const r=await req("/rest/v1/rpc/username_available",{method:"POST",body:{u}});return r.ok?r.data===true:null};
 CL.signUp=async function(username,email,password){
  const a=await CL.available(username);if(a===false)return{error:"THAT USERNAME IS TAKEN. TRY ANOTHER"};
- const r=await req("/auth/v1/signup",{method:"POST",body:{email,password,data:{username}}});
+ const r=await req("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{email,password,data:{username}}});
  if(!r.ok)return{error:CL.err(r)};
  const d=r.data||{};if(d.access_token&&d.user)return{session:d};
- return{pending:true}};
+ /* With email confirmation on, the server answers "success" even when the email is already registered.
+    An empty identities list is how it tells us that a confirmed account already uses this email. */
+ if(Array.isArray(d.identities)&&d.identities.length===0)return{error:"THIS EMAIL ALREADY HAS AN ACCOUNT. USE “SIGN IN”, OR “FORGOT PASSWORD?” IF YOU DON’T REMEMBER IT"};
+ const old=!!d.created_at&&Date.now()-Date.parse(d.created_at)>60000;
+ return{pending:true,repeat:old,username:(d.user_metadata&&d.user_metadata.username)||username}};
+CL.resend=async function(email){const r=await req("/auth/v1/resend?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{type:"signup",email}});return r.ok?{ok:true}:{error:CL.err(r)}};
 CL.signIn=async function(email,password){
  const r=await req("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}});
- if(!r.ok||!r.data||!r.data.access_token)return{error:CL.err(r)};
+ if(!r.ok||!r.data||!r.data.access_token)return{error:CL.err(r),unconfirmed:!!(r.data&&r.data.error_code=="email_not_confirmed")};
  return{session:r.data}};
 CL.recover=async function(email){
  const r=await req("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{email}});
