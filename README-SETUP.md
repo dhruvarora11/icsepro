@@ -1,4 +1,4 @@
-# ICSE Study Hub: Vercel setup (no ads, users bring their own AI key)
+# ICSE Pro: Vercel setup (no ads, users bring their own AI key)
 
 Upload the CONTENTS of this folder so `index.html` is at the top level of the repo.
 
