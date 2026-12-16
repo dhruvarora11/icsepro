@@ -87,6 +87,11 @@ CL.put=async function(obj){const s=CL.sess();if(!s)return{error:"none"};
  const r=await authed("/rest/v1/user_data?on_conflict=user_id",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:{user_id:s.user.id,json:obj,ts:obj.ts||Date.now(),updated_at:new Date().toISOString()}});
  if(r.expired)return{expired:true};return r.ok?{ok:true}:{error:CL.err(r)}};
 
+
+/* ---- presence (when you were last active) and the owner-only dashboard ---- */
+CL.ping=async function(){const r=await authed("/rest/v1/rpc/ping",{method:"POST",body:{}});return r.ok&&r.data===true};
+CL.admin=async function(){const r=await authed("/rest/v1/rpc/admin_stats",{method:"POST",body:{}});return r.ok?r.data:null};
+
 /* ---- password-reset link: the email link brings the visitor back here with a token in the URL hash ---- */
 try{const h=location.hash||"";if(/[#&]type=recovery/.test(h)&&/access_token=/.test(h)){const p=new URLSearchParams(h.slice(1));CL.rec={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:+p.get("expires_in")||3600};history.replaceState(null,"",location.pathname+location.search)}
  else if(/[#&]error_code=/.test(h)){CL.recErr=true;history.replaceState(null,"",location.pathname+location.search)}}catch(e){}

@@ -277,6 +277,19 @@ function inline(s){
 }
 function cells(l){l=l.trim();if(l[0]=="|")l=l.slice(1);if(l[l.length-1]=="|")l=l.slice(0,-1);return l.split("|").map(function(c){return c.trim()})}
 
+
+/* ---------- plain-text chemistry: arrows and formula subscripts ---------- */
+var ELS="Li Be Ne Na Mg Al Si Cl Ar Ca Sc Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Ag Cd Sn Sb Xe Cs Ba Au Hg Pb Bi Pt He H B C N O F P S K V I U".split(" ");
+var EG="(?:"+ELS.join("|")+")\\d*",FRM=new RegExp("(^|[^A-Za-z\\u0002\\u0003])((?:"+EG+"|\\((?:"+EG+")+\\)\\d*)+)(?![A-Za-z\\u0002])","g"),DIA={H2:1,N2:1,O2:1,O3:1,F2:1,Cl2:1,Br2:1,I2:1,P4:1,S8:1};
+function chemText(t){
+  t=t.replace(/<==>|<=>|<-->|<->/g,"\u21CC").replace(/(\s)(?:-->|->)(\s)/g,"$1\u2192$2");
+  return t.replace(FRM,function(m,p,tok){
+    if(!/\d/.test(tok))return m;
+    var n=(tok.match(new RegExp(EG,"g"))||[]).length;
+    if(n<2&&!DIA[tok]&&tok.indexOf("(")<0)return m;
+    return p+tok.replace(/(\d+)/g,"\u0003$1\u0004");
+  });
+}
 function fmt(text){
   text=String(text==null?"":text).replace(/\r\n?/g,"\n");
   var figs=[],maths=[];
@@ -285,22 +298,24 @@ function fmt(text){
   text=text.replace(/```(graph|svg)[\s\S]*$/,function(_,k){figs.push(figure(k,"",false));return "\n\u0001"+(figs.length-1)+"\u0001\n"});
   text=text.replace(/```[a-z]*\n?([\s\S]*?)```/g,function(_,c){return c});
   /* maths */
-  function M(tex,d){tex=tex.trim();if(!tex)return "";maths.push([tex,d]);return "\u0002"+(maths.length-1)+"\u0002"}
+  function ceTex(t){return t.replace(/\\ce\{([^{}]*)\}/g,function(_,c){return "\\mathrm{"+c.replace(/<=>|<-->|<->/g," \\rightleftharpoons ").replace(/-->|->/g," \\rightarrow ").replace(/([A-Za-z\)\]])(\d+)/g,"$1_{$2}")+"}"})}
+  function M(tex,d){tex=ceTex(tex.trim());if(!tex)return "";maths.push([tex,d]);return "\u0002"+(maths.length-1)+"\u0002"}
   text=text.replace(/\$\$([\s\S]+?)\$\$/g,function(_,t){return "\n"+M(t,1)+"\n"});
   text=text.replace(/\\\[([\s\S]+?)\\\]/g,function(_,t){return "\n"+M(t,1)+"\n"});
   text=text.replace(/\\\(([\s\S]+?)\\\)/g,function(_,t){return M(t,0)});
   text=text.replace(/(^|[^\\$\w])\$([^\s$][^$\n]*?[^\s$\\]|[^\s$\\])\$(?![\d$])/g,function(_,p,t){return p+M(t,0)});
   text=text.replace(/\\begin\{(bmatrix|pmatrix|vmatrix|matrix|array|cases|aligned)\}[\s\S]*?\\end\{\1\}/g,function(m){return M(m,1)});
+  text=chemText(text);
   /* unclosed math while streaming: leave as plain text */
-  var lines=esc(text).replace(/&amp;(nbsp|ensp|emsp);/g," ").split("\n"),out=[],i=0;
+  var lines=esc(text).replace(/&amp;(nbsp|ensp|emsp);/g," ").replace(/\u0003(\d+)\u0004/g,"<sub>$1</sub>").split("\n"),out=[],i=0;
   while(i<lines.length){
     var L=lines[i],T=L.trim();
     if(!T){out.push('<div class="sp"></div>');i++;continue}
     var fm=/^\u0001(\d+)\u0001$/.exec(T);if(fm){out.push(figs[+fm[1]]);i++;continue}
     if(/^(-{3,}|\*{3,}|_{3,})$/.test(T)){out.push("<hr>");i++;continue}
     var hm=/^(#{1,4})\s+(.*)$/.exec(T);if(hm){out.push('<div class="mh h'+hm[1].length+'">'+inline(hm[2])+"</div>");i++;continue}
-    if(T[0]=="|"&&i+1<lines.length&&/^\|?\s*:?-{2,}/.test(lines[i+1].trim())){
-      var head=cells(T),rows=[];i+=2;
+    if(T[0]=="|"&&i+1<lines.length&&lines[i+1].trim()[0]=="|"){
+      var head=cells(T),rows=[];i+=/^\|?\s*:?-{2,}/.test(lines[i+1].trim())?2:1;
       while(i<lines.length&&lines[i].trim()[0]=="|"){rows.push(cells(lines[i]));i++}
       out.push('<div class="tw"><table><thead><tr>'+head.map(function(c){return "<th>"+inline(c)+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+inline(c)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>");continue}
     var ind=/^( *)/.exec(L)[1].length,bm=/^[-*•]\s+(.*)$/.exec(T);
