@@ -3,7 +3,7 @@
    Row-level security in the database makes sure each person can only read and write their own row. */
 (function(){
 const U="https://aidmlkowlusxudotheof.supabase.co",K="sb_publishable_2ElwhCukMJNHW_UXR1fUHQ_jALQFntg",SK="icse_sb";
-const CL=window.CL={rec:null,recErr:false};
+const CL=window.CL={rec:null,conf:null,recErr:false};
 
 /* ---- session storage (localStorage if "remember me", else sessionStorage) ---- */
 CL.sess=function(){for(const st of[localStorage,sessionStorage]){try{const v=st.getItem(SK);if(v){const s=JSON.parse(v);if(s&&s.refresh_token&&s.user)return s}}catch(e){}}return null};
@@ -94,5 +94,6 @@ CL.admin=async function(){const r=await authed("/rest/v1/rpc/admin_stats",{metho
 
 /* ---- password-reset link: the email link brings the visitor back here with a token in the URL hash ---- */
 try{const h=location.hash||"";if(/[#&]type=recovery/.test(h)&&/access_token=/.test(h)){const p=new URLSearchParams(h.slice(1));CL.rec={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:+p.get("expires_in")||3600};history.replaceState(null,"",location.pathname+location.search)}
+ else if(/[#&]type=signup/.test(h)&&/access_token=/.test(h)){const p=new URLSearchParams(h.slice(1));CL.conf={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:+p.get("expires_in")||3600};history.replaceState(null,"",location.pathname+location.search)}
  else if(/[#&]error_code=/.test(h)){CL.recErr=true;history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
 })();
