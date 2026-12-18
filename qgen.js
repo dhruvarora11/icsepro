@@ -1,0 +1,252 @@
+/* ICSE Pro: instant paper generator.
+   There is no stored question list. Every question is composed on the device at the moment of the request:
+   the numbers, names and set-ups are chosen at random and the worked answer is computed by code, so the
+   answer is always consistent with the question. Each question is fingerprinted and remembered on this
+   device, and a question that has been shown before is never shown again. No AI and no key are used.
+   Subject files (qgen-*.js) are loaded only when needed. */
+(function(){
+"use strict";
+var DB={},LOADED={},LOADING={},ID={};
+var FILES={"Physics":"qgen-physics.js","Mathematics":"qgen-maths.js","Chemistry":"qgen-chem.js"};
+/* raw template tag for LaTeX-heavy text: keeps backslashes, but a backslash-n is a line break and a backslash-backtick is a backtick */
+var T=function(s){var v=Array.prototype.slice.call(arguments,1),o=s.raw[0],i;for(i=0;i<v.length;i++)o+=v[i]+s.raw[i+1];return o.replace(/\\`/g,"`").replace(/\\n/g,"\n")};
+
+/* ---------- random numbers (new every time) ---------- */
+function sfc32(a,b,c,d){return function(){a>>>=0;b>>>=0;c>>>=0;d>>>=0;var t=(a+b)|0;a=b^(b>>>9);b=(c+(c<<3))|0;c=(c<<21)|(c>>>11);d=(d+1)|0;t=(t+d)|0;c=(c+t)|0;return(t>>>0)/4294967296}}
+function mkRng(s){var f=sfc32(s[0],s[1],s[2],s[3]),i;for(i=0;i<15;i++)f();
+  var r={f:f,int:function(a,b){return a+Math.floor(f()*(b-a+1))},pick:function(a){return a[Math.floor(f()*a.length)]},p:function(x){return f()<x},
+    shuf:function(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(f()*(i+1));t=b[i];b[i]=b[j];b[j]=t}return b}};
+  return r}
+function newRng(seed){var a=new Uint32Array(4),i;if(seed!=null){for(i=0;i<4;i++)a[i]=(seed*2654435761+i*40503)>>>0}else{try{crypto.getRandomValues(a)}catch(e){for(i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296)}}return mkRng(a)}
+
+/* ---------- helpers handed to every generator ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a}
+function mkU(r){var u={r:r,int:r.int,pick:r.pick,shuf:r.shuf,p:r.p,gcd:gcd};
+  u.n=function(x,dp){dp=dp==null?2:dp;var m=Math.pow(10,dp),s=(Math.round(x*m)/m).toFixed(dp);if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");return s=="-0"?"0":s};
+  u.fr=function(a,b){var g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?String(a):(a<0?"-":"")+"\\frac{"+Math.abs(a)+"}{"+b+"}"};
+  u.rs=function(x){var s=String(Math.round(x*100)/100),p=s.split("."),i=p[0],o="";var neg=i[0]=="-";if(neg)i=i.slice(1);if(i.length>3){o=","+i.slice(-3);i=i.slice(0,-3);while(i.length>2){o=","+i.slice(-2)+o;i=i.slice(0,-2)}}return(neg?"-":"")+"₹"+i+o+(p[1]?"."+(p[1]+"0").slice(0,2):"")};
+  u.sg=function(x){return x<0?"-":"+"};
+  u.poly=function(c,v){v=v||"x";var d=c.length-1,s="",i;for(i=0;i<c.length;i++){var k=c[i],e=d-i;if(!k)continue;var a=Math.abs(k),t;if(e==0)t=String(a);else{t=(a==1?"":String(a))+v+(e>1?"^{"+e+"}":"")}s+=(s===""?(k<0?"-":""):(k<0?"-":"+"))+t}return s||"0"};
+  u.lin=function(a,b,v){return u.poly([a,b],v)};
+  return u}
+
+/* ---------- registry of question makers ---------- */
+function h32(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+function reg(sub,chap,it){(DB[sub]=DB[sub]||{});(DB[sub][chap]=DB[sub][chap]||[]).push(it)}
+/* maker: fn(u) returns {q, x?, a} ; for type mcq returns {q, a (correct text), w:[wrong texts]}
+   type: mcq (1 mark) | s (short) | n (numerical / problem) | l (long, construction) */
+function gen(sub,chap,id,type,m,d,fn){reg(sub,chap,{type:type,m:m,d:d,fn:fn,chap:chap,sub:sub,id:sub.slice(0,3)+"~"+id})}
+
+/* ---------- memory: topics used lately (so the mix rotates) and a fingerprint of every question shown ---------- */
+var LU=null,MEM=[],SEEN={},SC=0,SKEY="icse_seen_v3",SUSER="x",FPK="icse_qfp_v1",FPL=[],FPS={},FPMAX=20000;
+function seenLoad(){try{var o=JSON.parse(localStorage.getItem(SKEY+"_"+SUSER)||"{}");SEEN=o.s||{};SC=o.c||0}catch(e){SEEN={};SC=0}
+  try{var l=JSON.parse(localStorage.getItem(FPK+"_"+SUSER)||"[]");FPL=Array.isArray(l)?l.filter(function(x){return typeof x=="string"}):[]}catch(e){FPL=[]}
+  FPS={};FPL.forEach(function(x){FPS[x]=1});
+  /* if the browser refuses to store anything (private mode), still remember what was shown in this visit */
+  if(LU===SUSER)MEM.forEach(function(x){if(!FPS[x]){FPS[x]=1;FPL.push(x)}});LU=SUSER}
+function seenSave(){try{var ks=Object.keys(SEEN);if(ks.length>1500){ks.sort(function(a,b){return SEEN[a]-SEEN[b]});ks.slice(0,ks.length-1200).forEach(function(k){delete SEEN[k]})}localStorage.setItem(SKEY+"_"+SUSER,JSON.stringify({s:SEEN,c:SC}))}catch(e){}
+  try{if(FPL.length>FPMAX)FPL=FPL.slice(FPL.length-FPMAX);localStorage.setItem(FPK+"_"+SUSER,JSON.stringify(FPL))}catch(e){}}
+function recency(id){var s=SEEN[id];if(s==null)return 1;var age=SC-s;return age<30?.1:age<90?.4:1}
+function fpOf(res){return h32(String(res.q+"|"+res.x).replace(/\s+/g,""))}
+function fpNote(fp){if(!FPS[fp]){FPS[fp]=1;FPL.push(fp);MEM.push(fp);if(MEM.length>FPMAX)MEM=MEM.slice(MEM.length-FPMAX)}}
+function clearSeen(){try{localStorage.removeItem(SKEY+"_"+SUSER);localStorage.removeItem(FPK+"_"+SUSER)}catch(e){}SEEN={};SC=0;FPL=[];FPS={};MEM=[];LU=null}
+
+/* ---------- chapter matching (the student types chapters in their own words) ---------- */
+var STOP={and:1,of:1,the:1,in:1,to:1,a:1,for:1,on:1,at:1,with:1,chapter:1,study:1,compounds:1,compound:1,unit:1};
+function toks(s){return String(s).toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9\u0900-\u097f ]+/g," ").split(/\s+/).filter(function(w){return w&&!STOP[w]&&!/^\d+$/.test(w)}).map(function(w){return w.length>3?w.replace(/(es|s)$/,""):w})}
+function matchChaps(sub,text){var names=Object.keys(DB[sub]||{}),found=[],miss=[];
+  String(text||"").split(/[,;\n]+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(piece){
+    var P=toks(piece),hit=[];if(!P.length)return;
+    names.forEach(function(n){var C=toks(n),inter=P.filter(function(w){return C.indexOf(w)>=0}).length;
+      if(!inter)return;var allP=inter==P.length,allC=C.every(function(w){return P.indexOf(w)>=0});
+      if(allP||allC)hit.push([n,allC&&allP?2:1]);});
+    var best=hit.reduce(function(m,h){return Math.max(m,h[1])},0);
+    hit=hit.filter(function(h){return h[1]==best}).map(function(h){return h[0]});
+    if(hit.length){hit.forEach(function(n){if(found.indexOf(n)<0)found.push(n)})}else miss.push(piece)});
+  return{found:found,miss:miss}}
+
+/* ---------- picking questions ---------- */
+function rom(n){var a=["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv","xvi","xvii","xviii","xix","xx"];return a[n]||String(n+1)}
+function alp(n){return String.fromCharCode(97+n)}
+/* tidy maths text: sign clashes, a lone coefficient 1, a trailing +0, an exponent of 1 (only inside $...$, so tables are untouched) */
+function tidyM(s){return s.replace(/\^\{1\}(?![\d])/g,"").replace(/\-\-/g,"+").replace(/\+\-|\-\+/g,"-").replace(/(^|[^\w.{\\^])1([a-zA-Z])(?![a-zA-Z])/g,"$1$2").replace(/([+\-])0(?![\d.])(?=\s*(?:=|\)|$))/g,"")}
+function tidy(s){return typeof s=="string"?s.replace(/\$([^$]+)\$/g,function(m,i){return"$"+tidyM(i)+"$"}):s}
+function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catch(e){if(k==199)throw e}}o.q=tidy(o.q);o.a=tidy(o.a);o.x=tidy(o.x);if(o.w)o.w=o.w.map(tidy);
+  var res={id:it.id,type:it.type,m:it.m,chap:it.chap,q:o.q,x:o.x||"",a:o.a};
+  if(it.type=="mcq"){var all=[o.a].concat(o.w||[]),tail=[],body=[],sn={};all.forEach(function(z){sn[z]=1});if(Object.keys(sn).length<4)throw new Error("dup");all.forEach(function(t,i){(/^(All of these|None of these|Both )/.test(t)?tail:body).push([t,i==0])});
+    var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a}
+  return res}
+function wt(it,ctx){var w=[1,.5,.18,.07][Math.min(3,Math.abs(it.d-ctx.d))];w*=recency(it.id);var u=ctx.used[it.id]||0;if(u)w*=.05;return w}
+/* a JavaScript glitch in the text (formulae such as NaNO3 are not glitches, so chemical formulae are ignored) */
+function glitch(rr){var s=(rr.q+" "+rr.a+" "+rr.x+" "+(rr.opts||[]).join(" ")).replace(/\\mathrm\{[^}]*\}/g,"");return /NaN|undefined|Infinity|\[object/.test(s)}
+/* make one brand-new question of the wanted kind. Returns null only if every maker for it is used up. */
+function draw(ctx,o){/* o: chaps[], types[], m */
+  var cap,c,i,j,ch,list;
+  for(cap=1;cap<=(ctx.cap||4);cap++){
+    c=[];
+    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;c.push(it)}}
+    while(c.length){
+      var ws=c.map(function(it){return wt(it,ctx)}),tot=ws.reduce(function(a,b){return a+b},0),x=ctx.r.f()*tot,k;
+      for(k=0;k<c.length-1;k++){x-=ws[k];if(x<=0)break}
+      var pick=c[k],tries,res=null;
+      for(tries=0;tries<14;tries++){
+        try{var rr=realize(pick,ctx.r);if(glitch(rr))continue;
+          var fp=fpOf(rr);if(FPS[fp]||ctx.fp[fp])continue;
+          res=rr;res.fp=fp;break}catch(e){}}
+      if(res){ctx.used[pick.id]=(ctx.used[pick.id]||0)+1;ctx.fp[res.fp]=1;SEEN[pick.id]=++SC;return res}
+      ctx.dead[pick.id]=1;c.splice(k,1)}
+  }
+  return null}
+function marksAvail(ctx,chaps,types){var out={};chaps.forEach(function(ch){((DB[ctx.sub]||{})[ch]||[]).forEach(function(it){if(types.indexOf(it.type)>=0)out[it.m]=(out[it.m]||0)+1})});return out}
+/* split a mark total into part sizes using only sizes we have questions for */
+function compose(total,allowed,r){var al=allowed.filter(function(x){return x<=total}).sort(function(a,b){return a-b});if(!al.length)return[total];
+  var t,out,rem,tries,opts;for(tries=0;tries<60;tries++){rem=total;out=[];while(rem>0){opts=al.filter(function(x){return x<=rem&&(rem-x==0||rem-x>=al[0])});if(!opts.length){out=null;break}var m=r.pick(opts);out.push(m);rem-=m}if(out)return out}
+  return[total]}
+
+/* ---------- paper patterns ---------- */
+var PAT={
+ sci:{title:"Theory paper",marks:80,min:120,A:[{q:1,m:15,kind:"obj"},{q:2,m:10,kind:"mix"},{q:3,m:15,kind:"mix"}],B:{first:4,n:6,m:10,any:4}},
+ maths:{title:"Mathematics paper",marks:80,min:150,A:[{q:1,m:15,kind:"mcq"},{q:2,m:10,kind:"mix"},{q:3,m:10,kind:"mix"},{q:4,m:5,kind:"mix"}],B:{first:5,n:7,m:10,any:4}}
+};
+var SUBPAT={"Physics":"sci","Chemistry":"sci","Biology":"sci","Mathematics":"maths"};
+function fmtMin(n){n=Math.max(5,Math.round(n/5)*5);var h=Math.floor(n/60),m=n%60;return(h?h+(h>1?" hours":" hour"):"")+(h&&m?" ":"")+(m?m+" minutes":"")}
+function code(r){var s="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="",i;for(i=0;i<4;i++)o+=s[r.int(0,s.length-1)];return o}
+
+/* fill a question: returns {n, m, parts:[realized...]} or null */
+function fillQ(ctx,n,total,kind,chaps,nextChap){
+  var parts=[],i,p;
+  if(kind=="obj"||kind=="mcq"){
+    for(i=0;i<total;i++){var ch=nextChap(),types=(kind=="mcq"||ctx.r.p(.7))?["mcq"]:["s"];
+      p=draw(ctx,{chaps:[ch],types:types,m:1})||draw(ctx,{chaps:chaps,types:["mcq","s"],m:1});
+      if(!p)p=draw(ctx,{chaps:chaps,types:["mcq","s","n"],m:1});
+      if(!p)return null;parts.push(p)}
+    return{n:n,m:total,kind:kind,parts:parts}}
+  var tp=ctx.types||["s","n","l"],av=marksAvail(ctx,chaps,tp),allowed=Object.keys(av).map(Number).filter(function(x){return x>=2||total<=2});
+  var plan=compose(total,allowed.length?allowed:[2,3,4,5],ctx.r),sum=0;
+  for(i=0;i<plan.length;i++){var m=plan[i],ch2=nextChap(),pref=m>=4?["n","l","s"]:m==3?["s","n"]:["s","n"];
+    p=null;for(var k=0;k<pref.length&&!p;k++)p=draw(ctx,{chaps:[ch2],types:[pref[k]],m:m});
+    if(!p)for(k=0;k<pref.length&&!p;k++)p=draw(ctx,{chaps:chaps,types:[pref[k]],m:m});
+    if(!p)return null;parts.push(p);sum+=m}
+  return{n:n,m:sum,kind:kind,parts:parts}}
+function copy(o){var r={},k;for(k in o)r[k]=o[k];return r}
+function fillRetry(ctx,n,total,kind,chaps,nextChap){var q,i,su,sf;for(i=0;i<25;i++){su=copy(ctx.used);sf=copy(ctx.fp);q=fillQ(ctx,n,total,kind,chaps,nextChap);if(q&&q.m==total)return q;ctx.used=su;ctx.fp=sf}return null}
+
+/* ---------- writing the paper and the key as text the app already renders ---------- */
+function partTxt(p,lab,showM){var s=lab+" "+p.q+(showM?" ["+p.m+"]":""),o="";
+  if(p.opts)o+="\n"+p.opts.map(function(t,i){return "    ("+alp(i)+") "+t}).join("\n");
+  if(p.x)o+="\n"+p.x;return s+o}
+function qTxt(q,sty){var all1=q.parts.every(function(p){return p.m==1}),h="**Question "+q.n+"** ["+q.m+"]";
+  if(q.kind=="mcq")h+="  _(Choose the correct answer for each part.)_";else if(q.kind=="obj")h+="  _(Answer all parts. Each part carries 1 mark.)_";
+  var lines=[h];q.parts.forEach(function(p,i){lines.push(partTxt(p,"("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")",!all1))});return lines.join("\n")}
+function kTxt(q){var lines=["**Question "+q.n+"**"],all1=q.parts.every(function(p){return p.m==1});
+  q.parts.forEach(function(p,i){var lab="("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")";lines.push(lab+" "+p.a+(all1?"":" ["+p.m+"]"))});return lines.join("\n")}
+function pack(title,sub,tmin,marks,note,blocks,keyBlocks,code0,extraKey){
+  var head=["# ICSE Class 10 · "+sub,"**"+title+"** · Set "+code0,"**Suggested time:** "+tmin+"   **Maximum marks:** "+marks,"_"+note+"_","---"].join("\n");
+  var paper=head+"\n"+blocks.join("\n\n");
+  var key=["# Answer key · "+sub,"**"+title+"** · Set "+code0,"_Model answers. Accept any other correct method or wording that earns the marks._","---"].join("\n")+"\n"+keyBlocks.join("\n\n");
+  return{paper:paper,key:key}}
+
+/* ---------- public: build ---------- */
+function buildX(o){
+  /* o: sub, mode (c practice | t chapter test | a | b | f), chaps (text), marks, diff (0-3), qm (q|p) */
+  var sub=o.sub;if(!DB[sub]||!Object.keys(DB[sub]).length)return{ok:false,why:"nosub"};
+  var r=o.seed!=null?newRng(o.seed):newRng(),ctx={sub:sub,r:r,d:o.diff==null?1:o.diff,used:{},dead:{},fp:{}},mode=o.mode||"c",all=Object.keys(DB[sub]),chaps,miss=[];
+  if(!o._probe)seenLoad();
+  if(mode=="a"||mode=="b"||mode=="f"){chaps=all}
+  else{var mt=matchChaps(sub,o.chaps);chaps=mt.found;miss=mt.miss;if(!chaps.length)return{ok:false,why:"nochap",miss:miss,have:all}}
+  ctx.cap=(mode=="a"||mode=="b"||mode=="f"||chaps.length>2)?4:8;
+  var order=r.shuf(chaps),oi=0;function nextChap(){var c=order[oi%order.length];oi++;return c}
+  var code0=code(r),pat=PAT[SUBPAT[sub]||"sci"],blocks=[],keys=[],note,title,tmin,marks,k;
+  if(mode=="a"||mode=="b"||mode=="f"){
+    var wantA=mode!="b",wantB=mode!="a",qn=0;
+    title=mode=="f"?"Full mock paper":mode=="a"?"Mock · Section A":"Mock · Section B";
+    marks=(wantA?40:0)+(wantB?pat.B.n>0?40:0:0);tmin=fmtMin(pat.min*marks/pat.marks);
+    note=mode=="f"?"Section A is compulsory. In Section B attempt any "+pat.B.any+" questions. The marks for each question or part are given in brackets [ ].":mode=="a"?"This section is compulsory. Attempt all questions. The marks are given in brackets [ ].":"Attempt any "+pat.B.any+" questions from this section. The marks for each question or part are given in brackets [ ].";
+    if(wantA){blocks.push("**SECTION A (40 Marks)**");keys.push("**SECTION A**");
+      for(var i=0;i<pat.A.length;i++){var s=pat.A[i];qn=s.q;ctx.noL=true;var q=fillRetry(ctx,qn,s.m,s.kind,chaps,nextChap);ctx.noL=false;if(!q)return{ok:false,why:"short",chaps:chaps};blocks.push(qTxt(q));keys.push(kTxt(q))}}
+    if(wantB){blocks.push("**SECTION B (40 Marks)**\n_Attempt any "+pat.B.any+" questions from this section._");keys.push("**SECTION B**");
+      for(var j=0;j<pat.B.n;j++){var q2=fillRetry(ctx,pat.B.first+j,pat.B.m,"mix",chaps,nextChap);if(!q2)return{ok:false,why:"short",chaps:chaps};blocks.push(qTxt(q2));keys.push(kTxt(q2))}}
+    if(mode=="b")marks=40;
+  }else{
+    k=Math.max(5,Math.min(80,+o.marks||20));var a1,b1,c1;
+    var isT=mode=="t",plain=!isT&&o.qm!="p";
+    title=isT?"Chapter test":plain?"Practice questions":"Practice paper";marks=k;tmin=fmtMin(Math.ceil(k*1.5/5)*5);
+    note=isT||!plain?"Attempt all questions. The marks for each question or part are given in brackets [ ]. Chapters: "+chaps.join(", ")+".":"Chapters: "+chaps.join(", ")+". The marks for each question are given in brackets [ ].";
+    if(plain){/* a flat list of questions that adds up to k marks */
+      var rem=k,qs=[],n=0,tpAll=["mcq","s","n","l"],av=marksAvail(ctx,chaps,tpAll),al=Object.keys(av).map(Number);if(!al.length)return{ok:false,why:"short",chaps:chaps};
+      var sizes=compose(k,al.length?al:[1,2,3,4,5],r),ordd=sizes.slice().sort(function(a,b){return a-b});
+      ordd.forEach(function(m){var ty=m==1?["mcq","s"]:m<=3?["s","n"]:["n","l","s"],p=null,t2;for(t2=0;t2<ty.length&&!p;t2++)p=draw(ctx,{chaps:[nextChap()],types:[ty[t2]],m:m});
+        for(t2=0;t2<ty.length&&!p;t2++)p=draw(ctx,{chaps:chaps,types:[ty[t2]],m:m});if(p)qs.push(p)});
+      if(!qs.length)return{ok:false,why:"short",chaps:chaps};
+      var tot=qs.reduce(function(a,p){return a+p.m},0);if(tot<Math.ceil(k*.7))return{ok:false,why:"short",chaps:chaps};marks=tot;
+      blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));
+      keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+p.a+" ["+p.m+"]"}).join("\n\n"));
+    }else{
+      var splits=[[.25,.35],[.12,.38],[0,.4]],okS=false,si;
+      for(si=0;si<splits.length&&!okS;si++){
+        var su=copy(ctx.used),sf=copy(ctx.fp),sd=copy(ctx.dead),bad=false,qn2=0;blocks.length=0;keys.length=0;
+        a1=Math.round(k*splits[si][0]);b1=Math.round(k*splits[si][1]);c1=k-a1-b1;if(c1<3&&k>=10){c1=3;b1=k-a1-c1}
+        var secs=[["PART A: Objective and very short answers",a1,"obj"],["PART B: Short answers",b1,"mix2"],["PART C: Long answers and numericals",c1,"mix3"]];
+        secs.forEach(function(sc){if(sc[1]<=0||bad)return;blocks.push("**"+sc[0]+" ("+sc[1]+" Marks)**");keys.push("**"+sc[0].split(":")[0]+"**");
+          var q=null;qn2++;ctx.types=sc[2]=="mix3"?["n","l","s"]:["s","n","l"];
+          q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap);if(!q){ctx.types=null;q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap)}
+          ctx.types=null;if(!q){bad=true;return}blocks.push(qTxt(q));keys.push(kTxt(q))});
+        if(!bad)okS=true;else{ctx.used=su;ctx.fp=sf;ctx.dead=sd}}
+      if(!okS)return{ok:false,why:"short",chaps:chaps}}
+  }
+  if(!o._probe){Object.keys(ctx.fp).forEach(fpNote);seenSave()}
+  var res=pack(title,sub,tmin,marks,note,blocks,keys,code0);
+  return{ok:true,paper:res.paper,key:res.key,title:title,marks:marks,chaps:chaps,miss:miss,set:code0}}
+
+
+/* when a selection cannot be filled, say why: "used" (the student has already seen most of it) or "thin" (not enough question types for it yet) */
+function build(o){var r=buildX(o);
+  if(!r.ok&&r.why=="short"&&!o._probe){var sf=FPS,sl=FPL,p,o2=copy(o);o2._probe=true;FPS={};FPL=[];try{p=buildX(o2)}catch(e){p={ok:false}}FPS=sf;FPL=sl;r.why=p&&p.ok?"used":"thin"}
+  return r}
+
+/* ---------- relation families: one formula, any variable asked, brand-new numbers every time ----------
+   spec: {L:"W", k:1, kd:"", R:{F:1,d:1}, v:{W:{nm,sy,un,pre?},F:{nm,sy,un,g},...}, law:"work done = force x displacement",
+          dp:2, ok:function(vals,L), note:"(Take g = 10 m/s^2.)", ask:[...]}   meaning  L = k * product(R^power)
+   The numbers of the "right-hand" variables are drawn, the left-hand value is computed, then one variable is asked. */
+function rg(lo,hi,st){var n=Math.round((hi-lo)/st);return function(u){return Math.round((lo+st*u.int(0,n))*1e6)/1e6}}
+function family(sub,chap,id,sp,dn){
+  var Rk=Object.keys(sp.R),dp=sp.dp||2;
+  function fac(s,p){return p>1?s+"^{"+p+"}":s}
+  function frac(n,d){var a=n.length?n.join("\\times "):"1";return d.length?"\\frac{"+a+"}{"+d.join("\\times ")+"}":a}
+  function ltx(tg,m){var num=[],den=[],kd=sp.kd||(sp.k==1?"":String(sp.k)),i,r;
+    if(tg==sp.L){if(kd)num.push(kd);Rk.forEach(function(r2){(sp.R[r2]>0?num:den).push(fac(m(r2),Math.abs(sp.R[r2])))});return frac(num,den)}
+    num.push(m(sp.L));if(kd)den.push(kd);
+    Rk.forEach(function(r2){if(r2==tg)return;if(sp.R[r2]>0)den.push(fac(m(r2),sp.R[r2]));else num.push(fac(m(r2),-sp.R[r2]))});
+    var p=sp.R[tg];if(p<0){var tmp=num;num=den;den=tmp}
+    var e=frac(num,den);return p==2||p==-2?"\\sqrt{"+e+"}":e}
+  function mk(u){var v={},L,i,tg,Lv;
+    Rk.forEach(function(r){v[r]=sp.v[r].g(u)});
+    L=sp.k;Rk.forEach(function(r){L*=Math.pow(v[r],sp.R[r])});L=Math.round(L*1e9)/1e9;
+    var f=Math.pow(10,dp);if(!(L>0)||Math.abs(L*f-Math.round(L*f))>1e-6||L>1e7)throw new Error("x");
+    if(sp.ok&&!sp.ok(v,L))throw new Error("x");
+    v[sp.L]=L;var all=sp.ask||Object.keys(sp.v);tg=u.p(.5)?sp.L:u.pick(all.filter(function(x){return x!=sp.L}).concat([sp.L]));
+    return{v:v,tg:tg,L:L}}
+  function val(x,k,u){var q=sp.v[k],s=u.n(x,Math.max(dp,3));return(q.pre||"")+s+(q.un?" "+q.un:"")}
+  function given(d,u){var keys=Object.keys(d.v).filter(function(k){return k!=d.tg}),parts=keys.map(function(k){return "the "+sp.v[k].nm+" is "+val(d.v[k],k,u)});
+    return parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0]}
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+  gen(sub,chap,id+"q","mcq",1,sp.d1==null?1:sp.d1,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],note=sp.note?" "+sp.note:"";
+    var w=dn(u,ans,function(x){return val(x,d.tg,u)}),g=given(d,u),
+        q=u.pick([ "Given that "+g+", the "+t.nm+" is", "When "+g+", the "+t.nm+" is","Using the relation "+sp.law+", the "+t.nm+" when "+g+" is"])+note;
+    return{q:q,a:val(ans,d.tg,u),w:w}});
+  gen(sub,chap,id+"s","s",2,sp.d2==null?1:sp.d2,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],note=sp.note?" "+sp.note:"",g=given(d,u);
+    var sm=function(r){return sp.v[r].sy},vm=function(r){return u.n(d.v[r],Math.max(dp,3))};
+    var q=u.pick(["Calculate the "+t.nm+" when "+g+".","Using the relation "+sp.law+", find the "+t.nm+" if "+g+".","If "+g+", find the "+t.nm+"."])+note;
+    var an=u.n(ans,Math.max(dp,3));return{q:q,a:"$"+t.sy+"="+ltx(d.tg,sm)+"$\n"+(t.pre?"$"+t.sy+"="+ltx(d.tg,vm)+"$ = "+t.pre+an:"$"+t.sy+"="+ltx(d.tg,vm)+"="+an+"$"+(t.un?" "+t.un:""))}});
+}
+
+/* ---------- loading subject files on demand ---------- */
+function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
+  if(LOADING[sub])return LOADING[sub];
+  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=4";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  return LOADING[sub]}
+
+window.QGEN={T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
+  match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,
+  count:function(s){var n=0;Object.keys(DB[s]||{}).forEach(function(c){n+=DB[s][c].length});return n}};
+})();
