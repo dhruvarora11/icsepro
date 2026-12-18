@@ -76,7 +76,11 @@ function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catc
   if(it.type=="mcq"){var all=[o.a].concat(o.w||[]),tail=[],body=[],sn={};all.forEach(function(z){sn[z]=1});if(Object.keys(sn).length<4)throw new Error("dup");all.forEach(function(t,i){(/^(All of these|None of these|Both )/.test(t)?tail:body).push([t,i==0])});
     var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a}
   return res}
-function wt(it,ctx){var w=[1,.5,.18,.07][Math.min(3,Math.abs(it.d-ctx.d))];w*=recency(it.id);var u=ctx.used[it.id]||0;if(u)w*=.05;return w}
+function wt(it,ctx){var w=[1,.5,.18,.07][Math.min(3,Math.abs(it.d-ctx.d))];w*=recency(it.id);var u=ctx.used[it.id]||0;if(u)w*=.05;if(it.fb)w*=.03;return w}
+/* the "kind" of a question, from its opening words with the numbers and formulae taken out: used so one paper does not ask the same kind twice */
+function skel(rr){return rr.type+"|"+String(rr.q).replace(/\$[^$]*\$/g," ").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,6).join(" ")}
+var CW={};/* sub -> {chapter: weight} */
+var GCAP={};/* sub -> {group: most questions of that group in one paper} */
 /* a JavaScript glitch in the text (formulae such as NaNO3 are not glitches, so chemical formulae are ignored) */
 function glitch(rr){var s=(rr.q+" "+rr.a+" "+rr.x+" "+(rr.opts||[]).join(" ")).replace(/\\mathrm\{[^}]*\}/g,"");return /NaN|undefined|Infinity|\[object/.test(s)}
 /* make one brand-new question of the wanted kind. Returns null only if every maker for it is used up. */
@@ -84,7 +88,8 @@ function draw(ctx,o){/* o: chaps[], types[], m */
   var cap,c,i,j,ch,list;
   for(cap=1;cap<=(ctx.cap||4);cap++){
     c=[];
-    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;c.push(it)}}
+    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;
+        if(it.fb&&(ctx.lvl==0||(o.chaps.length==1&&ctx.lvl<3)))continue;if(it.g&&ctx.gl&&ctx.gl[it.g]!=null&&(ctx.gn[it.g]||0)>=ctx.gl[it.g])continue;c.push(it)}}
     while(c.length){
       var ws=c.map(function(it){return wt(it,ctx)}),tot=ws.reduce(function(a,b){return a+b},0),x=ctx.r.f()*tot,k;
       for(k=0;k<c.length-1;k++){x-=ws[k];if(x<=0)break}
@@ -92,8 +97,9 @@ function draw(ctx,o){/* o: chaps[], types[], m */
       for(tries=0;tries<14;tries++){
         try{var rr=realize(pick,ctx.r);if(glitch(rr))continue;
           var fp=fpOf(rr);if(FPS[fp]||ctx.fp[fp])continue;
-          res=rr;res.fp=fp;break}catch(e){}}
-      if(res){ctx.used[pick.id]=(ctx.used[pick.id]||0)+1;ctx.fp[res.fp]=1;SEEN[pick.id]=++SC;return res}
+          var sk=skel(rr);if(ctx.skc&&(ctx.sk[sk]||0)>=ctx.skc)continue;
+          res=rr;res.fp=fp;res.sk=sk;break}catch(e){}}
+      if(res){ctx.used[pick.id]=(ctx.used[pick.id]||0)+1;ctx.fp[res.fp]=1;ctx.sk[res.sk]=(ctx.sk[res.sk]||0)+1;if(pick.g)ctx.gn[pick.g]=(ctx.gn[pick.g]||0)+1;SEEN[pick.id]=++SC;return res}
       ctx.dead[pick.id]=1;c.splice(k,1)}
   }
   return null}
@@ -129,7 +135,7 @@ function fillQ(ctx,n,total,kind,chaps,nextChap){
     if(!p)return null;parts.push(p);sum+=m}
   return{n:n,m:sum,kind:kind,parts:parts}}
 function copy(o){var r={},k;for(k in o)r[k]=o[k];return r}
-function fillRetry(ctx,n,total,kind,chaps,nextChap){var q,i,su,sf;for(i=0;i<25;i++){su=copy(ctx.used);sf=copy(ctx.fp);q=fillQ(ctx,n,total,kind,chaps,nextChap);if(q&&q.m==total)return q;ctx.used=su;ctx.fp=sf}return null}
+function fillRetry(ctx,n,total,kind,chaps,nextChap){var q,i,su,sf,sk,sg;for(i=0;i<25;i++){su=copy(ctx.used);sf=copy(ctx.fp);sk=copy(ctx.sk);sg=copy(ctx.gn);q=fillQ(ctx,n,total,kind,chaps,nextChap);if(q&&q.m==total)return q;ctx.used=su;ctx.fp=sf;ctx.sk=sk;ctx.gn=sg}return null}
 
 /* ---------- writing the paper and the key as text the app already renders ---------- */
 function partTxt(p,lab,showM){var s=lab+" "+p.q+(showM?" ["+p.m+"]":""),o="";
@@ -150,12 +156,17 @@ function pack(title,sub,tmin,marks,note,blocks,keyBlocks,code0,extraKey){
 function buildX(o){
   /* o: sub, mode (c practice | t chapter test | a | b | f), chaps (text), marks, diff (0-3), qm (q|p) */
   var sub=o.sub;if(!DB[sub]||!Object.keys(DB[sub]).length)return{ok:false,why:"nosub"};
-  var r=o.seed!=null?newRng(o.seed):newRng(),ctx={sub:sub,r:r,d:o.diff==null?1:o.diff,used:{},dead:{},fp:{}},mode=o.mode||"c",all=Object.keys(DB[sub]),chaps,miss=[];
+  var lvl=o._lvl||0,r=o.seed!=null?newRng(o.seed):newRng(),ctx={sub:sub,r:r,d:o.diff==null?1:o.diff,used:{},dead:{},fp:{},sk:{},gn:{},lvl:lvl,skc:[1,2,3,0][lvl]||0,gl:null},mode=o.mode||"c",all=Object.keys(DB[sub]),chaps,miss=[];
   if(!o._probe)seenLoad();
   if(mode=="a"||mode=="b"||mode=="f"){chaps=all}
   else{var mt=matchChaps(sub,o.chaps);chaps=mt.found;miss=mt.miss;if(!chaps.length)return{ok:false,why:"nochap",miss:miss,have:all}}
   ctx.cap=(mode=="a"||mode=="b"||mode=="f"||chaps.length>2)?4:8;
-  var order=r.shuf(chaps),oi=0;function nextChap(){var c=order[oi%order.length];oi++;return c}
+  if(lvl<3&&GCAP[sub]){ctx.gl={};Object.keys(GCAP[sub]).forEach(function(g){ctx.gl[g]=GCAP[sub][g]*(lvl+1)})}
+  var order=r.shuf(chaps),oi=0,cused={},useW=(mode=="a"||mode=="b"||mode=="f")&&CW[sub];
+  /* the chapters are visited in turn, but the ones that carry more marks in the real paper come up more often */
+  function nextChap(){if(!useW){var c0=order[oi%order.length];oi++;return c0}
+    var best=order[0],bs=-1,i;for(i=0;i<order.length;i++){var c=order[i],w=CW[sub][c]!=null?CW[sub][c]:1,s=w/Math.pow(1+(cused[c]||0),1.4)*(.75+.5*r.f());if(s>bs){bs=s;best=c}}
+    cused[best]=(cused[best]||0)+1;return best}
   var code0=code(r),pat=PAT[SUBPAT[sub]||"sci"],blocks=[],keys=[],note,title,tmin,marks,k;
   if(mode=="a"||mode=="b"||mode=="f"){
     var wantA=mode!="b",wantB=mode!="a",qn=0;
@@ -184,14 +195,14 @@ function buildX(o){
     }else{
       var splits=[[.25,.35],[.12,.38],[0,.4]],okS=false,si;
       for(si=0;si<splits.length&&!okS;si++){
-        var su=copy(ctx.used),sf=copy(ctx.fp),sd=copy(ctx.dead),bad=false,qn2=0;blocks.length=0;keys.length=0;
+        var su=copy(ctx.used),sf=copy(ctx.fp),sd=copy(ctx.dead),ssk=copy(ctx.sk),sgn=copy(ctx.gn),bad=false,qn2=0;blocks.length=0;keys.length=0;
         a1=Math.round(k*splits[si][0]);b1=Math.round(k*splits[si][1]);c1=k-a1-b1;if(c1<3&&k>=10){c1=3;b1=k-a1-c1}
         var secs=[["PART A: Objective and very short answers",a1,"obj"],["PART B: Short answers",b1,"mix2"],["PART C: Long answers and numericals",c1,"mix3"]];
         secs.forEach(function(sc){if(sc[1]<=0||bad)return;blocks.push("**"+sc[0]+" ("+sc[1]+" Marks)**");keys.push("**"+sc[0].split(":")[0]+"**");
           var q=null;qn2++;ctx.types=sc[2]=="mix3"?["n","l","s"]:["s","n","l"];
           q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap);if(!q){ctx.types=null;q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap)}
           ctx.types=null;if(!q){bad=true;return}blocks.push(qTxt(q));keys.push(kTxt(q))});
-        if(!bad)okS=true;else{ctx.used=su;ctx.fp=sf;ctx.dead=sd}}
+        if(!bad)okS=true;else{ctx.used=su;ctx.fp=sf;ctx.dead=sd;ctx.sk=ssk;ctx.gn=sgn}}
       if(!okS)return{ok:false,why:"short",chaps:chaps}}
   }
   if(!o._probe){Object.keys(ctx.fp).forEach(fpNote);seenSave()}
@@ -200,8 +211,8 @@ function buildX(o){
 
 
 /* when a selection cannot be filled, say why: "used" (the student has already seen most of it) or "thin" (not enough question types for it yet) */
-function build(o){var r=buildX(o);
-  if(!r.ok&&r.why=="short"&&!o._probe){var sf=FPS,sl=FPL,p,o2=copy(o);o2._probe=true;FPS={};FPL=[];try{p=buildX(o2)}catch(e){p={ok:false}}FPS=sf;FPL=sl;r.why=p&&p.ok?"used":"thin"}
+function build(o){var r,lv,o1;for(lv=0;lv<4;lv++){o1=copy(o);o1._lvl=lv;r=buildX(o1);if(r.ok||r.why!="short")break}if(r.ok)r.lvl=lv;
+  if(!r.ok&&r.why=="short"&&!o._probe){var sf=FPS,sl=FPL,p,o2=copy(o);o2._probe=true;o2._lvl=3;FPS={};FPL=[];try{p=buildX(o2)}catch(e){p={ok:false}}FPS=sf;FPL=sl;r.why=p&&p.ok?"used":"thin"}
   return r}
 
 /* ---------- relation families: one formula, any variable asked, brand-new numbers every time ----------
@@ -213,13 +224,13 @@ function family(sub,chap,id,sp,dn){
   var Rk=Object.keys(sp.R),dp=sp.dp||2;
   function fac(s,p){return p>1?s+"^{"+p+"}":s}
   function frac(n,d){var a=n.length?n.join("\\times "):"1";return d.length?"\\frac{"+a+"}{"+d.join("\\times ")+"}":a}
-  function ltx(tg,m){var num=[],den=[],kd=sp.kd||(sp.k==1?"":String(sp.k)),i,r;
+  function ltx(tg,m){var num=[],den=[],kd=sp.kd||(sp.k==1?"":String(sp.k));
     if(tg==sp.L){if(kd)num.push(kd);Rk.forEach(function(r2){(sp.R[r2]>0?num:den).push(fac(m(r2),Math.abs(sp.R[r2])))});return frac(num,den)}
     num.push(m(sp.L));if(kd)den.push(kd);
     Rk.forEach(function(r2){if(r2==tg)return;if(sp.R[r2]>0)den.push(fac(m(r2),sp.R[r2]));else num.push(fac(m(r2),-sp.R[r2]))});
     var p=sp.R[tg];if(p<0){var tmp=num;num=den;den=tmp}
     var e=frac(num,den);return p==2||p==-2?"\\sqrt{"+e+"}":e}
-  function mk(u){var v={},L,i,tg,Lv;
+  function mk(u){var v={},L,tg;
     Rk.forEach(function(r){v[r]=sp.v[r].g(u)});
     L=sp.k;Rk.forEach(function(r){L*=Math.pow(v[r],sp.R[r])});L=Math.round(L*1e9)/1e9;
     var f=Math.pow(10,dp);if(!(L>0)||Math.abs(L*f-Math.round(L*f))>1e-6||L>1e7)throw new Error("x");
@@ -229,24 +240,58 @@ function family(sub,chap,id,sp,dn){
   function val(x,k,u){var q=sp.v[k],s=u.n(x,Math.max(dp,3));return(q.pre||"")+s+(q.un?" "+q.un:"")}
   function given(d,u){var keys=Object.keys(d.v).filter(function(k){return k!=d.tg}),parts=keys.map(function(k){return "the "+sp.v[k].nm+" is "+val(d.v[k],k,u)});
     return parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0]}
+  /* the value the target would have if a student made a common slip: used for the wrong choices of a one-mark question */
+  function slip(d){var out=[],tg=d.tg,i;
+    function calc(flip,drop){var val2={},k;for(k in d.v)val2[k]=d.v[k];
+      function pw(r){var p=sp.R[r];return flip==r?-p:p}
+      var r2;if(tg==sp.L){var x=sp.k;Rk.forEach(function(r){if(r!=drop)x*=Math.pow(val2[r],pw(r))});return x}
+      var x2=d.v[sp.L]/sp.k;Rk.forEach(function(r){if(r!=tg&&r!=drop)x2/=Math.pow(val2[r],pw(r))});var pt=sp.R[tg];return Math.pow(x2,1/pt)}
+    var hasNeg=Rk.some(function(r){return sp.R[r]<0});
+    if(tg==sp.L){
+      if(hasNeg)Rk.forEach(function(r){if(sp.R[r]<0)out.push(calc(r,null))});/* a ratio turned upside down */
+      else{var sm=0;Rk.forEach(function(r){sm+=d.v[r]});if(Rk.length==2)out.push(sm);out.push(d.v[sp.L]*10,d.v[sp.L]/10)}
+      if(Rk.length>2)Rk.forEach(function(r){out.push(calc(null,r))})}/* a quantity left out */
+    else{Rk.forEach(function(r){if(r!=tg)out.push(calc(r,null))});/* multiplied where it should have been divided, or the other way round */
+      if(Math.abs(sp.R[tg])==2)out.push(d.v[sp.L]/sp.k)}/* the square root forgotten */
+    return out}
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-  gen(sub,chap,id+"q","mcq",1,sp.d1==null?1:sp.d1,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],note=sp.note?" "+sp.note:"";
-    var w=dn(u,ans,function(x){return val(x,d.tg,u)}),g=given(d,u),
-        q=u.pick([ "Given that "+g+", the "+t.nm+" is", "When "+g+", the "+t.nm+" is","Using the relation "+sp.law+", the "+t.nm+" when "+g+" is"])+note;
-    return{q:q,a:val(ans,d.tg,u),w:w}});
+  gen(sub,chap,id+"q","mcq",1,sp.d1==null?1:sp.d1,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],g=given(d,u);
+    var f=function(x){return val(x,d.tg,u)},fix=Math.pow(10,Math.max(dp,2)),w=[],seen={};seen[f(ans)]=1;
+    u.shuf(slip(d)).forEach(function(x){var xr=Math.round(x*fix)/fix;if(w.length>=2||!isFinite(x)||xr<=0)return;var s=f(xr);if(!seen[s]&&Math.abs(x-ans)>1e-9){seen[s]=1;w.push(s)}});
+    dn(u,ans,f).forEach(function(s){if(w.length<3&&!seen[s]){seen[s]=1;w.push(s)}});
+    var q=u.pick(["Given that "+g+", the "+t.nm+" is","When "+g+", the "+t.nm+" is","If "+g+", the "+t.nm+" is"]);
+    return{q:q,a:f(ans),w:w}});
   gen(sub,chap,id+"s","s",2,sp.d2==null?1:sp.d2,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],note=sp.note?" "+sp.note:"",g=given(d,u);
     var sm=function(r){return sp.v[r].sy},vm=function(r){return u.n(d.v[r],Math.max(dp,3))};
-    var q=u.pick(["Calculate the "+t.nm+" when "+g+".","Using the relation "+sp.law+", find the "+t.nm+" if "+g+".","If "+g+", find the "+t.nm+"."])+note;
-    var an=u.n(ans,Math.max(dp,3));return{q:q,a:"$"+t.sy+"="+ltx(d.tg,sm)+"$\n"+(t.pre?"$"+t.sy+"="+ltx(d.tg,vm)+"$ = "+t.pre+an:"$"+t.sy+"="+ltx(d.tg,vm)+"="+an+"$"+(t.un?" "+t.un:""))}});
+    var q=u.pick(["Calculate the "+t.nm+" when "+g+".","Find the "+t.nm+" if "+g+".","If "+g+", find the "+t.nm+"."])+note;
+    var an=u.n(ans,Math.max(dp,3));return{q:q,a:"Using "+sp.law+":\n$"+t.sy+"="+ltx(d.tg,sm)+"$\n"+(t.pre?"$"+t.sy+"="+ltx(d.tg,vm)+"$ = "+t.pre+an:"$"+t.sy+"="+ltx(d.tg,vm)+"="+an+"$"+(t.un?" "+t.un:""))}});
+  tag(sub,[id+"q",id+"s"],{fb:1});
+  /* what happens to the unknown if one quantity is changed: reasoning, not arithmetic */
+  var Rv=Rk.filter(function(r){return sp.v[r]&&sp.v[r].g&&sp.R[r]!==0});
+  if(!sp.noprop&&Rv.length){
+    var FS=[[2,"doubled"],[3,"tripled"],[4,"made four times as large"],[.5,"halved"]],NM={2:"half of its value",3:"one-third of its value",4:"one-fourth of its value",5:"one-fifth of its value",6:"one-sixth of its value",8:"one-eighth of its value",9:"one-ninth of its value",16:"one-sixteenth of its value"};
+    var tx=function(x){x=Math.round(x*1e6)/1e6;if(x>=1)return(Math.round(x*100)/100)+" times";var d=Math.round(1/x);return Math.abs(1/x-d)<1e-6&&NM[d]?NM[d]:(Math.round(x*100)/100)+" times"};
+    gen(sub,chap,id+"p","mcq",1,1,function(u){var r=u.pick(Rv),f=u.pick(FS),p=sp.R[r],g=Math.pow(f[0],p),tg=sp.v[sp.L],src=sp.v[r],
+      others=Object.keys(sp.R).filter(function(x){return x!=r&&sp.v[x]&&sp.v[x].nm}).map(function(x){return sp.v[x].nm});
+      var cand=[1/g,g*g,g/2,g*2,1/(g*g),g+1,g-1,Math.pow(f[0],-p),f[0],1/f[0]].map(function(x){return Math.round(x*1e6)/1e6}).filter(function(x,i,a){return x>0&&isFinite(x)&&Math.abs(x-g)>1e-9&&Math.abs(x-1)>1e-9&&a.indexOf(x)==i&&(x>=1||NM[Math.round(1/x)])});
+      var w=u.shuf(cand).map(tx).filter(function(x,i,a){return a.indexOf(x)==i&&x!=tx(g)}).slice(0,3);if(w.length<3)throw new Error("few");
+      var tail=others.length?", the "+(others.length>1?others.slice(0,-1).join(", the ")+" and the "+others[others.length-1]+" remaining the same":others[0]+" remaining the same"):"";
+      return{q:"If the "+src.nm+" is "+f[1]+tail+", the "+tg.nm.replace(/^gain in /,"")+" becomes",a:tx(g),w:w}});
+    tag(sub,[id+"p"],{g:"prop"})}
 }
 
 /* ---------- loading subject files on demand ---------- */
 function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
   if(LOADING[sub])return LOADING[sub];
-  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=4";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=5";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
   return LOADING[sub]}
 
-window.QGEN={T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
+/* mark makers: fallback (only used when the careful choice runs dry) and groups (most per paper) */
+function tag(sub,ids,props){var set={};ids.forEach(function(i){set[sub.slice(0,3)+"~"+i]=1});Object.keys(DB[sub]||{}).forEach(function(ch){DB[sub][ch].forEach(function(it){if(set[it.id])Object.keys(props).forEach(function(k){it[k]=props[k]})})})}
+function tagRe(sub,re,props){Object.keys(DB[sub]||{}).forEach(function(ch){DB[sub][ch].forEach(function(it){if(re.test(it.id.slice(4)))Object.keys(props).forEach(function(k){it[k]=props[k]})})})}
+function gcap(sub,o){GCAP[sub]=o}
+function cw(sub,o){CW[sub]=o}
+window.QGEN={cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
   match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,
   count:function(s){var n=0;Object.keys(DB[s]||{}).forEach(function(c){n+=DB[s][c].length});return n}};
 })();

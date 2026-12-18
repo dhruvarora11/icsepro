@@ -217,25 +217,25 @@ Fam("Work, Power and Energy","fa5",{L:"E",k:0.5,kd:"\\frac{1}{2}",R:{m:1,v:2},la
  v:{E:{nm:"kinetic energy",sy:"E_k",un:"J"},m:{nm:"mass",sy:"m",un:"kg",g:function(u){return u.pick([0.5,1,2,3,4,5,6,8,10,12,15,20,25,40,50,60,80,100])}},v:{nm:"speed",sy:"v",un:"m/s",g:rg(1,30,1)}}});
 Fam("Work, Power and Energy","fa6",{L:"E",k:10,R:{m:1,h:1},law:"potential energy = m g h",note:"(Take $g=10$ m/s$^2$.)",
  v:{E:{nm:"gain in potential energy",sy:"E_p",un:"J"},m:{nm:"mass",sy:"m",un:"kg",g:function(u){return u.pick([0.5,1,2,3,4,5,6,8,10,12,15,20,25,40,50,60,80,100])}},h:{nm:"height through which it is raised",sy:"h",un:"m",g:rg(1,40,1)}}});
-Fam("Work, Power and Energy","fa7",{L:"n",k:100,kd:"100",R:{o:1,i:-1},law:"efficiency (%) = (useful work output / total work input) x 100",dp:1,ok:function(v,L){return L>=20&&L<100},
+Fam("Work, Power and Energy","fa7",{noprop:1,L:"n",k:100,kd:"100",R:{o:1,i:-1},law:"efficiency (%) = (useful work output / total work input) x 100",dp:1,ok:function(v,L){return L>=20&&L<100},
  v:{n:{nm:"efficiency",sy:"\\eta",un:"%"},o:{nm:"useful work output",sy:"W_{out}",un:"J",g:rg(50,1800,50)},i:{nm:"total work input",sy:"W_{in}",un:"J",g:rg(100,2000,100)}}});
 Fam("Machines","fa8",{L:"A",k:1,R:{L:1,E:-1},law:"mechanical advantage = load / effort",dp:2,ok:function(v,L){return L>=1&&L<=20},
  v:{A:{nm:"mechanical advantage",sy:"MA"},L:{nm:"load",sy:"L",un:"N",g:rg(20,1000,10)},E:{nm:"effort",sy:"E",un:"N",g:rg(5,300,5)}}});
 Fam("Machines","fa9",{L:"V",k:1,R:{e:1,l:-1},law:"velocity ratio = distance moved by the effort / distance moved by the load",dp:2,ok:function(v,L){return L>=1&&L<=12},
  v:{V:{nm:"velocity ratio",sy:"VR"},e:{nm:"distance moved by the effort",sy:"d_E",un:"m",g:rg(1,40,1)},l:{nm:"distance moved by the load",sy:"d_L",un:"m",g:rg(1,20,1)}}});
-Fam("Machines","fa10",{L:"n",k:100,kd:"100",R:{A:1,V:-1},law:"efficiency (%) = (MA / VR) x 100",dp:1,ok:function(v,L){return L>=20&&L<100},
+Fam("Machines","fa10",{noprop:1,L:"n",k:100,kd:"100",R:{A:1,V:-1},law:"efficiency (%) = (MA / VR) x 100",dp:1,ok:function(v,L){return L>=20&&L<100},
  v:{n:{nm:"efficiency",sy:"\\eta",un:"%"},A:{nm:"mechanical advantage",sy:"MA",g:rg(1,15,0.5)},V:{nm:"velocity ratio",sy:"VR",g:rg(2,20,0.5)}}});
 Fam("Machines","fa11",{L:"E",k:1,R:{L:1,a:1,b:-1},law:"for a lever in equilibrium, effort x effort arm = load x load arm",dp:2,
  v:{E:{nm:"effort",sy:"E",un:"N",ask:1},L:{nm:"load",sy:"L",un:"N",g:rg(10,300,10)},a:{nm:"load arm",sy:"l_L",un:"cm",g:rg(5,50,5)},b:{nm:"effort arm",sy:"l_E",un:"cm",g:rg(10,100,5)}}});
-Fam("Refraction of Light at Plane Surfaces","fa12",{L:"n",k:3,R:{v:-1},law:"refractive index = speed of light in vacuum / speed of light in the medium",note:"(Speed of light in vacuum $=3\\times 10^{8}$ m/s.)",dp:2,ok:function(v,L){return L>1},
+Fam("Refraction of Light at Plane Surfaces","fa12",{noprop:1,L:"n",k:3,R:{v:-1},law:"refractive index = speed of light in vacuum / speed of light in the medium",note:"(Speed of light in vacuum $=3\\times 10^{8}$ m/s.)",dp:2,ok:function(v,L){return L>1},
  v:{n:{nm:"refractive index of the medium",sy:"n"},v:{nm:"speed of light in the medium",sy:"v",un:"$\\times 10^8$ m/s",g:rg(1,2.9,0.05)}}});
-Fam("Refraction of Light at Plane Surfaces","fa13",{L:"n",k:1,R:{r:1,a:-1},law:"refractive index = real depth / apparent depth",dp:2,ok:function(v,L){return L>1&&L<=2.5},
+Fam("Refraction of Light at Plane Surfaces","fa13",{noprop:1,L:"n",k:1,R:{r:1,a:-1},law:"refractive index = real depth / apparent depth",dp:2,ok:function(v,L){return L>1&&L<=2.5},
  v:{n:{nm:"refractive index of the liquid",sy:"n"},r:{nm:"real depth",sy:"d_{real}",un:"cm",g:rg(4,60,1)},a:{nm:"apparent depth",sy:"d_{app}",un:"cm",g:rg(2,40,1)}}});
-Fam("Refraction through Lens","fa14",{L:"m",k:1,R:{i:1,o:-1},law:"magnification = height of image / height of object",dp:2,
+Fam("Refraction through Lens","fa14",{noprop:1,L:"m",k:1,R:{i:1,o:-1},law:"magnification = height of image / height of object",dp:2,
  v:{m:{nm:"magnification",sy:"m"},i:{nm:"height of the image",sy:"h_i",un:"cm",g:rg(1,30,1)},o:{nm:"height of the object",sy:"h_o",un:"cm",g:rg(1,15,1)}}});
-Fam("Sound","fa15",{L:"v",k:1,R:{f:1,l:1},law:"wave speed = frequency x wavelength",dp:2,
+Fam("Sound","fa15",{noprop:1,L:"v",k:1,R:{f:1,l:1},law:"wave speed = frequency x wavelength",dp:2,
  v:{v:{nm:"speed of the wave",sy:"v",un:"m/s"},f:{nm:"frequency",sy:"f",un:"Hz",g:rg(50,1000,50)},l:{nm:"wavelength",sy:"\\lambda",un:"m",g:rg(0.2,5,0.2)}}});
-Fam("Sound","fa16",{L:"f",k:1,R:{N:1,t:-1},law:"frequency = number of vibrations / time",dp:2,
+Fam("Sound","fa16",{noprop:1,L:"f",k:1,R:{N:1,t:-1},law:"frequency = number of vibrations / time",dp:2,
  v:{f:{nm:"frequency",sy:"f",un:"Hz"},N:{nm:"number of vibrations",sy:"N",g:rg(50,3000,50)},t:{nm:"time taken",sy:"t",un:"s",g:rg(1,60,1)}}});
 Fam("Sound","fa17",{L:"d",k:0.5,kd:"\\frac{1}{2}",R:{v:1,t:1},law:"distance of the reflector = (1/2) x speed of sound x time of the echo",dp:2,
  v:{d:{nm:"distance of the reflecting surface",sy:"d",un:"m"},v:{nm:"speed of sound",sy:"v",un:"m/s",g:function(u){return u.pick([320,330,332,340,343,350,1450,1500])}},t:{nm:"time between the sound and its echo",sy:"t",un:"s",g:rg(0.2,8,0.2)}}});
@@ -253,15 +253,128 @@ Fam("Current Electricity","fa23",{L:"E",k:1,R:{P:1,t:1},law:"electrical energy =
  v:{E:{nm:"electrical energy used",sy:"E",un:"J"},P:{nm:"power",sy:"P",un:"W",g:rg(10,2000,10)},t:{nm:"time",sy:"t",un:"s",g:rg(1,600,1)}}});
 Fam("Current Electricity","fa24",{L:"W",k:1,R:{Q:1,V:1},law:"work done = charge x potential difference",dp:2,
  v:{W:{nm:"work done",sy:"W",un:"J"},Q:{nm:"charge moved",sy:"Q",un:"C",g:rg(1,100,1)},V:{nm:"potential difference",sy:"V",un:"V",g:rg(1,240,1)}}});
-Fam("Household Circuits","fa25",{L:"E",k:1,R:{P:1,t:1},law:"energy in kWh = power in kW x time in hours",dp:2,
+Fam("Household Circuits","fa25",{noprop:1,L:"E",k:1,R:{P:1,t:1},law:"energy in kWh = power in kW x time in hours",dp:2,
  v:{E:{nm:"electrical energy consumed",sy:"E",un:"kWh"},P:{nm:"power of the appliance",sy:"P",un:"kW",g:rg(0.1,3,0.1)},t:{nm:"time for which it is used",sy:"t",un:"h",g:rg(0.5,50,0.5)}}});
-Fam("Household Circuits","fa26",{L:"C",k:1,R:{E:1,r:1},law:"cost = energy in kWh x cost per kWh",dp:2,
+Fam("Household Circuits","fa26",{noprop:1,L:"C",k:1,R:{E:1,r:1},law:"cost = energy in kWh x cost per kWh",dp:2,
  v:{C:{nm:"total cost",sy:"C",pre:"₹"},E:{nm:"energy consumed",sy:"E",un:"kWh",g:rg(5,300,5)},r:{nm:"cost per kWh",sy:"r",pre:"₹",g:rg(3,10,0.5)}}});
-Fam("Household Circuits","fa27",{L:"I",k:1,R:{P:1,V:-1},law:"current = power / voltage",note:"(The mains voltage is 220 V.)",dp:2,
+Fam("Household Circuits","fa27",{noprop:1,L:"I",k:1,R:{P:1,V:-1},law:"current = power / voltage",note:"(The mains voltage is 220 V.)",dp:2,
  v:{I:{nm:"current drawn",sy:"I",un:"A"},P:{nm:"power rating of the appliance",sy:"P",un:"W",g:rg(40,2200,10)},V:{nm:"supply voltage",sy:"V",un:"V",g:function(){return 220}}},ask:["I","P"]});
 Fam("Calorimetry","fa28",{L:"Q",k:1,R:{m:1,c:1,T:1},law:"heat energy = m c (change in temperature)",dp:2,
  v:{Q:{nm:"heat energy absorbed",sy:"Q",un:"J"},m:{nm:"mass",sy:"m",un:"kg",g:function(u){return u.pick([0.1,0.2,0.25,0.5,1,1.5,2,2.5,3,4,5])}},c:{nm:"specific heat capacity",sy:"c",un:"J/(kg $^\\circ$C)",g:function(u){return u.pick([4200,900,390,450,130,2100,840,380])}},T:{nm:"rise in temperature",sy:"\\Delta T",un:"$^\\circ$C",g:rg(2,80,2)}},ask:["Q","m","T"]});
 Fam("Calorimetry","fa29",{L:"C",k:1,R:{m:1,c:1},law:"thermal capacity = mass x specific heat capacity",dp:2,
  v:{C:{nm:"thermal capacity",sy:"C",un:"J/$^\\circ$C"},m:{nm:"mass",sy:"m",un:"kg",g:function(u){return u.pick([0.1,0.2,0.25,0.5,1,1.5,2,2.5,3,4,5])}},c:{nm:"specific heat capacity",sy:"c",un:"J/(kg $^\\circ$C)",g:function(u){return u.pick([4200,900,390,450,130,2100,840,380])}}},ask:["C","m"]});
 
+})();
+(function(){
+"use strict";
+var B=QGEN,S="Physics";
+function G(c,id,t,m,d,fn){B.gen(S,c,id,t,m,d,fn)}
+function need(c){if(!c)throw new Error("x")}
+function two(x){return Math.abs(x*100-Math.round(x*100))<1e-7}
+function nums(u,v,f,list){/* wrong choices from the usual slips, then neighbours */
+ var out=[],seen={},k;seen[f(v)]=1;
+ (list||[]).concat([v*2,v/2,v*10,v/10,v*3,v+1,v-1,v*1.5,v*.8,v*1.2]).forEach(function(x){if(out.length>=3||!isFinite(x)||x<=0)return;var s=f(Math.round(x*1000)/1000);if(!seen[s]){seen[s]=1;out.push(s)}});
+ k=2;while(out.length<3){var s2=f(Math.round(v*(1+.35*k++)*1000)/1000);if(!seen[s2]){seen[s2]=1;out.push(s2)}}return out}
+var MAC="Machines",WRK="Work, Power and Energy",SND="Sound",CUR="Current Electricity",HOU="Household Circuits",LEN="Refraction through Lens",CAL="Calorimetry",RAD="Radioactivity",REF="Refraction of Light at Plane Surfaces";
+
+/* ---- levers: the class follows from where the fulcrum, load and effort are ---- */
+var CLS=["first class","second class","third class"];
+G(MAC,"lv1","mcq",1,1,function(u){var o=u.shuf(["effort","fulcrum","load"]),mid=o[1],cor=mid=="fulcrum"?0:mid=="load"?1:2,
+ names={effort:"the effort",fulcrum:"the fulcrum",load:"the load"};
+ var q=u.pick(["Along a rigid bar, the points where the effort, the load and the fulcrum act are in the order "+o.join(", ")+" from one end to the other. The lever is of the","In a lever, "+names[mid]+" lies between "+names[o[0]]+" and "+names[o[2]]+". The lever is of the"]);
+ return{q:q,a:CLS[cor],w:CLS.filter(function(x){return x!=CLS[cor]}).concat(["none of these"]).slice(0,3)}});
+var DEV=[["a see-saw",0],["a crowbar",0],["a pair of scissors",0],["a wheelbarrow",1],["a nut-cracker",1],["a bottle opener",1],["a pair of sugar tongs",2],["a pair of forceps",2],["a fishing rod",2]];
+G(MAC,"lv2","mcq",1,1,function(u){var d=u.pick(DEV),cor=CLS[d[1]];
+ return{q:"The lever formed by "+d[0]+" is of the",a:cor,w:CLS.filter(function(x){return x!=cor}).concat(["none of these"]).slice(0,3)}});
+G(MAC,"lv3","s",2,1,function(u){var cl=u.int(0,2),cand=DEV.filter(function(x){return x[1]==cl}),d=u.pick(cand);
+ var ma=cl==0?"may be greater than, equal to or less than 1":cl==1?"is always greater than 1":"is always less than 1";
+ return{q:"Name the class of the lever to which "+d[0]+" belongs. State the position of the fulcrum, the load and the effort in this class of lever and say whether its mechanical advantage is greater or less than 1.",
+  a:"It is a "+CLS[cl]+" lever.\n"+(cl==0?"The fulcrum lies between the load and the effort.":cl==1?"The load lies between the fulcrum and the effort.":"The effort lies between the fulcrum and the load.")+"\nMechanical advantage "+ma+"."}});
+
+/* ---- units ---- */
+G(WRK,"uc1","mcq",1,1,function(u){var kind=u.pick(["hp","kwh","kw","j"]),f;
+ if(kind=="hp"){var h=u.pick([0.5,1,2,3,4,5,10,15,20]),w=h*746;return{q:"A motor is rated "+h+" h.p. (1 h.p. = 746 W). Its power in watt is",a:w+" W",w:nums(u,w,function(x){return Math.round(x)+" W"},[h*750,h*764,h*74.6]).map(function(x){return x})}}
+ if(kind=="kwh"){var k=u.pick([1,2,2.5,3,4,5]),J=k*3.6;return{q:"Energy of "+k+" kWh expressed in joule is",a:u.n(J,2)+" $\\times 10^{6}$ J",w:nums(u,J,function(x){return u.n(x,2)+" $\\times 10^{6}$ J"},[k*36,k*0.36,k*3.6e3,k*60]).map(function(x){return x})}}
+ if(kind=="kw"){var P=u.pick([500,750,1000,1500,2000,2500,3000,4500]),t=u.pick([2,3,4,5,6,8,10]),e=P*t/1000;return{q:"A "+P+" W appliance is used for "+t+" hours. The electrical energy consumed, in kWh, is",a:u.n(e,3)+" kWh",w:nums(u,e,function(x){return u.n(x,3)+" kWh"},[P*t,e*1000,P+t]).map(function(x){return x})}}
+ var E=u.pick([7.2,10.8,18,3.6,14.4,36]);return{q:"An energy of "+E+" $\\times 10^{6}$ J is equal to (1 kWh = 3.6 $\\times 10^{6}$ J)",a:u.n(E/3.6,3)+" kWh",w:nums(u,E/3.6,function(x){return u.n(x,3)+" kWh"},[E*3.6,E/36,E*36]).map(function(x){return x})}});
+G(HOU,"fu1","mcq",1,1,function(u){var V=220,P=u.pick([220,330,440,550,660,880,1000,1100,1320,1500,1980,2000,2200,3000]),I=P/V,R=[1,2,3,5,10,15],cor=R.filter(function(x){return x>I})[0];need(cor);
+ var w=R.filter(function(x){return x!=cor}).sort(function(a,b){return Math.abs(a-cor)-Math.abs(b-cor)}).slice(0,3);
+ return{q:"An electric appliance is rated "+P+" W, "+V+" V. The most suitable fuse to protect it, from the ratings given, is",a:cor+" A",w:w.map(function(x){return x+" A"})}});
+G(HOU,"fu2","s",2,1,function(u){var V=220,P=u.pick([440,880,1100,1320,1500,1980,2200,3000]),I=P/V,R=[1,2,3,5,10,15],cor=R.filter(function(x){return x>I})[0];need(cor);
+ return{q:"An electric iron is marked "+P+" W, "+V+" V. Calculate the current it draws and select, from fuses of 1 A, 2 A, 3 A, 5 A, 10 A and 15 A, the most suitable one for it. Give a reason.",
+  a:"Current $I=\\frac{P}{V}=\\frac{"+P+"}{"+V+"}="+u.n(I,2)+"$ A\nThe fuse should have a rating slightly greater than the working current, so that it does not melt in normal use but melts when the current becomes too large.\nSuitable fuse: "+cor+" A"}});
+
+/* ---- images by a lens ---- */
+var CV=[["at infinity","at the focus F on the other side","real and inverted","highly diminished (point-sized)"],["beyond $2F$","between $F$ and $2F$ on the other side","real and inverted","diminished"],["at $2F$","at $2F$ on the other side","real and inverted","of the same size as the object"],["between $F$ and $2F$","beyond $2F$ on the other side","real and inverted","magnified"],["at the focus $F$","at infinity","real and inverted","highly magnified"],["between $F$ and the optical centre","on the same side as the object","virtual and erect","magnified"]];
+function lensDesc(r){return r[2]+", "+r[3]}
+G(LEN,"le1","mcq",1,1,function(u){var r=u.pick(CV),others=CV.filter(function(x){return x!==r&&lensDesc(x)!=lensDesc(r)}),w=[],seen={};seen[lensDesc(r)]=1;u.shuf(others).forEach(function(x){if(w.length<3&&!seen[lensDesc(x)]){seen[lensDesc(x)]=1;w.push(lensDesc(x))}});need(w.length==3);
+ return{q:"An object is placed "+r[0]+" of a convex lens. The image formed is",a:lensDesc(r),w:w}});
+G(LEN,"le2","mcq",1,1,function(u){var r=u.pick(CV),pos=CV.filter(function(x){return x[2]==r[2]&&x[3]==r[3]});need(pos.length==1);var w=u.shuf(CV.filter(function(x){return x!==r})).slice(0,3).map(function(x){return x[0]});
+ return{q:"A convex lens forms a "+r[2]+" image that is "+r[3]+". The object is placed",a:r[0],w:w}});
+G(LEN,"le3","s",2,1,function(u){var r=u.pick(CV);
+ return{q:"State the position, nature and size of the image formed by a convex lens when the object is placed "+r[0]+".",a:"Position: "+r[1]+"\nNature: "+r[2]+"\nSize: "+r[3]}});
+G(LEN,"le4","mcq",1,1,function(u){var kind=u.pick(["concave","convex-virtual","convex-real"]),cor,qq;
+ if(kind=="concave"){qq="A concave lens always forms an image which is";cor="virtual, erect and diminished";return{q:qq,a:cor,w:["real, inverted and diminished","virtual, erect and magnified","real, inverted and magnified"]}}
+ if(kind=="convex-virtual"){return{q:"A convex lens forms an image which is virtual, erect and magnified when the object is placed",a:"between the optical centre and the focus",w:["beyond $2F$","at $2F$","between $F$ and $2F$"]}}
+ return{q:"The image formed by a convex lens is real and of the same size as the object. The object must be placed",a:"at $2F$",w:["at the focus","beyond $2F$","between the optical centre and the focus"]}});
+
+/* ---- sound ---- */
+G(SND,"sd1","mcq",1,1,function(u){var v=u.pick([320,330,332,340,344,350]),d=v/20;need(two(d));
+ return{q:"The speed of sound in air is "+v+" m/s and the persistence of hearing is 0.1 s. The minimum distance of a reflecting surface from the listener for a distinct echo is",a:u.n(d,2)+" m",w:nums(u,d,function(x){return u.n(x,2)+" m"},[v/10,v*0.1,v*0.2]).map(function(x){return x})}});
+G(SND,"sd2","mcq",1,0,function(u){var f=u.pick([5,10,15,50,100,500,1000,5000,15000,30000,50000,100000,2000000]),cor=f<20?"infrasonic":f<=20000?"audible":"ultrasonic";
+ return{q:"A sound wave has a frequency of "+f+" Hz. It is",a:cor+" sound",w:["infrasonic sound","audible sound","ultrasonic sound","a radio wave"].filter(function(x){return x.indexOf(cor)<0})}});
+G(SND,"sd3","mcq",1,1,function(u){var t=u.pick([0.2,0.4,0.5,0.6,0.8,1,1.2,1.5,2,2.5,3,4]),v=u.pick([330,340,1450,1500]),d=v*t/2;need(two(d));
+ return{q:"A sound is sent towards a cliff and its echo is heard after "+t+" s. If the speed of sound is "+v+" m/s, the distance of the cliff is",a:u.n(d,2)+" m",w:nums(u,d,function(x){return u.n(x,2)+" m"},[v*t,v*t*2]).map(function(x){return x})}});
+
+/* ---- current electricity ---- */
+G(CUR,"ce1","mcq",1,1,function(u){var R1=u.pick([2,3,4,5,6,8,10,12,15,20,30]),R2=u.pick([2,3,4,5,6,8,10,12,15,20,30]),ser=u.p(.5);need(R1!=R2||u.p(.3));
+ var re=ser?R1+R2:R1*R2/(R1+R2);need(two(re));
+ return{q:"Two resistors of "+R1+" $\\Omega$ and "+R2+" $\\Omega$ are connected in "+(ser?"series":"parallel")+". Their equivalent resistance is",a:u.n(re,2)+" $\\Omega$",w:nums(u,re,function(x){return u.n(x,2)+" $\\Omega$"},[ser?R1*R2/(R1+R2):R1+R2,Math.abs(R1-R2)]).map(function(x){return x})}});
+G(CUR,"ce2","mcq",1,1,function(u){var n=u.pick([2,3,4,5,6,10]),R=u.pick([2,3,4,5,6,8,10,12,20]),ser=u.p(.5),re=ser?n*R:R/n;need(two(re));
+ return{q:n+" identical resistors, each of "+R+" $\\Omega$, are connected in "+(ser?"series":"parallel")+". The equivalent resistance is",a:u.n(re,2)+" $\\Omega$",w:nums(u,re,function(x){return u.n(x,2)+" $\\Omega$"},[ser?R/n:n*R,R+n,R*n*n]).map(function(x){return x})}});
+G(CUR,"ce3","mcq",1,2,function(u){var a=u.pick([2,3,4]),b=u.pick([2,3,4]),ch=function(x,y){return x==y};
+ var fa=u.pick([[2,"doubled"],[3,"tripled"],[4,"made four times"],[.5,"halved"]]),fb=u.pick([[2,"doubled"],[3,"tripled"],[.5,"halved"]]),f=fa[0]/(fb[0]*fb[0]);need(Math.abs(f-1)>1e-9);
+ var T2=function(x){x=Math.round(x*1e6)/1e6;if(x>=1)return(Number.isInteger(x)?x:Math.round(x*100)/100)+" times";var d=Math.round(1/x);return Math.abs(1/x-d)<1e-6?"1/"+d+" of its value":(Math.round(x*100)/100)+" times"};
+ var cand=[f*fb[0],f*fb[0]*fb[0],fa[0]*fb[0],fa[0]/fb[0],fa[0]*fb[0]*fb[0],fa[0],1/f,fa[0]/(fb[0]*fb[0]*fb[0])].map(function(x){return Math.round(x*1e6)/1e6}).filter(function(x,i,arr){return x>0&&Math.abs(x-f)>1e-9&&Math.abs(x-1)>1e-9&&arr.indexOf(x)==i});
+ var w=u.shuf(cand).map(T2).filter(function(x,i,arr){return arr.indexOf(x)==i&&x!=T2(f)}).slice(0,3);need(w.length==3);
+ return{q:"The length of a wire is "+fa[1]+" and its radius is "+fb[1]+", the material and the temperature remaining the same. Its resistance becomes",a:T2(f),w:w}});
+G(CUR,"ce4","mcq",1,1,function(u){var r=u.pick([[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"],[8,"8"]]),I=u.pick([0.5,1,1.5,2,2.5,3,4,5]),R=u.pick([2,4,5,10,20,30,40]),t=u.pick([2,5,10,20,30,60]),H=I*I*R*t;
+ return{q:"A current of "+I+" A flows through a resistor of "+R+" $\\Omega$ for "+t+" s. The heat produced is",a:u.n(H,2)+" J",w:nums(u,H,function(x){return u.n(x,2)+" J"},[I*R*t,I*I*t/R,I*I*R]).map(function(x){return x})}});
+G(CUR,"ce5","s",2,1,function(u){var R=u.pick([2,3,4,5,6,8,10,12,15,20]),V=u.pick([4,6,9,12,24,36,48,60,110,220]),r=u.pick([0.5,1,1.5,2]),E=u.pick([6,9,12,24]);
+ var I=E/(R+r),Vt=I*R;need(two(I)&&two(Vt)&&R>r);
+ return{q:"A cell of e.m.f. "+E+" V and internal resistance "+u.n(r,2)+" $\\Omega$ is connected to an external resistance of "+R+" $\\Omega$. Find (i) the current in the circuit, (ii) the terminal voltage of the cell.",
+  a:"(i) $I=\\frac{E}{R+r}=\\frac{"+E+"}{"+R+"+"+u.n(r,2)+"}="+u.n(I,3)+"$ A\n(ii) Terminal voltage $V=IR="+u.n(I,3)+"\\times "+R+"="+u.n(Vt,3)+"$ V"}});
+
+/* ---- work, energy ---- */
+G(WRK,"we1","mcq",1,1,function(u){var v=u.pick([5,10,15,20,25,30,40,50]),h=v*v/20;need(two(h));
+ var up=u.p(.5);
+ if(up)return{q:"A stone is thrown vertically upwards with a speed of "+v+" m/s. The maximum height it reaches is (take $g=10$ m/s$^2$ and neglect air resistance)",a:u.n(h,2)+" m",w:nums(u,h,function(x){return u.n(x,2)+" m"},[v*v/10,v*v/5,v/10*2]).map(function(x){return x})};
+ return{q:"A body falls freely from a height of "+u.n(h,2)+" m. The speed with which it reaches the ground is (take $g=10$ m/s$^2$)",a:v+" m/s",w:nums(u,v,function(x){return Math.round(x*10)/10+" m/s"},[v*v/20,v*v/10,Math.sqrt(h)]).map(function(x){return x})}});
+G(WRK,"we2","mcq",1,1,function(u){var m=u.pick([1,2,4,5,10,20,50]),h=u.pick([5,10,20,40,45,80]),h2=u.pick([1,2,5,10,15,20,30]);need(h2<h);var ke=m*10*(h-h2);
+ return{q:"A body of mass "+m+" kg falls freely from rest from a height of "+h+" m. Its kinetic energy when it is at a height of "+h2+" m above the ground is (take $g=10$ m/s$^2$)",a:ke+" J",w:nums(u,ke,function(x){return Math.round(x)+" J"},[m*10*h,m*10*h2,m*10*(h+h2)]).map(function(x){return x})}});
+G(WRK,"we3","s",2,1,function(u){var m=u.pick([0.5,1,2,3,4,5,10]),v=u.pick([2,4,5,6,8,10,12,15,20]),h=v*v/20;need(two(h));
+ return{q:"A body of mass "+m+" kg is thrown vertically upwards with a speed of "+v+" m/s. Find (i) its kinetic energy at the start, (ii) its potential energy at the highest point, (iii) the maximum height reached. (Take $g=10$ m/s$^2$.)",
+  a:"(i) $E_k=\\frac{1}{2}mv^2=\\frac{1}{2}\\times "+m+"\\times "+v+"^2="+u.n(0.5*m*v*v,3)+"$ J\n(ii) At the highest point all the kinetic energy has become potential energy, so $E_p="+u.n(0.5*m*v*v,3)+"$ J\n(iii) $mgh="+u.n(0.5*m*v*v,3)+"$, so $h=\\frac{"+u.n(0.5*m*v*v,3)+"}{"+m+"\\times 10}="+u.n(h,3)+"$ m"}});
+
+/* ---- heat ---- */
+G(CAL,"ca2","mcq",1,1,function(u){var m=u.pick([5,10,20,25,40,50,100,200]),L=336,Q=m*L;
+ return{q:"The heat needed to convert "+m+" g of ice at $0^\\circ$C into water at $0^\\circ$C (specific latent heat of fusion of ice $=336$ J/g) is",a:Q+" J",w:nums(u,Q,function(x){return Math.round(x)+" J"},[m*2260,m*L/10,m*4.2*L/10]).map(function(x){return x})}});
+G(CAL,"ca3","mcq",1,1,function(u){var m=u.pick([5,10,20,25,40,50,100]),L=2260,Q=m*L;
+ return{q:"The heat required to convert "+m+" g of water at $100^\\circ$C into steam at $100^\\circ$C (specific latent heat of vaporisation of water $=2260$ J/g) is",a:Q+" J",w:nums(u,Q,function(x){return Math.round(x)+" J"},[m*336,m*L/10,m*(L+336)]).map(function(x){return x})}});
+G(CAL,"ca4","mcq",1,1,function(u){var m=u.pick([100,200,250,300,400,500]),t1=u.pick([10,20,25,30,40,60]),m2=u.pick([100,200,250,300,400,500]),t2=u.pick([50,60,70,80,90,100]);need(t2>t1&&m!=m2);
+ var tf=(m*t1+m2*t2)/(m+m2);need(two(tf));
+ return{q:m+" g of water at "+t1+"$^\\circ$C is mixed with "+m2+" g of water at "+t2+"$^\\circ$C. Neglecting heat losses, the final temperature of the mixture is",a:u.n(tf,2)+"$^\\circ$C",w:nums(u,tf,function(x){return u.n(x,2)+"$^\\circ$C"},[(t1+t2)/2,(m*t2+m2*t1)/(m+m2),tf+(t2-t1)/10,tf-(t2-t1)/10]).map(function(x){return x})}});
+
+/* ---- radioactivity ---- */
+G(RAD,"ra1","mcq",1,1,function(u){var A=u.int(200,240),Z=u.int(84,94),a=u.int(1,3),b=u.int(0,2),A2=A-4*a,Z2=Z-2*a+b,which=u.p(.5);
+ return{q:"A nucleus of mass number "+A+" and atomic number "+Z+" emits "+a+" alpha particle"+(a>1?"s":"")+(b?" and "+b+" beta particle"+(b>1?"s":""):"")+". The "+(which?"mass number":"atomic number")+" of the new nucleus is",a:String(which?A2:Z2),w:(which?[A-2*a,A2+b,A-a,A2-2,A2+4]:[Z-a,Z2+1,Z2-1,Z-2*a-b,Z2+2]).filter(function(x,i,ar){return x!=(which?A2:Z2)&&ar.indexOf(x)==i}).slice(0,3).map(String)}});
+G(RAD,"ra2","mcq",1,1,function(u){var kind=u.pick(["alpha","beta","gamma"]),prop=u.pick(["penetration","charge","ionising"]),
+ T={alpha:{charge:"positive",pen:"least",ion:"greatest"},beta:{charge:"negative",pen:"intermediate",ion:"intermediate"},gamma:{charge:"no charge",pen:"greatest",ion:"least"}};
+ if(prop=="charge"){var cor=T[kind].charge;return{q:"The charge carried by "+(kind=="gamma"?"gamma rays":kind+" particles")+" is",a:cor,w:["positive","negative","no charge"].filter(function(x){return x!=cor}).concat(["twice that of an electron"]).slice(0,3)}}
+ var want=u.pick(["greatest","least"]),cor2=Object.keys(T).filter(function(k){return T[k][prop=="penetration"?"pen":"ion"]==want})[0];
+ return{q:"Among alpha particles, beta particles and gamma rays, the radiation with the "+want+" "+(prop=="penetration"?"penetrating power":"ionising power")+" is",a:cor2=="gamma"?"gamma rays":cor2+" particles",w:["alpha particles","beta particles","gamma rays","neutrons"].filter(function(x){return x!=(cor2=="gamma"?"gamma rays":cor2+" particles")&&x!="neutrons"}).concat(["all of them equally"]).slice(0,3)}});
+
+B.gcap(S,{prop:2,lv:1,lens:2,snd:2,ser:1,fall:2,heatq:2});
+B.tagRe(S,/^lv\d$/,{g:"lv"});B.tagRe(S,/^le\d$/,{g:"lens"});B.tagRe(S,/^sd\d$/,{g:"snd"});B.tagRe(S,/^ce[12]$/,{g:"ser"});B.tagRe(S,/^we[123]$/,{g:"fall"});B.tagRe(S,/^ca[234]$/,{g:"heatq"});
+B.cw(S,{"Force":8,"Work, Power and Energy":10,"Machines":8,"Refraction of Light at Plane Surfaces":9,"Refraction through Lens":7,"Sound":8,"Current Electricity":10,"Household Circuits":6,"Calorimetry":9,"Radioactivity":4});
 })();

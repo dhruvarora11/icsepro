@@ -103,7 +103,7 @@ var RP="Ratio and Proportion";
 G(RP,"rp1","n",3,1,function(u){var a=u.pick([2,3,4,5,6,8]),k=u.int(2,7),b=a*k*k,x=a*k;
  return{q:T`Find the mean proportional between ${a} and ${b}.`,a:T`Let the mean proportional be $x$. Then ${a} : $x$ = $x$ : ${b}\n$x^2=${a}\times ${b}=${a*b}$\n$x=\sqrt{${a*b}}=${x}$`}});
 G(RP,"rp2","n",3,1,function(u){var a=u.int(2,9),b=a+u.int(1,5),c=u.int(2,6),d=u.int(1,5),p=u.int(1,3),q=u.int(1,3),r=u.int(1,3),s=u.int(1,3);
- var num=p*a+q*b,den=r*a+s*b,g=u.gcd(num,den);
+ if(p*s==q*r)throw new Error("same ratio");var num=p*a+q*b,den=r*a+s*b,g=u.gcd(num,den);
  return{q:T`If $x : y = ${a} : ${b}$, find the value of $(${p==1?"":p}x+${q==1?"":q}y) : (${r==1?"":r}x+${s==1?"":s}y)$.`,
  a:T`Let $x=${a}k$ and $y=${b}k$.\n$\frac{${p==1?"":p}x+${q==1?"":q}y}{${r==1?"":r}x+${s==1?"":s}y}=\frac{${p*a}k+${q*b}k}{${r*a}k+${s*b}k}=\frac{${num}}{${den}}${g>1?"=\frac{"+num/g+"}{"+den/g+"}":""}$\nThe required ratio is ${num/g} : ${den/g}.`}});
 G(RP,"rp3","n",3,2,function(u){var p=u.pick([2,3,4]),b=u.pick([6,8,9,12,15]),a=u.pick([2,3,4,6]),third=b*b/a;if(third%1!==0)throw new Error("not integer");
@@ -169,7 +169,6 @@ G(AG,"gp3","n",3,2,function(u){var a=u.pick([2,3,4,5]),r=u.pick([2,3]),n=u.int(3
 G(AG,"ag5","mcq",1,0,function(u){var a=u.int(1,9),d=u.int(2,5),t=a+9*d;return{q:T`The 10th term of the A.P. $${a},\ ${a+d},\ ${a+2*d},\ \dots$ is`,a:String(t),w:dn(u,t,String)}});
 G(AG,"gp5","mcq",1,0,function(u){var a=u.pick([2,3,5]),r=u.pick([2,3,4]);return{q:T`The common ratio of the G.P. $${a},\ ${a*r},\ ${a*r*r},\ \dots$ is`,a:String(r),w:[String(r+1),String(r+2),String(r+3)]}});
 })();
-
 (function(){
 "use strict";
 var B=QGEN,T=B.T,S="Mathematics";
@@ -395,7 +394,6 @@ G(PB,"pb6","n",3,1,function(u){var k=u.pick([2,3]),ev=k==3?[["at least two heads
 G(PB,"pb7","mcq",1,0,function(u){var e=u.pick([["a prime number is obtained when a die is thrown",3,6],["a number greater than 4 is obtained when a die is thrown",2,6],["a king is drawn from a pack of 52 cards",4,52],["a red card is drawn from a pack of 52 cards",26,52],["a head is obtained when 2 coins are tossed together at least once",3,4],["an even number is obtained when a die is thrown",3,6]]),a=u.fr(e[1],e[2]),ws=[[1,2],[1,3],[1,6],[2,3],[1,4],[1,13],[3,13],[1,52]].filter(function(w){return u.fr(w[0],w[1])!=a});
  return{q:T`The probability that ${e[0]} is`,a:T`$${a}$`,w:u.shuf(ws).slice(0,3).map(function(w){return T`$${u.fr(w[0],w[1])}$`})}});
 })();
-
 (function(){
 "use strict";
 var B=QGEN,T=B.T,S="Mathematics";
@@ -530,4 +528,7 @@ G("Trigonometry","tr12","s",2,1,function(u){var th=u.pick(VAR),k=u.pick([2,3,4,5
  E=[["(1+\\tan^2 "+th+")(1-\\sin^2 "+th+")","\\sec^2 "+th+"\\times\\cos^2 "+th],["(\\sec^2 "+th+"-1)\\cot^2 "+th,"\\tan^2 "+th+"\\cot^2 "+th],["(\\operatorname{cosec}^2 "+th+"-1)\\tan^2 "+th,"\\cot^2 "+th+"\\tan^2 "+th],["\\sin "+th+"\\operatorname{cosec} "+th,"\\sin "+th+"\\times\\frac{1}{\\sin "+th+"}"],["\\frac{1}{1+\\tan^2 "+th+"}+\\frac{1}{1+\\cot^2 "+th+"}","\\cos^2 "+th+"+\\sin^2 "+th],["\\cos^2 "+th+"(1+\\tan^2 "+th+")","\\cos^2 "+th+"\\times\\sec^2 "+th],["\\tan "+th+"\\cos "+th+"\\operatorname{cosec} "+th,"\\frac{\\sin "+th+"}{\\cos "+th+"}\\times\\cos "+th+"\\times\\frac{1}{\\sin "+th+"}"]],e=u.pick(E),
  ex=k+"\\left("+e[0]+"\\right)"+(j?(j<0?"-":"+")+Math.abs(j):"");
  return{q:"Simplify: $"+ex+"$",a:"The bracket: $"+e[0]+"="+e[1]+"=1$\nExpression $="+k+"\\times 1"+(j?(j<0?"-":"+")+Math.abs(j):"")+"="+(k+j)+"$"}});
+})();
+(function(){
+QGEN.cw("Mathematics",{"GST":5,"Banking (Recurring Deposit)":4,"Shares and Dividends":5,"Linear Inequations":5,"Quadratic Equations":8,"Ratio and Proportion":6,"Factorisation of Polynomials":6,"Matrices":6,"Arithmetic and Geometric Progression":7,"Coordinate Geometry":8,"Similarity":6,"Loci":3,"Circles":7,"Constructions":3,"Mensuration":8,"Trigonometry":10,"Statistics":7,"Probability":5});
 })();
