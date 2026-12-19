@@ -895,7 +895,7 @@ function lkR(){const L=S.leaks=S.leaks||[];fill("lks",SUBS);fill("cks",SUBS);fil
  const rs=Object.entries(br).sort((a,b)=>b[1]-a[1]);LKC=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $("lka").innerHTML=L.length?`<h3>${tot} marks lost across ${L.length} entries</h3>`+rs.map(([r,m])=>`<div class="row"><span style="width:200px">${r}</span><div class="bar" style="flex:1"><i style="width:${m/rs[0][1]*100}%"></i></div><b>${m}</b></div>`).join("")+`<p class="mu">💡 Biggest leak: ${LT[rs[0][0]]||""}</p><h3>Chapters costing you most</h3>`+LKC.map(([k,m],i)=>`<div class="row"><span style="flex:1">${esc(k.replace("|",": ")||"")}</span><b>${m}</b><button onclick="lkW(${i})">mark weak</button></div>`).join("")+`<h3>Recent</h3>`+L.map((x,i)=>`<div class="row mu"><span style="flex:1">${x.d} · ${x.s}${x.c?" · "+esc(x.c):""} · −${x.m} · ${x.r}</span><button class="g" onclick="lkDel(${i})">✕</button></div>`).slice(-8).reverse().join(""):'<span class="mu">Nothing logged yet. Log your first test above.</span>'}
 function ckGo(){const q=$("ckq").value.trim(),a=$("cka").value.trim(),f=$("ckf").files[0],m=$("ckm").value;if(!q||(!a&&!f)){toast("Add the question and your answer");return}
- window.aiFast=1;stream($("cko"),`You are a fair, encouraging ICSE Class 10 ${$("cks").value} examiner. Mark this answer out of ${m} the way real CISCE examiners do: award a mark for every correct key point, formula, step, unit or keyword the student shows, and accept any wording that carries the same meaning (CISCE marking schemes say "or any other correct/equivalent answer"). Read the student's INTENDED meaning generously: do NOT deduct for informal phrasing, shorthand, spelling, word order or missing textbook wording when the idea is right. Deduct only for a genuinely wrong or missing idea. If the answer is essentially correct give full marks; use half marks where an idea is partly right; never give 0 if any key idea is present.\nQuestion: ${q}\n${a?"Student’s answer:\n"+a:"The student’s answer is in the attached photo."}\nBe SHORT (under 130 words total). Reply in exactly this form: **Marks: X/${m}**; ✅ What earned marks (one line); ❌ What was missing, only if marks were lost (one line); 📝 The student's own answer rewritten in correct scientific wording (1-2 lines, keep their ideas); 💡 One tip (one line). Maths in LaTeX ($...$). Mark anything you are unsure of with "⚠ VERIFY".`,f?{images:[f]}:{}).finally(()=>{window.aiFast=0})}
+ window.aiFast=1;stream($("cko"),`You are a fair, encouraging ICSE Class 10 ${$("cks").value} examiner. Mark this answer out of ${m} the way real CISCE examiners do: award a mark for every correct key point, formula, step, unit or keyword the student shows, and accept any wording that carries the same meaning (CISCE marking schemes say "or any other correct/equivalent answer"). Read the student's INTENDED meaning generously: do NOT deduct for informal phrasing, shorthand, spelling, word order or missing textbook wording when the idea is right. Deduct only for a genuinely wrong or missing idea. If the answer is essentially correct give full marks; use half marks where an idea is partly right; never give 0 if any key idea is present.\nQuestion: ${q}\n${a?"Student’s answer:\n"+a:"The student’s answer is in the attached photo."}\nBe SHORT (under 130 words total). Reply in exactly this form: **Marks: X/${m}**; ✅ What earned marks (one line); ❌ What was missing, only if marks were lost (one line); 📝 The student's own answer rewritten in correct scientific wording (1-2 lines, keep their ideas); 💡 One tip (one line). Maths in LaTeX ($...$). Mark anything you are unsure of with "⚠ VERIFY".`,f?{images:[f]}:{}).finally(()=>{window.aiFast=0;window.aiStat="";const u=window.aiUsed||"",o=$("cko");if(/lite|preview/.test(u)&&o&&o.dataset.raw)o.insertAdjacentHTML("beforeend",'<p class="mu" style="font-size:.85em">Checked with a lighter AI model because Google is busy. For an important answer, press the button again a little later.</p>');window.aiUsed=""})}
 const iaDef=s=>/Physics|Chemistry|Biology/.test(s)?["Practical file complete","Experiments done and signed","Viva prep","Diagrams and observations neat"]:s=="Computer Applications"?["Programs written and recorded","Practical / viva prep","Project or assignment"]:/History|Geography|Economic|Commercial/.test(s)?["Project topic finalised","Project drafted","Project submitted","Maps, diagrams or charts done"]:["Assignments done","Oral / listening-speaking prep","File or project submitted"];
 const iaT=(i,j)=>{const x=S.ia[SUBS[i]][j];x.d=!x.d;save();iaR()},iaDt=(i,j,v)=>{S.ia[SUBS[i]][j].due=v;save();iaR()},iaX=(i,j)=>{S.ia[SUBS[i]].splice(j,1);save();iaR()},iaA=(i,t)=>{S.ia[SUBS[i]].push({t,d:0,due:""});save();iaR()};
 function iaR(){S.ia=S.ia||{};const up=[];let h="";SUBS.forEach((s,i)=>{const a=S.ia[s]=S.ia[s]||iaDef(s).map(t=>({t,d:0,due:""})),dn=a.filter(x=>x.d).length;a.forEach(x=>{if(!x.d&&x.due)up.push([x.due,s,x.t])});
@@ -953,12 +953,64 @@ function bfR(){const M=S.marks=S.marks||{},gm=GR.flatMap(g=>g[1]),names=GR.filte
   const out=ent.filter(x=>!top.includes(x));if(out.length)h+=`<p class="mu">Not counted: ${out.map(x=>x[0]+" ("+x[1]+")").join(", ")}</p>`;if(!comp)h+='<p class="warn">Enter marks for your compulsory subject so it counts.</p>';
   const t=+S.bft;if(t>0){const need=t*5-sum,sl=5-n;h+=sl>0?`<p>To reach ${t}%, you need an average of <b>${(need/sl).toFixed(1)}</b> in the other ${sl} counted subject${sl>1?"s":""}.</p>`:`<p>${need<=0?"✓ You’re at or above your target.":"You’re <b>"+need.toFixed(0)+"</b> marks short of your target across the five."}</p>`}}
  $("bfo").innerHTML=h}
-const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GMF=["gemini-3.6-flash","gemini-3.8-flash","gemini-3.5-flash-lite"],GB="https://generativelanguage.googleapis.com/v1beta/models/",GU=m=>GB+m+":generateContent",GS=m=>GB+m+":streamGenerateContent?alt=sse",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
+const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-2.5-flash"],GMF=["gemini-3.6-flash","gemini-3.8-flash","gemini-3.5-flash-lite"],GB="https://generativelanguage.googleapis.com/v1beta/models/",GU=m=>GB+m+":generateContent",GS=m=>GB+m+":streamGenerateContent?alt=sse",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
 /* Google's docs: gemini-3.8-flash has no "minimal" thinking level (low is its lowest), so asking for it only wastes a round trip on an error. NOMIN remembers any model that refuses it. */
 const NOMIN={"gemini-3.8-flash":1};
 const GT=(m,lv)=>m.startsWith("gemini-2.5")?{thinkingBudget:0}:{thinkingLevel:lv=="minimal"&&NOMIN[m]?"low":(lv||"low")};
+/* Answer checker when Google is overloaded. Free Google models often answer "overloaded" or hang. Instead of asking one model at a time, the next model is started straight away when one refuses, or after a few seconds of silence (the slow one keeps running). The first real answer wins and the others are cancelled. Models that were busy are tried last for a minute, and models that do not exist are skipped. */
+const ORD=["gemini-3.6-flash","gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3-flash-preview"],DEAD={},COOL={},BUSYMSG="Google’s free AI is overloaded right now. This is on Google’s side, not your key and not ICSE Pro. We already tried several AI models. Please try again in a minute or two.";let GOOD="";
+const TXT=j=>(((((j.candidates||[])[0]||{}).content||{}).parts)||[]).map(x=>x.text||"").join("");
+async function raceFast(parts,imgs,cb,k){
+ const up=parts.reduce((a,x)=>a+(x.inline_data?x.inline_data.data.length:0),0),im=imgs&&imgs.length,HD=(window.aiHD||5000)+(im?3000:0)+Math.round(up/200),CAP=(window.aiCAP||30000)+(im?15000:0)+Math.round(up/100),TI=window.aiTI||40000,DL=window.aiDL||55000,sl=ms=>new Promise(r=>setTimeout(r,ms));
+ const ctls=new Map(),st={};let win=null;window.aiUsed="";window.aiStat="";const dl=sl(DL).then(()=>({dl:1}));
+ const attempt=async m=>{const ctl=new AbortController();ctls.set(m,ctl);const to=setTimeout(()=>ctl.abort(),CAP);
+  try{let r;
+   for(const th of [2,1,0]){
+    r=await fetch(GS(m),{method:"POST",headers:GH(k),signal:ctl.signal,body:JSON.stringify({contents:[{parts}],generationConfig:{...(th?{thinkingConfig:GT(m,th==2?"minimal":"low")}:{}),maxOutputTokens:2000}})});
+    if(r.status==400||r.status==403){const bt=await r.text().catch(()=>"");if(/API key not valid|API_KEY_INVALID|API key expired/i.test(bt))throw{k:"key"};if(r.status==400&&th>0){if(th==2)NOMIN[m]=1;continue}throw{k:"bad"}}
+    break}
+   if(r.status==404)throw{k:"dead"};if(r.status==429)throw{k:"lim"};if(!r.ok)throw{k:"busy"};
+   const rd=r.body.getReader(),dc=new TextDecoder();let buf="",acc="";
+   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
+    while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln.slice(0,5)!="data:")continue;const d=ln.slice(5).trim();if(!d)continue;try{acc+=TXT(JSON.parse(d))}catch(e){}}
+    if(acc)return{m,rd,dc,buf,acc,ctl}}
+   throw{k:"busy"}}
+  catch(e){throw e&&e.k?e:{k:"busy"}}
+  finally{clearTimeout(to)}};
+ const t0=Date.now(),cool=m=>(COOL[m]||0)>t0;let order=ORD.filter(m=>!DEAD[m]);order=order.filter(m=>!cool(m)).concat(order.filter(cool));
+ if(GOOD&&order.includes(GOOD)&&!cool(GOOD))order=[GOOD].concat(order.filter(m=>m!=GOOD));
+ rounds:for(let round=0;round<2&&!win;round++){
+  if(round&&Date.now()-t0>DL-8000)break;
+  const cand=round?order.filter(m=>st[m]=="busy"&&!DEAD[m]).slice(0,3):order;if(!cand.length)break;
+  if(round){window.aiStat="Google is busy, trying again";await sl(window.aiRT||2500)}
+  const live=new Map();let idx=0;const start=()=>{if(idx>=cand.length)return;const m=cand[idx++];live.set(m,attempt(m).then(v=>({ok:1,v,m}),e=>({ok:0,e,m})))};
+  start();
+  while(live.size){
+   const tm=idx<cand.length?sl(HD).then(()=>({tick:1})):null;
+   const res=await Promise.race([...live.values(),...(tm?[tm]:[]),dl]);
+   if(res.dl){st.timeout="busy";break rounds}
+   if(res.tick){window.aiStat="Google is slow, asking another AI model too";start();continue}
+   live.delete(res.m);
+   if(res.ok){win=res.v;break}
+   const e=res.e||{};st[res.m]=e.k;
+   if(e.k=="key"){ctls.forEach(c=>c.abort());window.aiStat="";throw{message:"Google rejected your key. Open 🔑, copy it again and paste it in."}}
+   if(e.k=="dead"||e.k=="bad")DEAD[res.m]=1;else COOL[res.m]=Date.now()+(e.k=="lim"?90000:45000);
+   start()}}
+ if(!win){ctls.forEach(c=>c.abort());window.aiStat="";const v=Object.values(st);
+  if(v.includes("busy"))throw{message:BUSYMSG};
+  if(v.includes("lim"))throw{message:"Your free AI key has hit its limit for now. Wait a while and try again."};
+  throw{message:"This key can’t use the AI right now. Check it in 🔑, or make a new one."}}
+ ctls.forEach((c,m)=>{if(m!=win.m)c.abort()});
+ GOOD=win.m;COOL[win.m]=0;window.aiUsed=win.m;window.aiStat="";
+ let{rd,dc,buf,acc,ctl}=win,lt=0,cut=0,tmr=0;const arm=ms=>{clearTimeout(tmr);tmr=setTimeout(()=>{try{ctl.abort()}catch(e){}},ms)};
+ cb(acc);arm(TI);
+ try{for(;;){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
+   while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln.slice(0,5)!="data:")continue;const d=ln.slice(5).trim();if(!d)continue;
+    try{const add=TXT(JSON.parse(d));if(add){acc+=add;arm(TI);const n=Date.now();if(n-lt>120){lt=n;cb(acc)}}}catch(e){}}}}
+ catch(e){cut=1}
+ clearTimeout(tmr);cb(acc);if(cut)window.aiCut=1;return acc}
 async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
- if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[]){const o=await imgPrep(f);parts.push({inline_data:{mime_type:o.type,data:o.data}})}parts.push({text:p});
+ if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[]){const o=await imgPrep(f);parts.push({inline_data:{mime_type:o.type,data:o.data}})}parts.push({text:p});if(window.aiFast&&cb)return raceFast(parts,imgs,cb,k);
   /* Time limits: if Google accepts the request but never starts answering, give up on that model after a while and try the next one, instead of waiting forever */
   const ML=window.aiFast?GMF:GM,up=parts.reduce((a,x)=>a+(x.inline_data?x.inline_data.data.length:0),0),T1=(imgs&&imgs.length?(window.aiFast?10000:20000):0)+(window.aiFast?9000:45000)+Math.round(up/200),T2=Math.round(T1*.8),TN=(imgs&&imgs.length?30000:0)+75000,TI=40000;
   let ac=null,tmr=0,hit=0;const arm=ms=>{clearTimeout(tmr);tmr=setTimeout(()=>{hit=1;try{ac.abort()}catch(e){}},ms)};
@@ -972,7 +1024,7 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
    if(r.status==404)continue;
    if(r.status==503||r.status==500||r.status==502||r.status==504){busy=1;continue}
    if(r.status==429){lim=1;continue}
-   if(r.status==400||r.status==403)throw{message:"Gemini rejected your key or the request. Check the key in 🔑."};if(!r.ok)throw{message:"Google’s AI couldn’t finish this request. This is a temporary problem on Google’s side, not an error on ours. Please wait a minute and try again."};
+   if(r.status==400||r.status==403){if(busy||lim)continue;throw{message:"Google rejected your key or the request. Check the key in 🔑."}};if(!r.ok)throw{message:"Google’s AI couldn’t finish this request. This is a temporary problem on Google’s side, not an error on ours. Please wait a minute and try again."};
    const tx=j=>(((((j.candidates||[])[0]||{}).content||{}).parts)||[]).map(x=>x.text||"").join("");
    if(!cb){let t;try{t=tx(await r.json())}catch(e){clearTimeout(tmr);if(hit){busy=1;continue}throw{message:"Google’s answer didn’t arrive in full. Please try again."}}clearTimeout(tmr);if(!t)throw{message:"Gemini returned no text. Try rephrasing."};return t}
    const rd=r.body.getReader(),dc=new TextDecoder();let buf="",acc="",lt=0,cut=0;
@@ -983,7 +1035,7 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
    clearTimeout(tmr);
    if(!acc)throw{message:"Gemini returned no text. Try rephrasing."};
    if(cut)window.aiCut=1;return acc}
-  if(busy)throw{message:"Google’s AI is too busy (or answering too slowly) right now. A lot of people are using Google’s Gemini at the same moment, so it is turning requests away or making them wait. It is NOT an error on our side: ICSE Pro and your key are working fine. We already retried and tried every available model. Please wait a minute and press the button again."};
+  if(busy)throw{message:BUSYMSG};
   if(lim)throw{message:"Your free AI key has hit its limit for now. Wait a while and try again."};
   throw{message:"This key can’t use the AI right now. Check it in 🔑, or make a new one."}}
  const c=[];for(const f of imgs||[]){const o=await imgPrep(f);c.push({type:"image",source:{type:"base64",media_type:o.type,data:o.data}})}c.push({type:"text",text:p});
@@ -1089,7 +1141,7 @@ function tKind(p){p=String(p||"");return /model paper|paper of/i.test(p)?"paper"
 var tT=0,tS=0,tK="gen",tI=0,tN=0;
 function tTick(){var el=Math.round((Date.now()-tS)/1000),m=TM[tK];if(el>0&&el%3==0&&el!=tN){tN=el;tI=(tI+1)%m.length}
   document.querySelectorAll(".tk-msg").forEach(function(x){x.textContent=m[tI]+"…"});
-  document.querySelectorAll(".tk-sec").forEach(function(x){x.textContent=el+"s"+(el>=45&&x.closest(".tk-sub")?" · Google is slow right now, still trying":"")})}
+  document.querySelectorAll(".tk-sec").forEach(function(x){x.textContent=el+"s"+(x.closest(".tk-sub")&&window.aiStat?" · "+window.aiStat:(el>=45&&x.closest(".tk-sub")?" · Google is slow right now, still trying":""))})}
 window.thinkHTML=function(p){tK=tKind(p);tI=0;return '<div class="think" role="status" aria-live="polite"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><b>✨</b></div><div><div class="tk-msg">'+TM[tK][0]+'…</div><div class="tk-dots" aria-hidden="true"><s></s><s></s><s></s></div><div class="mu tk-sub">'+(tK=="paper"?"Papers usually take 10 to 40 seconds. ":"")+'<span class="tk-sec">0s</span></div></div><div class="tk-lines" aria-hidden="true"><u></u><u></u><u></u><u></u></div></div>'};
 window.thinkOn=function(p){tK=tKind(p);tI=0;tS=Date.now();tN=0;clearInterval(tT);tT=setInterval(tTick,500);
   setTimeout(function(){if(!tT||window.thinkInline||document.getElementById("thk"))return;var d=document.createElement("div");d.id="thk";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
