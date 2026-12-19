@@ -22,7 +22,8 @@ async function req(path,o){o=o||{};const h={apikey:K,"Content-Type":"application
  finally{clearTimeout(tm)}}
 
 /* ---- friendly error text (never shows raw codes) ---- */
-CL.err=function(r){const d=r.data||{},c=d.error_code||"",m=String(d.msg||d.message||d.error_description||d.error||"").toLowerCase();
+CL.wait=0;
+CL.err=function(r){CL.wait=0;const d=r.data||{},c=d.error_code||"",m=String(d.msg||d.message||d.error_description||d.error||"").toLowerCase();
  if(r.status===0)return"COULDN’T REACH THE SERVER. CHECK YOUR INTERNET AND TRY AGAIN";
  if(c=="invalid_credentials"||m.includes("invalid login"))return"WRONG EMAIL OR PASSWORD";
  if(c=="email_not_confirmed")return"CONFIRM YOUR EMAIL FIRST (CHECK YOUR INBOX AND SPAM FOLDER)";
@@ -30,7 +31,13 @@ CL.err=function(r){const d=r.data||{},c=d.error_code||"",m=String(d.msg||d.messa
  if(c=="weak_password")return"PASSWORD TOO WEAK. USE 8+ CHARACTERS WITH LETTERS AND NUMBERS";
  if(c=="same_password")return"CHOOSE A DIFFERENT PASSWORD FROM THE OLD ONE";
  if(c=="email_address_not_authorized"||m.includes("not authorized"))return"SIGN-UPS ARE NOT OPEN YET. THE SITE OWNER STILL NEEDS TO FINISH EMAIL SETUP. THIS IS NOT YOUR FAULT";
- if(c=="over_email_send_rate_limit"||c=="over_request_rate_limit"||r.status===429)return"TOO MANY ATTEMPTS. WAIT A FEW MINUTES AND TRY AGAIN";
+ /* The account server limits emails in two ways: one email per address per minute ("only request this after N seconds"),
+    and a cap on all emails sent by the site per hour ("email rate limit exceeded"). A third limit is per network address. */
+ if(c=="over_email_send_rate_limit"||c=="over_request_rate_limit"||r.status===429){
+  const sm=m.match(/after (\d+) second/);
+  if(sm){CL.wait=Math.min(120,Math.max(3,+sm[1]));return"AN EMAIL WAS JUST SENT TO THIS ADDRESS. WAIT "+CL.wait+" SECONDS BEFORE ASKING FOR ANOTHER ONE"}
+  if(c=="over_email_send_rate_limit"||m.includes("email rate limit")){CL.wait=20;return"OUR EMAIL SERVICE IS BUSY RIGHT NOW, SO THE EMAIL COULDN’T BE SENT. THIS ISN’T YOUR FAULT. WAIT A FEW MINUTES AND PRESS ENTER AGAIN"}
+  CL.wait=15;return"A LOT OF REQUESTS ARE COMING FROM YOUR NETWORK RIGHT NOW (SHARED WI-FI CAN DO THIS). WAIT A MINUTE AND TRY AGAIN"}
  if(c=="signup_disabled")return"SIGN-UPS ARE SWITCHED OFF RIGHT NOW";
  if(m.includes("database error"))return"THAT USERNAME IS TAKEN. TRY ANOTHER";
  if(r.status>=500)return"THE ACCOUNT SERVER HAD A TEMPORARY PROBLEM. TRY AGAIN IN A MINUTE";
