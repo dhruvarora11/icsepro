@@ -953,17 +953,19 @@ function bfR(){const M=S.marks=S.marks||{},gm=GR.flatMap(g=>g[1]),names=GR.filte
   const out=ent.filter(x=>!top.includes(x));if(out.length)h+=`<p class="mu">Not counted: ${out.map(x=>x[0]+" ("+x[1]+")").join(", ")}</p>`;if(!comp)h+='<p class="warn">Enter marks for your compulsory subject so it counts.</p>';
   const t=+S.bft;if(t>0){const need=t*5-sum,sl=5-n;h+=sl>0?`<p>To reach ${t}%, you need an average of <b>${(need/sl).toFixed(1)}</b> in the other ${sl} counted subject${sl>1?"s":""}.</p>`:`<p>${need<=0?"✓ You’re at or above your target.":"You’re <b>"+need.toFixed(0)+"</b> marks short of your target across the five."}</p>`}}
  $("bfo").innerHTML=h}
-const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GB="https://generativelanguage.googleapis.com/v1beta/models/",GU=m=>GB+m+":generateContent",GS=m=>GB+m+":streamGenerateContent?alt=sse",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
-const GT=(m,lv)=>m.startsWith("gemini-2.5")?{thinkingBudget:0}:{thinkingLevel:lv||"low"};
+const GM=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"],GMF=["gemini-3.6-flash","gemini-3.8-flash","gemini-3.5-flash-lite"],GB="https://generativelanguage.googleapis.com/v1beta/models/",GU=m=>GB+m+":generateContent",GS=m=>GB+m+":streamGenerateContent?alt=sse",GH=k=>({"content-type":"application/json","x-goog-api-key":k});
+/* Google's docs: gemini-3.8-flash has no "minimal" thinking level (low is its lowest), so asking for it only wastes a round trip on an error. NOMIN remembers any model that refuses it. */
+const NOMIN={"gemini-3.8-flash":1};
+const GT=(m,lv)=>m.startsWith("gemini-2.5")?{thinkingBudget:0}:{thinkingLevel:lv=="minimal"&&NOMIN[m]?"low":(lv||"low")};
 async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key saved. Open 🔑 to add one."};
  if(!/^sk-ant-/.test(k)){const parts=[];for(const f of imgs||[]){const o=await imgPrep(f);parts.push({inline_data:{mime_type:o.type,data:o.data}})}parts.push({text:p});
   /* Time limits: if Google accepts the request but never starts answering, give up on that model after a while and try the next one, instead of waiting forever */
-  const up=parts.reduce((a,x)=>a+(x.inline_data?x.inline_data.data.length:0),0),T1=(imgs&&imgs.length?(window.aiFast?10000:20000):0)+(window.aiFast?15000:45000)+Math.round(up/200),T2=Math.round(T1*.8),TN=(imgs&&imgs.length?30000:0)+75000,TI=40000;
+  const ML=window.aiFast?GMF:GM,up=parts.reduce((a,x)=>a+(x.inline_data?x.inline_data.data.length:0),0),T1=(imgs&&imgs.length?(window.aiFast?10000:20000):0)+(window.aiFast?9000:45000)+Math.round(up/200),T2=Math.round(T1*.8),TN=(imgs&&imgs.length?30000:0)+75000,TI=40000;
   let ac=null,tmr=0,hit=0;const arm=ms=>{clearTimeout(tmr);tmr=setTimeout(()=>{hit=1;try{ac.abort()}catch(e){}},ms)};
-  const call=(m,th,ms)=>{ac=new AbortController();hit=0;arm(ms);return fetch(cb?GS(m):GU(m),{method:"POST",headers:GH(k),signal:ac.signal,body:JSON.stringify({contents:[{parts}],generationConfig:{...(th?{thinkingConfig:GT(m,th==2?"minimal":"low")}:{}),...(window.aiFast?{maxOutputTokens:1200}:{})}})})};
+  const call=(m,th,ms)=>{ac=new AbortController();hit=0;arm(ms);return fetch(cb?GS(m):GU(m),{method:"POST",headers:GH(k),signal:ac.signal,body:JSON.stringify({contents:[{parts}],generationConfig:{...(th?{thinkingConfig:GT(m,th==2?"minimal":"low")}:{}),...(window.aiFast?{maxOutputTokens:2000}:{})}})})};
   let busy=0,lim=0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
-  for(const m of GM){let r,tries=0;const ms=cb?(m==GM[0]?T1:T2):TN;
-   for(;;){try{r=await call(m,window.aiFast||window.aiMin?2:1,ms);if(r.status==400&&(window.aiFast||window.aiMin))r=await call(m,1,ms);if(r.status==400)r=await call(m,0,ms)}catch(e){clearTimeout(tmr);if(hit){r=null;break}throw{message:"Couldn’t reach Google. Check your connection and try again."}}
+  for(const m of ML){let r,tries=0;const ms=cb?(m==ML[0]?T1:T2):TN;
+   for(;;){try{r=await call(m,window.aiFast||window.aiMin?2:1,ms);if(r.status==400&&(window.aiFast||window.aiMin)){NOMIN[m]=1;r=await call(m,1,ms)}if(r.status==400)r=await call(m,0,ms)}catch(e){clearTimeout(tmr);if(hit){r=null;break}throw{message:"Couldn’t reach Google. Check your connection and try again."}}
     if((r.status==503||r.status==500||r.status==502||r.status==504)&&tries<1){clearTimeout(tmr);tries++;await sl(1500);continue}break}
    if(!r){busy=1;continue}
    if(!r.ok)clearTimeout(tmr);
