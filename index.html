@@ -297,7 +297,7 @@ input[type=file]{max-width:100%;min-width:0}</style><script>window.va=window.va|
  <div class="card"><h2 id="hi"></h2><div class="row"><button class="p" onclick="go('timer');tStart()">▶ Quick 25-min focus</button><button onclick="go('plan');plan()">✨ Plan my day</button><button onclick="go('q')">🧪 Practice test</button></div></div>
  <div class="card" id="ttc"><h2>📅 Your ICSE 2027 timetable</h2><p class="mu" id="tts"></p><div id="ttl"></div><details><summary class="mu" style="cursor:pointer">Full official timetable (all papers)</summary><div id="ttf"></div></details><p class="mu">Loaded automatically from the official CISCE date sheet released on 10 Nov 2026. Papers start at 10:15 am (Art at 9:00 am). Always confirm on cisce.org and your admit card.</p></div>
  <div class="card"><h2>Subject progress <span class="mu">(tap a ring)</span></h2><div class="grid" id="rings"></div></div>
- <div class="card"><h2>Focus on these (weak chapters)</h2><div class="chips" id="wk"></div></div><div class="card noprint" id="aik"><h2>Your AI</h2><p class="mu" id="aist"></p><div class="row"><button onclick="keyOpen()">🔑 Add my own AI key (step-by-step guide)</button></div></div><div class="card noprint"><h2>Share ICSE Pro</h2><p class="mu">Know a Class 10 student? Send them the link. It is free.</p><div class="row"><button class="p" onclick="shareSite()">📤 Share with a friend</button></div></div><div class="card noprint"><h2>Your data</h2><div class="row"><button onclick="CLU?toast('Your login email is '+(CLU.em||'saved')):emailDlg()">✉ My email</button><button onclick="exportData()">⬇ Export backup</button><button onclick="importData()">⬆ Import backup</button><button onclick="wipe()">🗑 Delete my data</button></div><p class="mu">Signed-in cloud accounts are saved online and on this device. Older device-only accounts stay on this device. Export a backup before clearing your browser or switching phones.</p></div><div class="card"><h2>Exam countdown</h2><div id="cd"></div></div></section>
+ <div class="card"><h2>Focus on these (weak chapters)</h2><div class="chips" id="wk"></div></div><div class="card noprint" id="aik"><h2>Your AI</h2><p class="mu" id="aist"></p><div class="row"><button onclick="keyOpen()">🔑 Get my free AI key (1-min video + steps)</button></div></div><div class="card noprint"><h2>Share ICSE Pro</h2><p class="mu">Know a Class 10 student? Send them the link. It is free.</p><div class="row"><button class="p" onclick="shareSite()">📤 Share with a friend</button></div></div><div class="card noprint"><h2>Your data</h2><div class="row"><button onclick="CLU?toast('Your login email is '+(CLU.em||'saved')):emailDlg()">✉ My email</button><button onclick="exportData()">⬇ Export backup</button><button onclick="importData()">⬆ Import backup</button><button onclick="wipe()">🗑 Delete my data</button></div><p class="mu">Signed-in cloud accounts are saved online and on this device. Older device-only accounts stay on this device. Export a backup before clearing your browser or switching phones.</p></div><div class="card"><h2>Exam countdown</h2><div id="cd"></div></div></section>
 <section class="pg" id="p-list">
  <div class="card"><h2>Syllabus &amp; exam dates</h2><p class="mu">Your CISCE chapter list and the official 2027 exam dates load automatically. Change anything you like below.</p>
   <textarea id="syl" placeholder="Paste your whole syllabus, any format. e.g. Physics: Force, Work Power Energy…"></textarea>
@@ -984,46 +984,47 @@ async function viaKey(p,imgs,cb){const k=getKey();if(!k)throw{message:"No AI key
    if(!acc)throw{message:"Gemini returned no text. Try rephrasing."};
    if(cut)window.aiCut=1;return acc}
   if(busy)throw{message:"Google’s AI is too busy (or answering too slowly) right now. A lot of people are using Google’s Gemini at the same moment, so it is turning requests away or making them wait. It is NOT an error on our side: ICSE Pro and your key are working fine. We already retried and tried every available model. Please wait a minute and press the button again."};
-  if(lim)throw{message:"Your own Gemini key’s free limit is used up for now. Wait a bit and try again."};
-  throw{message:"No Gemini model is available for this key."}}
+  if(lim)throw{message:"Your free AI key has hit its limit for now. Wait a while and try again."};
+  throw{message:"This key can’t use the AI right now. Check it in 🔑, or make a new one."}}
  const c=[];for(const f of imgs||[]){const o=await imgPrep(f);c.push({type:"image",source:{type:"base64",media_type:o.type,data:o.data}})}c.push({type:"text",text:p});
  let r;const ac2=new AbortController(),t2=setTimeout(()=>ac2.abort(),120000);try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ac2.signal,headers:KH(k),body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:8000,messages:[{role:"user",content:c}]})})}catch(e){throw{message:e&&e.name=="AbortError"?"The AI took too long to answer. This is on the provider’s side, not an error on ours. Please try again in a minute.":"Couldn’t reach Anthropic. Check your connection and try again."}}finally{clearTimeout(t2)}
- if(!r.ok)throw{message:r.status==401?"Your API key was rejected. Check it in 🔑.":"The AI service couldn’t finish this request. This is a temporary problem on the provider’s side, not an error on ours. Please wait a minute and try again."};return(await r.json()).content.map(x=>x.text||"").join("")}
+ if(!r.ok)throw{message:r.status==401?"Your key was rejected. Check it in 🔑.":"The AI service couldn’t finish this request. This is a temporary problem on the provider’s side, not an error on ours. Please wait a minute and try again."};return(await r.json()).content.map(x=>x.text||"").join("")}
 function keyOpen(){if(!USER){toast("Own keys need an account: press Ctrl+K, choose “sign out / switch account”, then sign up.");return}keyDlg(true)}
 let kt=null;
 function keyDlg(v){let d=$("kd");
  if(!d){d=document.createElement("div");d.id="kd";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Use your own AI key");d.style.cssText="position:fixed;inset:0;background:#000c;z-index:70;display:none;place-items:start center;padding:4vh 12px;overflow:auto";
-  d.innerHTML='<div class="pbox" style="padding:16px;max-height:92vh;overflow:auto;width:min(680px,96vw)"><h2>Add your free AI key</h2>'+
-  '<p class="mu"><b>✅ This is 100% free. It is not a premium feature.</b> ICSE Pro never charges for anything: Google gives anyone a free key (no card, no payment). The AI tools need your own free Google Gemini key, so you get your own quota and the site never pays for or sees your usage. Your key is saved only in this browser, for this account, and goes straight from your browser to Google. We never see it.</p>'+
-  '<h3>Step by step</h3><ol style="padding-left:22px;line-height:1.7">'+
-  '<li><b>Under 18?</b> Do this with a parent or guardian. Google’s developer terms are written for adults, so a parent should create the key on their Google account.</li>'+
-  '<li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a> in a new tab and sign in with a Google account.</li>'+
-  '<li>Click <b>Get API key</b> (in the left menu), then <b>Create API key</b>. If it asks for a project, choose <b>Create API key in new project</b>. Google may label the buttons slightly differently over time.</li>'+
-  '<li>Copy the key. It is one long line of letters and numbers that starts with <code>AQ.</code> (older keys start with <code>AIza</code>; both work).</li>'+
-  '<li>Come back to this tab and paste it in the box below. It tests itself and shows <b>● CONNECTED</b>.</li>'+
-  '<li>Try Practice → Generate. Your requests now use your own key.</li></ol>'+
-  '<div class="row"><input id="ki" type="password" placeholder="Paste your key here (starts with AQ. or AIza)" autocomplete="off" spellcheck="false" aria-label="API key" style="flex:1;min-width:200px"><button id="ksh" type="button">Show</button></div>'+
+  d.innerHTML='<div class="pbox" style="padding:16px;max-height:92vh;overflow:auto;width:min(680px,calc(100vw - 24px));box-sizing:border-box"><h2>Get your free AI key</h2>'+
+  '<p class="mu"><b>✅ Free. No card. Not a premium feature.</b> A key is like a free pass from Google. It lets the AI tools (AI-written papers, answer key, answer checker) work for you. Instant papers don’t need one. Your key stays in this browser and goes straight to Google, so ICSE Pro never sees it.</p>'+
+  '<video id="kguide" controls preload="none" playsinline poster="key-guide.jpg?v=1" aria-label="1-minute video: how to get your free AI key" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#111;margin:4px 0"><source src="key-guide.mp4?v=1" type="video/mp4">Your browser can’t play this video. The steps below say the same thing.</video>'+
+  '<p class="mu" style="font-size:.85em;margin:2px 0 8px">▶ Watch the 1-minute video, or follow the steps. The video has captions and works with the sound off. It uses drawn pictures, so Google’s page may look a little different.</p>'+
+  '<h3>5 easy steps (about 2 minutes)</h3><ol style="padding-left:22px;line-height:1.7">'+
+  '<li><b>Under 18?</b> Ask a parent or guardian to help. Google’s rules for this are written for adults, so they should make the key on their Google account.</li>'+
+  '<li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> in a new tab and sign in with a Google account.</li>'+
+  '<li>Press <b>Create API key</b>. (“API key” is just Google’s name for it.) If it asks for a project, choose <b>Create API key in new project</b>.</li>'+
+  '<li>Press the copy button. The key is one long line that starts with <code>AQ.</code> or <code>AIza</code>.</li>'+
+  '<li>Come back here and paste it in the box below. When you see <b>● CONNECTED</b>, you are done. Now try Practice.</li></ol>'+
+  '<div class="row"><input id="ki" type="password" placeholder="Paste your key here (starts with AQ. or AIza)" autocomplete="off" spellcheck="false" aria-label="Your free AI key" style="flex:1;min-width:200px"><button id="ksh" type="button">Show</button></div>'+
   '<div id="ks" class="mu" role="status" style="margin:4px 0 10px"></div>'+
   '<div class="row"><button id="krm" type="button">Remove key</button><button id="kcl" type="button" class="p">Close</button></div>'+
-  '<h3>Keep it safe</h3><ul style="padding-left:22px;line-height:1.6"><li>Never share your key or post screenshots of it. Anyone who has it can use your quota.</li>'+
-  '<li>Don’t use it on a school or shared computer. If you do, press <b>Remove key</b> when you finish.</li>'+
-  '<li>You can delete or replace the key any time in AI Studio.</li>'+
-  '<li>Free keys have limits. If you hit them, wait a while and try again.</li>'+
-  '<li>Google may use free-tier content to improve its products, so don’t type personal details.</li></ul>'+
-  '<h3>If something goes wrong</h3><ul style="padding-left:22px;line-height:1.6"><li><b>“Key rejected”:</b> copy the whole key again, with no spaces before or after.</li>'+
-  '<li><b>Can’t create a key:</b> school or child accounts are often blocked. Ask a parent to use theirs.</li>'+
+  '<h3>Keep it safe</h3><ul style="padding-left:22px;line-height:1.6"><li>Don’t share your key or post a screenshot of it. Anyone who has it can use your free limit.</li>'+
+  '<li>Don’t use it on a school or shared computer. If you did, press <b>Remove key</b> when you finish.</li>'+
+  '<li>You can delete or replace the key any time on Google’s page.</li>'+
+  '<li>Please don’t type personal details into any AI tool. Google may use free-key chats to improve its products.</li></ul>'+
+  '<h3>Stuck?</h3><ul style="padding-left:22px;line-height:1.6"><li><b>“Key rejected”:</b> copy the whole key again, with no spaces before or after.</li>'+
+  '<li><b>Can’t make a key:</b> school accounts are often blocked. Ask a parent to use theirs.</li>'+
+  '<li><b>“Limit reached”:</b> free keys have a daily limit. Try again a bit later.</li>'+
   '<li><b>Advanced:</b> an Anthropic key (starts with <code>sk-ant-</code>) also works.</li></ul></div>';
   document.body.append(d);
-  d.onclick=e=>{if(e.target===d)d.style.display="none"};$("kcl").onclick=()=>{d.style.display="none"};
+  const vp=()=>{const v=$("kguide");if(v&&v.pause)v.pause()};d.onclick=e=>{if(e.target===d){vp();d.style.display="none"}};$("kcl").onclick=()=>{vp();d.style.display="none"};
   $("ki").oninput=()=>{clearTimeout(kt);kt=setTimeout(keyTest,600)};
   $("ksh").onclick=()=>{const i=$("ki"),h=i.type=="password";i.type=h?"text":"password";$("ksh").textContent=h?"Hide":"Show"};
   $("krm").onclick=()=>{try{localStorage.removeItem(kk())}catch(e){}$("ki").value="";$("ks").style.color="";$("ks").textContent="Key removed. The AI tools are off until you add a key.";kbUpdate()}}
  if(v){const k=getKey();$("ki").value=k||"";$("ks").style.color=k?"var(--ac)":"";$("ks").textContent=k?"● Key saved in this browser":"NOT CONNECTED"}
- d.style.display=v?"grid":"none";if(v)$("ki").focus()}
+ d.style.display=v?"grid":"none";if(v){d.scrollTop=0;if(innerWidth>=700)$("ki").focus({preventScroll:true})}else{const vv=$("kguide");if(vv&&vv.pause)vv.pause()}}
 async function keyTest(){const k=$("ki").value.trim().replace(/^["']|["']$/g,""),s=$("ks");s.style.color="";
  if(!k){try{localStorage.removeItem(kk())}catch(e){}s.textContent="No key saved. The AI tools stay off until you add one.";kbUpdate();return}
  if(/\s/.test(k)||k.length<20){s.textContent="That doesn’t look like a full key. Copy the whole key with no spaces (it is about 40 characters).";return}
- const a=/^sk-ant-/.test(k),g=!a,nm=g?"Gemini":"Claude";
+ const a=/^sk-ant-/.test(k),g=!a,nm=g?"Google":"Claude";
  s.textContent="… checking your key";
  const save=m=>{try{localStorage.setItem(kk(),k)}catch(e){s.textContent="Couldn’t save the key in this browser.";return}
   s.style.color="var(--ac)";s.textContent="● CONNECTED ("+nm+"). "+m;kbUpdate()};
@@ -1038,18 +1039,18 @@ async function keyTest(){const k=$("ki").value.trim().replace(/^["']|["']$/g,"")
  if(r.status==429||r.status>=500){save("Google is busy right now (a temporary issue on Google’s side, not an error on ours) or your free quota is used up, so I couldn’t fully check it, but I saved it. Try again in a minute.");return}
  s.textContent="✗ "+nm+" couldn’t accept this key"+(msg?" ("+msg+")":"")+". "+(r.status==403?"The key may be restricted, or "+nm+" isn’t available in your region or for this key. ":"")+"Check the key and try again."}
 function kbUpdate(){const so=$("sob");if(so){so.title=USER?"Sign out":"Sign in or create an account";so.querySelector(".sot").textContent=USER?" Sign out":" Sign in"}const b=$("kb");if(b)b.style.display=USER?"":"none";const e=$("aist");if(!e)return;const k=getKey();
- e.textContent=!USER?"The AI tools (practice questions, answer keys, checker) use your own free AI key. Sign in, then add your key with the step-by-step guide.":k?"● Using your own "+(/^sk-ant-/.test(k)?"Claude":"Gemini")+" key. It stays in this browser only.":"AI tools are off until you add your own FREE key. It is not a paid or premium feature, no card needed. It takes about 2 minutes with the guide."}
+ e.textContent=!USER?"AI-written papers, answer keys and the checker need a free AI key. Sign in first, then watch the 1-minute video to get yours.":k?"● Your free AI key is on. It stays in this browser only.":"AI tools are off until you add a FREE AI key. Nothing to pay, no card. Takes about 2 minutes: watch the video to see how."}
 
 /* AI features need the user's own free key: show a notice and lock the buttons until it is added */
 const GATED=["p-q","p-a","p-ck"],GBTN='button[onclick^="genQ"],button[onclick^="genA"],button[onclick^="ckGo"],button[onclick^="parseSyl"],button[onclick^="vfy"]';let _gs="";
 function keyGate(){const has=!!(USER&&getKey()),io=!!(typeof instOn=="function"&&instOn()),st=(USER?"u":"n")+(has?"k":"-")+(io?"i":"a");if(st==_gs)return;_gs=st;
- const msg=!USER?'<span>🔑 <b>Sign in first</b> (or create a free account), then add your <b>free</b> AI key to unlock this. The key costs nothing and no card is needed.</span>':'<div style="flex:1 1 280px"><b>🔑 Unlock this with a FREE AI key.</b> <span class="mu">This is <b>not a paid or premium feature</b>. All of ICSE Pro is free. You just make a free key on Google (no card, no payment, about 2 minutes) and paste it here once.</span><ol style="margin:8px 0 0 18px;padding:0"><li>Tap <b>Get my free key</b> and sign in with any Google account.</li><li>Press <b>Create API key</b> and copy it.</li><li>Come back, tap <b>Paste my key</b> and paste it. Done!</li></ol></div>';
+ const msg=!USER?'<span>🔑 <b>Sign in first</b> (it’s free), then add your <b>free</b> AI key to unlock this. Nothing to pay, no card.</span>':'<div style="flex:1 1 280px"><b>🔑 Unlock this with a FREE AI key.</b> <span class="mu">A key is a free pass from Google. No card, nothing to pay, about 2 minutes. ICSE Pro stays free.</span><ol style="margin:8px 0 0 18px;padding:0"><li>Tap <b>Get my free key</b> and sign in.</li><li>Press <b>Create API key</b> and copy it.</li><li>Come back, tap <b>Paste my key</b>. Done!</li></ol></div>';
  GATED.concat(["p-list"]).forEach(id=>{const sec=$(id);if(!sec)return;let g=sec.querySelector(".keygate");
   if(has){if(g)g.remove();return}
   if(id=="p-list"){const b=sec.querySelector('button[onclick^="parseSyl"]');if(!b)return;const host=b.closest(".row")||b.parentElement;if(!host.previousElementSibling||!host.previousElementSibling.classList.contains("keygate")){host.insertAdjacentHTML("beforebegin",'<div class="keygate"></div>');}g=host.previousElementSibling}
   else if(!g){const c=sec.querySelector(".card");if(!c)return;c.insertAdjacentHTML("afterbegin",'<div class="keygate"></div>');g=c.firstElementChild}
-  if(id=="p-q"&&io){g.innerHTML='<div style="flex:1 1 100%"><b>⚡ Instant papers need no key and no sign-in.</b> <span class="mu">The free AI key is only for 🤖 AI-written papers and the other AI tools.</span>'+(USER?' <button onclick="keyOpen()" style="margin-left:6px">How to get my free key</button>':'')+'</div>';return}
-  g.innerHTML=(id=="p-q"?'<div style="flex:1 1 100%"><b>⚡ Instant papers need no key and no sign-in.</b> <span class="mu">Pick ⚡ Instant below for Maths, Physics or Chemistry. The key below is only for 🤖 AI-written papers, the answer checker and the other AI tools.</span></div>':'')+msg+(USER?'<div class="row" style="flex:1 1 100%;margin:0"><a class="btnlink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get my free key ↗</a><button class="p" onclick="keyDlg(1)">Paste my key</button><button onclick="keyOpen()">Show full guide</button></div>':'')});
+  if(id=="p-q"&&io){g.innerHTML='<div style="flex:1 1 100%"><b>⚡ Instant papers need no key and no sign-in.</b> <span class="mu">The free AI key is only for 🤖 AI-written papers and the other AI tools.</span>'+(USER?' <button onclick="keyOpen()" style="margin-left:6px">▶ How to get my free key</button>':'')+'</div>';return}
+  g.innerHTML=(id=="p-q"?'<div style="flex:1 1 100%"><b>⚡ Instant papers need no key and no sign-in.</b> <span class="mu">Pick ⚡ Instant below for Maths, Physics or Chemistry. The key below is only for 🤖 AI-written papers, the answer checker and the other AI tools.</span></div>':'')+msg+(USER?'<div class="row" style="flex:1 1 100%;margin:0"><a class="btnlink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get my free key ↗</a><button class="p" onclick="keyDlg(1)">Paste my key</button><button onclick="keyOpen()">▶ Watch the 1-min video</button></div>':'')});
  document.querySelectorAll(GBTN).forEach(b=>{b.classList.toggle("nokey",!has);b.title=has?"":"Add your free AI key first (🔑 button at the top)"})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nokey");if(b){e.stopImmediatePropagation();e.preventDefault();toast(USER?"This is free: add your free AI key first (tap 🔑)":"Sign in first, then add your free AI key");if(USER)keyDlg(1)}},true);
 const _kb2=kbUpdate;kbUpdate=function(){_kb2();_gs="";keyGate()};setInterval(keyGate,1000);keyGate();
