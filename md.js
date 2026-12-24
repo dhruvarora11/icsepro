@@ -81,6 +81,20 @@ function drawCoord(g){
   var W=440,H=440,M=34,xr=g.x||[-6,6],yr=g.y||xr;
   var x0=num(xr[0],-6),x1=num(xr[1],6),y0=num(yr[0],-6),y1=num(yr[1],6);if(x1<=x0)x1=x0+1;if(y1<=y0)y1=y0+1;
   var pw=W-2*M,ph=H-2*M;
+  /* points that must sit on a line: lines may name points ("p":["P","Q"]) and points may say "on":"L_1" (or a line index); the app then puts them exactly on the line */
+  try{
+    var PN={},pts=(g.points||[]).slice(0,40),lns=(g.lines||[]).slice(0,12);
+    function key(t){return String(t==null?"":t).replace(/[\s{}]/g,"").replace(/\(.*$/,"").toLowerCase()}
+    pts.forEach(function(q){if(q.on==null&&q.l)PN[key(q.l)]=[num(q.x,0),num(q.y,0)]});
+    function res(l){if(!l||!l.p)return;l.p=l.p.map(function(q){return typeof q=="string"?(PN[key(q)]||null):q}).filter(Boolean)}
+    lns.forEach(res);
+    function findLine(on){if(typeof on=="number")return lns[on];var k=key(on);for(var i=0;i<lns.length;i++)if(key(lns[i].l)==k)return lns[i];return null}
+    pts.forEach(function(q){if(q.on==null)return;var L=findLine(q.on);if(!L||!L.p||L.p.length<2)return;
+      var a=L.p[0],z=L.p[L.p.length-1],ax=num(a[0],0),ay=num(a[1],0),zx=num(z[0],0),zy=num(z[1],0);
+      if(Math.abs(zx-ax)<1e-9){q.x=ax}else if(q.x!=null&&isFinite(+q.x)){q.y=ay+(zy-ay)*(+q.x-ax)/(zx-ax)}else if(q.y!=null&&Math.abs(zy-ay)>1e-9){q.x=ax+(zx-ax)*(+q.y-ay)/(zy-ay)}
+      if(q.l)PN[key(q.l)]=[num(q.x,0),num(q.y,0)]});
+    lns.forEach(res);
+  }catch(e){}
   function X(x){return M+(x-x0)/(x1-x0)*pw}function Y(y){return H-M-(y-y0)/(y1-y0)*ph}
   var sx=Math.max(1,nice(x1-x0)),sy=Math.max(1,nice(y1-y0));if(g.step){sx=sy=num(g.step,1)}
   var b='<defs><clipPath id="cp"><rect x="'+M+'" y="'+M+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs>';
