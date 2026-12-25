@@ -509,12 +509,13 @@ header>*{max-width:1040px;margin-left:auto;margin-right:auto}
 .pill[data-ic]::before{width:14px;height:14px}
 .top>.pill{background:none;padding:3px 6px;font-size:13px}#stk[data-ic]::before{color:var(--am)}
 #mini{color:var(--ac)}
-#sbt{color:var(--mu);font-weight:400;gap:8px;padding:6px 8px 6px 11px;margin:0 2px 0 6px}#sbt span{min-width:86px;text-align:left}
+#sbt{color:var(--mu);font-weight:400;gap:8px;padding:6px 8px 6px 11px;margin:0 3px 0 6px}#sbt span{min-width:86px;text-align:left}
+/* the same visible gap (18px) between everything on the right of the top bar */
+html:not(.dk) #kb{margin-right:-7px}html:not(.dk) #sob{margin-left:-8px;padding-left:9px}html:not(.dk) #mini{margin-right:6px}
 nav{background:none;border:0;border-radius:0;padding:0;gap:2px}
 nav button{font:500 14px/1.4 var(--fs);letter-spacing:0;text-transform:none;color:var(--mu);padding:7px 11px;border-radius:var(--r1);border:0;min-height:0}
 nav button:hover{color:var(--tx);background:var(--s2)}
 nav button.on{color:var(--tx)!important;background:var(--s3)!important;transform:none;box-shadow:none!important}
-nav button:nth-child(5),nav button:nth-child(8){margin-left:20px}
 
 /* buttons */
 button,.btnlink{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:500 14px/1.4 var(--fs);letter-spacing:0;text-transform:none;color:var(--tx);background:var(--s2);border:1px solid var(--ln);border-radius:var(--r2);padding:8px 14px;box-shadow:none;transition:background .15s,border-color .15s,color .15s,transform .12s,opacity .15s}
