@@ -605,6 +605,14 @@ summary.mu{display:inline-flex;align-items:center;gap:6px;padding:4px 0}summary.
 .td{display:flex;align-items:center;gap:12px;padding:10px 6px;margin:0 -6px;border-radius:var(--r1);cursor:pointer;transition:background .15s}.td:hover{background:var(--s2)}.td+.td{border-top:0}
 .td .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td.done .tn{color:var(--mu);text-decoration:line-through}
 .tdf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+/* home: this week next to last week */
+#wkc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:12px 40px;align-items:center}#wkc h2{margin-bottom:10px}#wkc p{margin:0}#hwk[hidden]{display:none}
+.wkh b{font:400 27px/1.25 var(--fd);letter-spacing:.01em}#hwt .mu>b{color:var(--tx);font-weight:600}
+.wkb{display:grid;grid-template-columns:repeat(7,1fr)}.wkd>div{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:64px;border-bottom:1px solid var(--ln2)}.wkd span{display:block;margin-top:5px;text-align:center;font-size:12px;color:var(--mu)}.wkd.now span{color:var(--tx);font-weight:600}
+.wkd i,.wkl i{--wl:38%;background:color-mix(in srgb,var(--tx) var(--wl),var(--card))}.wkd i{width:9px;border-radius:4px 4px 0 0;transform-origin:bottom}.wkd i.a,.wkl i.a{background:var(--ac)}[data-theme=light] :is(.wkd,.wkl) i{--wl:48%}.wkd:hover>div{background:var(--s2)}
+#wkc .wkl{display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:8px}.wkl i{width:8px;height:8px;border-radius:2px;margin-right:6px}.wkl i+i,.wkl i.a{margin-left:16px}
+.mo .wkd i{animation:wkup .6s cubic-bezier(.22,1,.36,1) backwards}@keyframes wkup{from{transform:scaleY(0)}}
+@media(max-width:700px){#wkc{grid-template-columns:minmax(0,1fr);gap:16px}}
 .tt{gap:14px;padding:10px 8px;margin:0 -8px;border:0;border-radius:var(--r1);background:none;transition:background .15s}.tt:hover{transform:none;background:var(--s2)}
 .tt.nx{outline:0;box-shadow:none;background:var(--ac2)}.tt .dt{min-width:46px;color:var(--mu);font-size:12px}.tt .dt b{font:400 21px/1.15 var(--fd);color:var(--tx)}.tt .cd{font-size:13px;font-weight:500;color:var(--mu)}.tt.nx .cd{color:var(--ac);font-weight:600}
 #ttl.cut .xt{display:none}#ttm{margin:6px 0 0 -9px}#ttm[aria-expanded=true]::after{transform:rotate(180deg)}#ttm:empty{display:none}
@@ -759,6 +767,7 @@ footer{color:var(--mu)}#ambt{padding:2px 4px;font-size:inherit;min-height:0;disp
  <div class="stats" id="stats"></div>
  <div class="hg"><div class="card" id="hoc"><div class="hd"><h2>Today</h2><button class="g" data-ie="right" onclick="go('plan')">Planner</button></div><div id="hol"></div></div>
  <div class="card" id="ttc"><div class="hd"><h2>Your ICSE 2027 timetable</h2></div><p class="mu" id="tts"></p><div id="ttl"></div><button class="g" id="ttm" data-ie="down" aria-expanded="false" aria-controls="ttl"></button></div></div>
+ <div class="card" id="wkc"><div><h2>This week</h2><div id="hwt"></div></div><div id="hwk"></div></div>
  <div class="card" id="sbc"><h2>Subject progress</h2><div class="grid" id="rings"></div><h3>Weak chapters to focus on</h3><div class="chips" id="wk"></div></div>
  <details class="card fold" data-f="cd"><summary><h2>Exam countdown</h2><span class="mu">Days left by subject, and the full official timetable</span></summary><div id="cd"></div><details><summary class="mu" style="cursor:pointer">Full official timetable (all papers)</summary><div id="ttf"></div></details><p class="mu">Loaded automatically from the official CISCE date sheet released on 10 Nov 2026. Papers start at 10:15 am (Art at 9:00 am). Always confirm on cisce.org and your admit card.</p></details>
  <details class="card noprint sl fold" id="acc" data-f="acc"><summary><h2>Account and tools</h2><span class="mu">Free AI key, backup, sharing and email</span></summary>
@@ -1996,6 +2005,18 @@ function drawToday(){if(!td)return;var t0=today(),L=tList(t0),p=L.filter(functio
 if(td)td.addEventListener('click',function(e){var b=e.target.closest('button'),r=e.target.closest('.td');if(b){go('plan');if(b.dataset.a=='add')taskDlg(null,today())}else if(r){if(e.target.closest('.ck'))fin(e,r.dataset.id);else openTask(r.dataset.id)}});
 also('render',drawToday);also('renderTasks',drawToday);
 
+/* ---------- home: focus time this week next to last week (it only reads the minutes the timer already saves) ---------- */
+var wk0='';
+function mins(d){var v=+(S.log||{})[d];return v>0&&isFinite(v)?Math.round(v):0}
+function drawWeek(){var b=$('hwk'),t0=today(),m0=pmon(t0),D=[],tw=0,lw=0,lp=0,top=30,i,h='',s,c='';if(!b)return;
+ for(i=0;i<7;i++){var d=padd(m0,i),x={n:PWD[i],f:d>t0,now:d==t0,a:mins(d),b:mins(padd(m0,i-7))};if(x.f)x.a=0;D.push(x);tw+=x.a;lw+=x.b;if(!x.f)lp+=x.b;top=Math.max(top,x.a,x.b)}
+ if(!tw&&!lw)s='<p class="mu">Finish a focus session on the timer and your study time for the week shows up here.</p>';
+ else{s='<p class="wkh"><b>'+phm(tw)+'</b> <span class="mu">of focus time</span></p><p class="mu">'+
+  (!lw?'Nothing was timed last week, so every minute puts you ahead.':tw>lw?'<b>You’ve beaten last week by '+phm(tw-lw)+'.</b>':tw==lw?'Level with last week. One more session beats it.':
+  (tw>lp?'<b>'+phm(tw-lp)+' ahead of last week at this point.</b> ':'')+phm(lw-tw)+' more to match last week’s '+phm(lw)+'.')+'</p>';
+  c='<div class="wkb" role="img" aria-label="Focus time by day. '+D.map(function(x){return x.n+': '+(x.f?'':phm(x.a)+' this week, ')+phm(x.b)+' last week'}).join('. ')+'.">'+D.map(function(x){return '<div class="wkd'+(x.now?' now':'')+'" title="'+x.n+': '+(x.f?'':phm(x.a)+' this week, ')+phm(x.b)+' last week"><div>'+(lw?'<i style="height:'+(x.b/top*100).toFixed(1)+'%"></i>':'')+'<i class="a" style="height:'+(x.a/top*100).toFixed(1)+'%"></i></div><span>'+x.n+'</span></div>'}).join('')+'</div>'+(lw?'<p class="wkl mu" aria-hidden="true"><i></i>Last week<i class="a"></i>This week</p>':'')}
+ h=s+c;if(h===wk0&&b.innerHTML===''==!c)return;wk0=h;$('hwt').innerHTML=s;b.innerHTML=c;b.hidden=!c}
+also('render',drawWeek);also('go',function(){if(cur=='home')drawWeek()});
 /* ---------- home: the next three papers, the rest behind one button ---------- */
 var all=0;
 function cut(){var r=qa('#ttl>.tt'),i=r.findIndex(function(e){return e.classList.contains('nx')}),b=$('ttm'),n=0;if(i<0)i=Math.max(0,r.length-3);r.forEach(function(e,k){var x=k<i||k>i+2;e.classList.toggle('xt',x);if(x)n++});
@@ -2021,7 +2042,7 @@ var nx=null,FL='input,select,button,summary';
 function spot(t){var b=t&&t.closest&&t.closest('#bfi,#ial');return b?{b:b.id,i:qa(FL,b).indexOf(t),d:0}:null}
 document.addEventListener('keydown',function(e){nx=e.key=='Tab'?spot(e.target):null;if(nx)nx.d=e.shiftKey?-1:1},true);
 document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('input,select');nx=t&&!/checkbox/.test(t.type)?spot(t):null},true);
-document.addEventListener('change',function(){var p=nx;if(!p)return;setTimeout(guard(function(){var a=document.activeElement,L=qa(FL,$(p.b)),i=p.i+p.d;if(a&&a!=document.body)return;while(p.d&&L[i]&&!L[i].offsetWidth)i+=p.d;if(L[i])L[i].focus({preventScroll:!p.d})}),0)});guard(drawToday)();guard(cut)();if(cur=='plan')guard(function(){renderTasks(true)})();
+document.addEventListener('change',function(){var p=nx;if(!p)return;setTimeout(guard(function(){var a=document.activeElement,L=qa(FL,$(p.b)),i=p.i+p.d;if(a&&a!=document.body)return;while(p.d&&L[i]&&!L[i].offsetWidth)i+=p.d;if(L[i])L[i].focus({preventScroll:!p.d})}),0)});guard(drawToday)();guard(drawWeek)();guard(cut)();if(cur=='plan')guard(function(){renderTasks(true)})();
 })();
 </script><script>
 /* motion layer: compares the page before and after each change the site makes and animates the difference.
