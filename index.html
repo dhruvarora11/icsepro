@@ -43,7 +43,7 @@ textarea{width:100%;min-height:100px}input:focus,textarea:focus{outline:2px soli
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:99px;z-index:20;animation:in .3s}
 .ring{position:relative;width:240px;height:240px;margin:6px auto}.ring svg{transform:rotate(-90deg)}.ring .big{position:absolute;inset:0;display:grid;place-items:center;font:400 54px var(--fd);font-variant-numeric:tabular-nums}
 .run .ring{animation:pu 2s infinite}@keyframes pu{50%{filter:drop-shadow(0 0 10px var(--ac))}}
-#mini{display:none;font-variant-numeric:tabular-nums}
+#mini{font-variant-numeric:tabular-nums}#mini:empty{display:none}
 .md{white-space:normal;line-height:1.6}.md .ln{margin:2px 0}.md .sp{height:.55em}.md .mh{font-weight:700;margin:.7em 0 .2em}.md .h1{font-size:1.35em;text-align:center}.md .h2{font-size:1.2em}.md hr{border:0;border-top:1px solid var(--bd);margin:.7em 0}
 .md .mj.md-d{display:block;text-align:center;margin:.4em 0;overflow-x:auto;overflow-y:hidden}.md .katex{font-size:1.08em}.md code{background:var(--ac2);padding:0 4px;border-radius:4px}
 .md .tw{overflow-x:auto;margin:.5em 0}.md table{border-collapse:collapse;min-width:50%}.md th,.md td{border:1px solid var(--bd);padding:4px 10px;text-align:center}.md th{background:var(--ac2)}
