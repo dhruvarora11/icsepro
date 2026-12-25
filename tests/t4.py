@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_context(viewport={'width':390,'height':844}).new_page()
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route('**/aidmlkowlusxudotheof.supabase.co/**',lambda r:r.fulfill(status=200,headers={'access-control-allow-origin':'*','content-type':'application/json'},body='{}'))
+    pg.route('**/_vercel/**',lambda r:r.fulfill(status=200,body='',headers={'content-type':'application/javascript'}))
+    pg.goto('http://localhost:8766/index.html'); pg.wait_for_timeout(500)
+    pg.evaluate('''()=>{sessionStorage.setItem("booted",1);localStorage.setItem("icse_acc",JSON.stringify({tester:{s:"x",h:"y"}}));localStorage.setItem("icse_cur","tester")}''')
+    pg.goto('http://localhost:8766/index.html'); pg.wait_for_timeout(900)
+    pg.evaluate('go("a")')
+    pg.evaluate('''()=>{const el=document.getElementById("ao");el.innerHTML=thinkHTML("Produce an answer key / marking scheme");window.thinkInline=1;thinkOn("Produce an answer key / marking scheme");const d=Date.now;window.__off=0;Date.now=()=>d()+window.__off}''')
+    pg.wait_for_timeout(700)
+    a=pg.evaluate('document.querySelector("#ao .tk-sec").textContent'); print('at start :',a)
+    pg.evaluate('window.__off=50000'); pg.wait_for_timeout(900)
+    a2=pg.evaluate('document.querySelector("#ao .tk-sec").textContent'); m=pg.evaluate('document.querySelector("#ao .tk-msg").textContent'); print('after 50s:',a2,'|',m)
+    pg.evaluate('thinkOff()')
+    ok = ('slow' in a2) and ('slow' not in a) and not errs
+    print('PASS' if ok else 'FAIL', 'slow notice shows after 45s only; errors:',errs)
+    b.close()
