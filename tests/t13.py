@@ -28,7 +28,7 @@ with sync_playwright() as p:
     check('delete needs a hold; a tap does nothing; keyboard works',(a,c,d)==(0,1,2),(a,c,d))
     # button progress + handoff
     pg.evaluate('()=>{localStorage.setItem(kk(),"AQ.test");kbUpdate()}')
-    q=pg.evaluate('''async()=>{go("a");const o=window.ask;let go1;window.ask=async()=>{const f=async(p,o)=>{await new Promise(r=>go1=r);o.onText({text:"Hello"});return{text:"Hello done"}};f.limits=async()=>({images:true});return f};$("at").value="Q1. Define osmosis";const b=document.querySelector('[onclick="genA()"]');b.click();await new Promise(r=>setTimeout(r,700));const x=[b.classList.contains("busy"),+b.style.getPropertyValue("--p")>0,!!$("ao").querySelector(".think")];go1();await new Promise(r=>setTimeout(r,900));window.ask=o;return x.concat(b.classList.contains("busy"),!!b.querySelector(".bpr"),$("ao").innerText)}''')
+    q=pg.evaluate('''async()=>{go("a");const o=window.ask;let go1;window.ask=async()=>{const f=async(p,o)=>{await new Promise(r=>go1=r);o.onText({text:"Hello"});return{text:"Hello done"}};f.limits=async()=>({images:true});return f};$("at").value="Q1. Define osmosis";const b=document.querySelector('[onclick="genA()"]');b.click();await new Promise(r=>setTimeout(r,700));const x=[b.classList.contains("busy"),new DOMMatrix(getComputedStyle(b.querySelector(".bpr")).transform).a>0,!!$("ao").querySelector(".think")];go1();await new Promise(r=>setTimeout(r,900));window.ask=o;return x.concat(b.classList.contains("busy"),!!b.querySelector(".bpr"),$("ao").innerText)}''')
     check('AI button becomes progress then resets, skeleton hands over',q[:3]==[True]*3 and q[3:5]==[False,False] and 'Hello done' in q[5],q)
     # favourites
     f=pg.evaluate('''()=>{S.hist=[];for(let i=0;i<10;i++)S.hist.push({n:"P"+i,t:"Paper",o:"x"});render();go("q");favH(9);for(let i=0;i<5;i++){S.hist.unshift({n:"N"+i,t:"Paper",o:"x"});S.hist=capH(S.hist)}render();return[S.hist.length,S.hist.some(h=>h.n=="P9"),document.querySelectorAll("#hist .hrt.on").length]}''')
@@ -60,6 +60,8 @@ with sync_playwright() as p:
     m.evaluate('go("plan")'); m.wait_for_timeout(300); m.screenshot(path=OUT+'/f_phone_plan.png')
     m.evaluate('taskDlg()'); m.wait_for_timeout(700); g=m.evaluate('''()=>{const x=document.querySelector('#td>.pbox').getBoundingClientRect();return[x.left,x.width,Math.round(x.bottom),innerHeight]}''')
     m.screenshot(path=OUT+'/f_sheet.png'); check('phone: dialog is a bottom sheet',g[0]==0 and g[1]==390 and abs(g[2]-g[3])<=1,g)
+    y=m.evaluate('''async()=>{const w=()=>new Promise(r=>setTimeout(r,60));$("td").remove();await w();const g=document.querySelectorAll("[inert]>.pbox").length,i=document.querySelectorAll("#td").length;taskDlg();await w();const l=!!$("td");$("td").remove();await new Promise(r=>setTimeout(r,500));return[g,i,l,document.querySelectorAll("body>[inert]").length]}''')
+    check('dialog closes smoothly and leaves nothing behind',y==[1,0,True,0],y)
     check('no page errors (phone)',not m.errs,m.errs)
     b.close()
 print('TOTAL',len(res),'FAILED',[n for n,o in res if not o])
