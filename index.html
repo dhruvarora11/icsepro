@@ -290,14 +290,47 @@ button,.chip,.rg{transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow 
 @media(max-width:860px){.pcal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}.pdy{flex:0 0 132px;scroll-snap-align:start}.pmts{display:none}.pdb{grid-template-columns:1fr;justify-items:center}.pgs{width:100%}.padd{opacity:1}}
 @media(max-width:520px){.pgr{grid-template-columns:1fr}.pwl{order:-1;flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.pbal{animation:none}}
-input[type=file]{max-width:100%;min-width:0}.scr-c{display:inline-block;text-align:center;white-space:pre}.scr-u{opacity:.45}.scr-k{display:inline-block;width:0;overflow:visible;white-space:pre}.scr-k::after{content:"\258D";animation:scrBlink .3s steps(1) 4}@keyframes scrBlink{50%{opacity:0}}</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script></head><body><noscript><p style="padding:20px;color:#39ff14;background:#000">ICSE Pro needs JavaScript. Please turn it on to use the checklist, planner and timer.</p></noscript><div id="fx"></div><div id="boot" role="dialog" aria-label="Welcome to ICSE Pro"><div class="bwrap"><div class="bbrand"><img src="logo.svg" width="64" height="64" alt=""><div class="bt">ICSE PRO</div><p>Your free Class 10 study hub</p></div><pre id="bl" aria-live="polite"></pre><div id="bc" hidden><button class="p" onclick="authForm('in')"><kbd>1</kbd> Sign in</button><button onclick="authForm('up')"><kbd>2</kbd> Sign up</button></div></div></div><div id="pal" hidden><div class="pbox"><input id="pi" placeholder="> type a command…" autocomplete="off" aria-label="Command palette"><div id="pl"></div></div></div>
+input[type=file]{max-width:100%;min-width:0}
+/* ---- polish: native-feeling details ---- */
+:root{accent-color:var(--ac);-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:max(15px,.9375rem)}
+@supports (corner-shape:squircle){.card,.stat,.pbox,.task,.dz,input,textarea,select{corner-shape:squircle}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ header{background:color-mix(in srgb,var(--bg) 74%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+ div:not(#pal):has(>.pbox){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}}
+.stat b{font-variant-numeric:tabular-nums}
+.ck:active,.mck:active,input[type=checkbox]:active{scale:1.18 .8}
+.hold{position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold::before{content:""!important;position:absolute;inset:0;z-index:-1;background:var(--wa);opacity:.55;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.hold.hd::before{transform:scaleX(1);transition:transform .9s linear}
+nav.gl,.seg.gl{position:relative;isolation:isolate}
+nav button{flex:none}
+.gl>button.on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.glp{position:absolute;z-index:-1;pointer-events:none;border:0;background:var(--c,var(--ac))}
+button.busy{position:relative;overflow:hidden;pointer-events:none}
+button.busy .bpr{position:absolute;left:0;bottom:0;height:4px;width:100%;background:currentColor;opacity:.75;transform-origin:left;transform:scaleX(var(--p,0));transition:transform .4s}
+#find{max-width:230px;transition:max-width .35s cubic-bezier(.2,.9,.3,1)}#find:focus,#find:not(:placeholder-shown){max-width:100%}
+.dgc{position:fixed!important;left:0;top:0;margin:0!important;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 14px 34px #0008;transform-origin:50% 0}
+.hrt svg{display:block;overflow:visible}.hrt .ol{fill:none;stroke:currentColor;stroke-width:1.8}.hrt .lq{fill:#ff4d6d;transform:translateY(20px)}
+.hrt.on{color:#ff4d6d!important}.hrt.on .lq{transform:translateY(-8px)}
+.hrt.on.go .lq{animation:lqUp .9s cubic-bezier(.3,.7,.3,1)}.hrt.on.go svg{animation:hBeat .5s .55s}.hrt.go:not(.on) .lq{animation:lqDn .45s ease-in}
+@keyframes lqUp{0%{transform:translate(0,18px)}100%{transform:translate(24px,-8px)}}@keyframes lqDn{0%{transform:translate(12px,-8px)}100%{transform:translate(0,20px)}}@keyframes hBeat{40%{transform:scale(1.22)}}
+@media (pointer:coarse){button:not(.g):not(.th button),select{min-height:42px}input[type=checkbox]{min-width:22px;min-height:22px}button.g{min-width:36px;min-height:36px}}
+@media (max-width:640px){
+ div:not(#pal):has(>.pbox){place-items:end center!important;align-items:end!important;padding:0!important}
+ div:not(#pal)>.pbox{width:100%!important;max-width:none!important;margin:0!important;border-radius:18px 18px 0 0!important;max-height:90vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;animation:sheetUp .32s cubic-bezier(.2,.9,.3,1)}
+ div:not(#pal)>.pbox::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--mu);opacity:.5;margin:-6px auto 10px}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.hrt *,.hrt svg,div>.pbox{animation:none!important}#find{transition:none}}
+</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script></head><body><noscript><p style="padding:20px;color:#39ff14;background:#000">ICSE Pro needs JavaScript. Please turn it on to use the checklist, planner and timer.</p></noscript><div id="fx"></div><div id="boot" role="dialog" aria-label="Welcome to ICSE Pro"><div class="bwrap"><div class="bbrand"><img src="logo.svg" width="64" height="64" alt=""><div class="bt">ICSE PRO</div><p>Your free Class 10 study hub</p></div><pre id="bl" aria-live="polite"></pre><div id="bc" hidden><button class="p" onclick="authForm('in')"><kbd>1</kbd> Sign in</button><button onclick="authForm('up')"><kbd>2</kbd> Sign up</button></div></div></div><div id="pal" hidden><div class="pbox"><input id="pi" placeholder="> type a command…" autocomplete="off" aria-label="Command palette"><div id="pl"></div></div></div>
 <header><div class="top"><h1 style="display:flex;align-items:center;gap:9px"><img src="logo.svg" alt="" width="30" height="30" style="flex:none;border-radius:4px"><span>ICSE PRO</span></h1><button id="mini" class="p" onclick="go('timer')"></button><span class="pill" id="syn">💾 local</span><span class="pill" id="stk">🔥 0</span><button onclick="palette(true)" title="Ctrl+K">⌘K</button><button id="kb" onclick="keyDlg(true)" title="Free AI key" aria-label="Free AI key" style="display:none">🔑</button><button onclick="theme()" title="Theme">🌓</button><button id="sob" onclick="signOut()" title="Sign out"><span class="soi">🚪</span><span class="sot"> Sign out</span></button></div><nav id="nav"></nav></header>
 <main>
 <section class="pg" id="p-home"><div class="stats" id="stats"></div>
  <div class="card"><h2 id="hi"></h2><div class="row"><button class="p" onclick="go('timer');tStart()">▶ Quick 25-min focus</button><button onclick="go('plan');plan()">✨ Plan my day</button><button onclick="go('q')">🧪 Practice test</button></div></div>
  <div class="card" id="ttc"><h2>📅 Your ICSE 2027 timetable</h2><p class="mu" id="tts"></p><div id="ttl"></div><details><summary class="mu" style="cursor:pointer">Full official timetable (all papers)</summary><div id="ttf"></div></details><p class="mu">Loaded automatically from the official CISCE date sheet released on 10 Nov 2026. Papers start at 10:15 am (Art at 9:00 am). Always confirm on cisce.org and your admit card.</p></div>
  <div class="card"><h2>Subject progress <span class="mu">(tap a ring)</span></h2><div class="grid" id="rings"></div></div>
- <div class="card"><h2>Focus on these (weak chapters)</h2><div class="chips" id="wk"></div></div><div class="card noprint" id="aik"><h2>Your AI</h2><p class="mu" id="aist"></p><div class="row"><button onclick="keyOpen()">🔑 Get my free AI key (1-min video + steps)</button></div></div><div class="card noprint"><h2>Share ICSE Pro</h2><p class="mu">Know a Class 10 student? Send them the link. It is free.</p><div class="row"><button class="p" onclick="shareSite()">📤 Share with a friend</button></div></div><div class="card noprint"><h2>Your data</h2><div class="row"><button onclick="CLU?toast('Your login email is '+(CLU.em||'saved')):emailDlg()">✉ My email</button><button onclick="exportData()">⬇ Export backup</button><button onclick="importData()">⬆ Import backup</button><button onclick="wipe()">🗑 Delete my data</button></div><p class="mu">Signed-in cloud accounts are saved online and on this device. Older device-only accounts stay on this device. Export a backup before clearing your browser or switching phones.</p></div><div class="card"><h2>Exam countdown</h2><div id="cd"></div></div></section>
+ <div class="card"><h2>Focus on these (weak chapters)</h2><div class="chips" id="wk"></div></div><div class="card noprint" id="aik"><h2>Your AI</h2><p class="mu" id="aist"></p><div class="row"><button onclick="keyOpen()">🔑 Get my free AI key (1-min video + steps)</button></div></div><div class="card noprint"><h2>Share ICSE Pro</h2><p class="mu">Know a Class 10 student? Send them the link. It is free.</p><div class="row"><button class="p" onclick="shareSite()">📤 Share with a friend</button></div></div><div class="card noprint"><h2>Your data</h2><div class="row"><button onclick="CLU?toast('Your login email is '+(CLU.em||'saved')):emailDlg()">✉ My email</button><button onclick="exportData()">⬇ Export backup</button><button onclick="importData()">⬆ Import backup</button><button class="hold" id="wipeB">🗑 Hold to delete my data</button></div><p class="mu">Signed-in cloud accounts are saved online and on this device. Older device-only accounts stay on this device. Export a backup before clearing your browser or switching phones.</p></div><div class="card"><h2>Exam countdown</h2><div id="cd"></div></div></section>
 <section class="pg" id="p-list">
  <div class="card"><h2>Syllabus &amp; exam dates</h2><p class="mu">Your CISCE chapter list and the official 2027 exam dates load automatically. Change anything you like below.</p>
   <textarea id="syl" placeholder="Paste your whole syllabus, any format. e.g. Physics: Force, Work Power Energy…"></textarea>
@@ -403,7 +436,7 @@ function render(){
  $("qd").innerHTML=DIF.map((d,i)=>`<button class="${QD==i?"on":""}" style="--c:${d[2]}" onclick="QD=${i};render()">${d[1]} ${d[0]}</button>`).join("");
  $("qm").innerHTML=[["q","Questions"],["p","Full paper"]].map(([k,l])=>`<button class="${QM==k?"on":""}" onclick="QM='${k}';render()">${l}</button>`).join("");
  $("qt").innerHTML=QTS.map(([k,l])=>`<button class="${QT==k?"on":""}" onclick="QT='${k}';render()">${l}</button>`).join("");qtUI();
- sugg();$("hist").innerHTML=S.hist.length?S.hist.map((h,i)=>`<div class="row"><span class="pill">${h.t}</span><button class="g" style="flex:1;text-align:left" onclick="loadH(${i})">${esc(h.n)}</button></div>`).join(""):`<span class="mu">Generated tests are saved here.</span>`;
+ sugg();$("hist").innerHTML=S.hist.length?S.hist.map((h,i)=>`<div class="row"><span class="pill">${esc(h.t)}</span><button class="g" style="flex:1;text-align:left" onclick="loadH(${i})">${esc(h.n)}</button>${heart(h,i)}</div>`).join(""):`<span class="mu">Generated tests are saved here.</span>`;
  renderTasks()}
 function sugg(){const cs=(instOn()&&QGEN.chapters(SUBS[QS]).length)?QGEN.chapters(SUBS[QS]):(S.ch[SUBS[QS]]||[]);$("sg").innerHTML=cs.map(c=>`<span class="chip" onclick="addQc(this.dataset.c)" data-c="${esc(c)}">+ ${esc(c)}</span>`).join("")||`<span class="mu">Add chapters in Checklist for quick picks.</span>`}
 function addQc(c){const v=$("qc").value.trim();$("qc").value=v?v+", "+c:c}
@@ -635,7 +668,7 @@ async function instQ(){const s=SUBS[QS],T=QT,FM=T=="a"||T=="b"||T=="f",c=$("qc")
  try{const ok=await QGEN.load(s);if(!ok){qMsg('<span class="warn">The question maker could not load. Check your connection and press the button again. If it keeps happening, choose 🤖 AI-written.</span>');return}
   QGEN.setUser(USER||"guest");let r;try{r=QGEN.build({sub:s,mode:T,chaps:c,marks:+$("qk").value,diff:QD,qm:QM})}catch(e){r={ok:false,why:"err"}}
   if(r.ok){const el=$("qo");el.classList.remove("mu");el.dataset.raw=r.paper;el.dataset.src="qgen";el.dataset.key=r.key;el.innerHTML=fmt(r.paper);$("qko").style.display="none";qsync();
-   S.hist.unshift({n:`${s} · ${FM?QTN[T]:(T=="t"?"Test: ":"")+r.chaps.join(", ").slice(0,40)} · ${DIF[QD][0]}`,t:"⚡ "+(T=="c"?(QM=="p"?"Paper":"Qs"):QTT[T]),o:r.paper,k:r.key});S.hist=S.hist.slice(0,10);S.hist.forEach((h,i)=>{if(i>=3)delete h.k});save();$("hist").innerHTML="";render();
+   S.hist.unshift({n:`${s} · ${FM?QTN[T]:(T=="t"?"Test: ":"")+r.chaps.join(", ").slice(0,40)} · ${DIF[QD][0]}`,t:"⚡ "+(T=="c"?(QM=="p"?"Paper":"Qs"):QTT[T]),o:r.paper,k:r.key});S.hist=capH(S.hist);S.hist.forEach((h,i)=>{if(i>=3&&!h.f)delete h.k});save();$("hist").innerHTML="";render();
    toast(r.miss&&r.miss.length?"Ready ⚡ (skipped: "+r.miss.join(", ")+")":"Your paper is ready ⚡");return}
   if(r.why=="nochap"){qMsg(`<b>I couldn’t match “${esc(c)}” to a chapter that instant papers cover.</b><p class="mu">Tap a chapter to add it:</p><div class="chips">${(r.have||[]).map(h=>`<span class="chip" onclick="addQc(this.dataset.c)" data-c="${esc(h)}">+ ${esc(h)}</span>`).join("")}</div><p class="mu">Anything else (theory, other chapters, other subjects) is available as 🤖 AI-written.</p>`);return}
   if(r.why=="thin"){qMsg(`<b>Instant papers can’t build a paper from just this selection yet.</b><p class="mu">There are not enough instant question types for ${r.chaps&&r.chaps.length?esc(r.chaps.join(", ")):"it"} at this size (drawing and construction work, for example, needs AI). Try fewer marks, add another chapter, or choose 🤖 AI-written.</p><div class="row"><button onclick="QSRC='a';render()">🤖 Use AI-written</button></div>`);return}
@@ -663,7 +696,11 @@ async function genQ(){const s=SUBS[QS],T=QT,FM=T=="a"||T=="b"||T=="f";delete $("
  const b=`You are an expert ICSE Class 10 (CISCE) ${s} paper-setter. Draw on recurring patterns, question types, command words, mark weightage and frequently repeated questions from past ICSE board papers over the decades and typical school pre-board papers. Chapter(s): ${c}. Difficulty level: ${d}. ${DSPEC[QD]}\nCOMPETENCY-BASED MIX: a competency-based question tests applying syllabus knowledge in a fresh situation instead of recalling a stock answer: case/source-based passages, real-life scenarios, data tables, graphs and diagrams to interpret, assertion-and-reason, "a student claims... find and correct the error", experiment or observation analysis, "what would happen if... and why", estimation and justification, and questions that link two or more chapters. Apply this to EVERY subject (for languages: unseen passages, applied usage, situational writing, inference and critical reading). Hit the competency share demanded by the level above, by marks.${COMPSTYLE}\n Follow the current ICSE Class 10 syllabus and style for ${s}. BOOK ALIGNMENT: match the depth, vocabulary, question types and mark allocation of the books and papers that ICSE schools commonly use, such as the CISCE-prescribed textbooks and, where they exist for this subject, Selina Concise, ML Aggarwal, A.P.C., Frank and Dalal style practice questions, the CISCE specimen papers and past ICSE board papers. Write ORIGINAL questions in that style and never copy any book’s wording. Use only terms, definitions, laws, formulas, reactions, units and conventions exactly as taught in those Class 10 books (for example SI units, ICSE definitions and standard diagram labels). Every numerical must have realistic data and a clean, correct answer; every theory question must have one clearly correct answer that the Class 10 books support.\nSCOPE RULE (strict, overrides difficulty): every question must be fully answerable from the ICSE Class 10 ${s} syllabus as taught in the prescribed textbooks and seen in ICSE and specimen papers. Difficulty must come from reasoning, multi-step application, data or diagram interpretation and linking concepts INSIDE the syllabus, never from extra or deeper content. Never use content from ISC (Class 11 or 12), NCERT-only extensions, college level or competitive exams (JEE, NEET, Olympiads). Examples of out-of-scope content to avoid: tracking ploidy through each stage of spermatogenesis or oogenesis, derivations or theorems beyond the Class 10 book, calculus, advanced organic mechanisms. If you are not sure a fact or method is in the Class 10 syllabus, do not use it. Syllabus topics for ${s} (stay within these): ${(FM&&SYL[s]?SYL[s].split("|"):(S.ch[s]||[])).map(x=>x.replace(/^[^:]*: /,"")).join("; ")||"the full ICSE Class 10 syllabus"}. Before you finish, silently check every question against this rule and replace any that is outside it.`;
  const half=Math.round(k/2),PYQ=`Tag questions that echo commonly asked past-paper questions "(PYQ-style)".`,par=QM=="p"&&k>=40;
  const o=T!="c"?await runTest(T,b,s,c,d,k):par?await streamPar($("qo"),[`${b}\nYou are writing ONLY THE FIRST HALF of a complete ${k}-mark model paper; another setter is writing the second half at the same time. Write: the header (subject, suggested time, max marks ${k}), the general instructions, and Section A only (compulsory, ${half} marks, Question 1 with its sub-parts: mostly short-answer and objective items). Stop after Section A and do not write Section B. Marks in brackets for every question and sub-part. No answers. ${PYQ} Output only this part, with no introduction or closing remarks.${FIGR}`,`${b}\nYou are writing ONLY THE SECOND HALF of a complete ${k}-mark model paper; another setter is writing the header and Section A at the same time. Write Section B only (choice-based, ${k-half} marks): begin directly with the heading "SECTION B", number the questions from Question 2 onward, use internal choices as in ICSE papers, and make these mostly structured, longer questions so they do not repeat Section A style items. Marks in brackets for every question and sub-part. No answers. ${PYQ} Output only Section B, with no introduction or closing remarks.${FIGR}`]):await stream($("qo"),QM=="p"?`${b}\nCreate a complete model paper of ${k} marks: header (subject, suggested time, max marks), general instructions, ICSE-style sections (compulsory Section A, choice-based Section B), marks in brackets for every question and sub-part. No answers. Tag questions that echo commonly asked past-paper questions "(PYQ-style)". Output only the paper, with no introduction or closing remarks.${FIGR}`:`${b}\nGenerate about ${k} marks of practice questions (varied: MCQ, short, long, numerical/diagram where relevant), marks in brackets, grouped by chapter. Then add a short "Examiner’s notes" list of what ICSE usually tests here. No answers.${FIGR}`);
- if(o&&!o.startsWith("⏳")){S.hist.unshift({n:`${s} · ${FM?QTN[T]:(T=="t"?"Test: ":"")+c.slice(0,40)} · ${d}`,t:T=="c"?(QM=="p"?"Paper":"Qs"):QTT[T],o});S.hist=S.hist.slice(0,10);save();$("hist").innerHTML=""}render()}
+ if(o&&!o.startsWith("⏳")){S.hist.unshift({n:`${s} · ${FM?QTN[T]:(T=="t"?"Test: ":"")+c.slice(0,40)} · ${d}`,t:T=="c"?(QM=="p"?"Paper":"Qs"):QTT[T],o});S.hist=capH(S.hist);save();$("hist").innerHTML=""}render()}
+/* Favourite papers (the heart) are never pushed out of Recent; the rest keeps the newest 10 */
+function capH(L){let a=0,f=0;return L.filter(h=>h.f?f++<10:a++<10)}
+let HF=-1;function favH(i){const h=S.hist[i];if(!h)return;h.f=h.f?0:1;HF=i;save();$("hist").innerHTML="";render();HF=-1;toast(h.f?"Saved: this paper stays in Recent":"Removed from favourites")}
+function heart(h,i){return`<button class="g hrt${h.f?" on":""}${HF==i?" go":""}" aria-pressed="${!!h.f}" aria-label="Keep this paper" title="Keep this paper" onclick="favH(${i})"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><clipPath id="hc${i}"><path d="M12 20.5C5 15.5 3 12 3 8.8 3 6 5.2 4 7.7 4c1.8 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/></clipPath></defs><g clip-path="url(#hc${i})"><path class="lq" d="M-24 6q6-3 12 0t12 0 12 0 12 0 12 0 12 0V30H-24z"/></g><path class="ol" d="M12 20.5C5 15.5 3 12 3 8.800 3 6 5.200 4 7.700 4c1.800 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/></svg></button>`}
 function loadH(i){const h=S.hist[i],q=$("qo");q.classList.remove("mu");q.dataset.raw=h.o;q.innerHTML=fmt(h.o);if(h.k){q.dataset.src="qgen";q.dataset.key=h.k}else{delete q.dataset.src;delete q.dataset.key}$("qko").style.display="none";qsync()}
 function cp(id){navigator.clipboard.writeText($(id).dataset.raw||$(id).innerText).then(()=>toast("Copied 📋"),()=>toast("Couldn’t copy"))}
 function toKey(){const q=$("qo");if(q.dataset.src=="qgen"&&q.dataset.key){const k=$("qko");if(k.style.display!="none"){k.style.display="none";$("qkb").textContent="🗝 Show answer key";return}k.dataset.raw=q.dataset.key;k.classList.remove("mu");k.innerHTML='<div class="row noprint" style="margin-bottom:6px"><button onclick="cp(\'qko\')">📋 Copy key</button></div><h3 style="margin-top:0">Answer key</h3>'+fmt(q.dataset.key);k.style.display="";$("qkb").textContent="🗝 Hide answer key";return}const t=q.dataset.raw||q.innerText;if(!t||t.startsWith("Your"))return;$("at").value=t;go("a");toast("Paper sent to Answer key")}
@@ -1115,7 +1152,10 @@ function legal(i){window.open(i?"terms.html":"privacy.html","_blank","noopener")
 if(CONTACT_EMAIL)$("ct").innerHTML=' · <a href="mailto:'+esc(CONTACT_EMAIL)+'">Contact</a>';
 const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg"];
 function exportData(){const b=new Blob([JSON.stringify({v:1,user:UN(),data:S})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="icse-hub-backup-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup downloaded")}
-function importData(){const i=document.createElement("input");i.type="file";i.accept="application/json";i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());if(!j||!j.data||typeof j.data.ch!="object"||j.data.ch===null)throw 0;const n={};KEEP.forEach(k=>{if(k in j.data)n[k]=j.data[k]});S=Object.assign(DEF(),n);save();applySubs();render();toast("Backup restored ✓")}catch(e){toast("That file isn’t a valid backup")}};i.click()}
+/* A backup file can come from anyone, so nothing in it is trusted: no HTML, no odd ids, no prototype keys. (Paper text "o"/"k" is escaped by the renderer.) */
+function cleanImp(v,k,d){if(d>12)return null;if(typeof v=="string"){if(k=="id")return v.replace(/[^\w:.-]/g,"").slice(0,40);v=v.slice(0,k=="o"||k=="k"?200000:5000);return k=="o"||k=="k"?v:v.replace(/</g,"‹").replace(/"/g,"”")}
+ if(Array.isArray(v))return v.slice(0,5000).map(x=>cleanImp(x,k,d+1));if(v&&typeof v=="object"){const o={};Object.keys(v).forEach(q=>{if(q=="__proto__"||q=="constructor"||q=="prototype")return;o[q.slice(0,300).replace(/</g,"‹").replace(/"/g,"”")]=cleanImp(v[q],q,d+1)});return o}return v}
+function importData(){const i=document.createElement("input");i.type="file";i.accept="application/json";i.onchange=async()=>{try{const j=JSON.parse(i.files[0].size<5e6?await i.files[0].text():"0");if(!j||!j.data||typeof j.data.ch!="object"||j.data.ch===null)throw 0;const n={};KEEP.forEach(k=>{if(Object.prototype.hasOwnProperty.call(j.data,k))n[k]=cleanImp(j.data[k],k,0)});S=Object.assign(DEF(),n);save();applySubs();render();toast("Backup restored ✓")}catch(e){toast("That file isn’t a valid backup")}};i.click()}
 async function wipe(){if(CLU){if(!confirm("Delete your account “"+UN()+"” and ALL your data, in the cloud and on this device? This can’t be undone."))return;const r=await CL.del();if(!r.ok){alert(r.error.toLowerCase());return}try{localStorage.removeItem(UK);localStorage.removeItem(kk());localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload();return}
 if(!confirm("Delete ALL your data on this device"+(USER?" and the account “"+USER+"”":"")+"? This can’t be undone."))return;try{if(USER){const a=AC();delete a[USER];localStorage.setItem("icse_acc",JSON.stringify(a));localStorage.removeItem(RK);localStorage.removeItem(kk())}localStorage.removeItem(UK);sessionStorage.removeItem("booted")}catch(e){}location.reload()}
 CM.push({l:"export backup",f:exportData},{l:"import backup",f:importData},{l:"delete my data",f:wipe},{l:"privacy policy",f:()=>legal(0)},{l:"terms of use",f:()=>legal(1)});
@@ -1201,8 +1241,8 @@ document.addEventListener("pointerdown",function(e){
 var prev=[];
 function countUp(){var bs=document.querySelectorAll("#stats .stat b");
   bs.forEach(function(b,i){var t=b.textContent,m=/^(\d+)(.*)$/.exec(t);if(!m||prev[i]===t){prev[i]=t;return}
-    prev[i]=t;if(RM)return;var to=+m[1],suf=m[2],t0=performance.now(),dur=700;
-    (function f(n){var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);b.textContent=Math.round(to*e)+suf;if(p<1)requestAnimationFrame(f);else b.textContent=t})(t0)})}
+    var pm=/^(\d+)(.*)$/.exec(prev[i]||""),fr=pm&&pm[2]===m[2]?+pm[1]:0;prev[i]=t;if(RM)return;var to=+m[1],suf=m[2],t0=performance.now(),dur=700;
+    (function f(n){var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);b.textContent=Math.round(fr+(to-fr)*e)+suf;if(p<1)requestAnimationFrame(f);else b.textContent=t})(t0)})}
 var st=document.getElementById("stats");if(st)new MutationObserver(countUp).observe(st,{childList:true});countUp();
 /* confetti when ticking "all ✓" */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.g");if(b&&/all\s*✓/.test(b.textContent)&&typeof boom=="function"&&!RM)try{boom(e)}catch(x){}});
@@ -1240,42 +1280,57 @@ var tb=document.querySelector('header button[onclick="theme()"]');if(tb){tb.text
 try{if(typeof CM!="undefined"&&old)CM.forEach(function(c){if(c.f===old){c.f=studio;c.l="theme studio (colours)"}})}catch(e){}
 })();
 </script><script>
-/* Text scramble reveal: letters churn then lock left to right. Runs once per heading per page view. */
+/* light haptics on taps (Android vibrate; iOS 18+ switch trick) */
 (function(){
-if(!window.requestAnimationFrame||!window.IntersectionObserver)return;
-if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var POOL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@*+=?/<>$',done=new WeakSet(),cvs=document.createElement('canvas').getContext('2d');
-function letter(ch){return /[A-Za-z0-9&]/.test(ch)}
-function poolFor(font,w){cvs.font=font;var out=[];for(var i=0;i<POOL.length;i++){var c=POOL[i],m=cvs.measureText(c).width;if(Math.abs(m-w)<=Math.max(1.5,w*.18))out.push(c)}return out.length?out:POOL.split('')}
-function run(el){
- if(done.has(el))return;done.add(el);
- var txt=el.textContent.replace(/\s+/g,' ').trim();if(!txt||el.querySelector('input,button,select,textarea'))return;
- el.setAttribute('aria-label',txt);
- var cs=getComputedStyle(el),font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,upper=cs.textTransform==='uppercase';
- var r0=el.getBoundingClientRect().width,w0=el.offsetWidth||r0,sc=(r0&&w0)?r0/w0:1,mw0=el.style.minWidth;if(el.offsetWidth)el.style.minWidth=w0+'px';
- var nodes=[],walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n;while(n=walk.nextNode())if(n.nodeValue.trim())nodes.push(n);
- var slots=[],spans=[];
- nodes.forEach(function(tn){var frag=document.createDocumentFragment(),wrap=document.createElement('span');wrap.setAttribute('aria-hidden','true');wrap.className='scr-w';
-  Array.from(tn.nodeValue).forEach(function(ch){var sp=document.createElement('span');sp.textContent=ch;if(letter(ch)){sp.className='scr-c';slots.push({sp:sp,ch:ch})}wrap.appendChild(sp)});
-  tn.parentNode.replaceChild(wrap,tn);spans.push({wrap:wrap,tn:tn})});
- if(!slots.length){restore();return}
- slots.forEach(function(o){var w=o.sp.getBoundingClientRect().width/(sc||1);o.sp.style.width=w+'px';o.pool=poolFor(font,w);o.next=0});
- var N=slots.length,stag=Math.max(18,Math.min(55,1050/N)),start=null,locked=0;
- function rnd(o){var c=o.pool[Math.random()*o.pool.length|0];return (upper||o.ch!==o.ch.toLowerCase())?c:c.toLowerCase()}
- slots.forEach(function(o){o.sp.textContent=rnd(o);o.sp.classList.add('scr-u')});
- function frame(t){if(start===null)start=t;var e=t-start;
-  for(var i=locked;i<N;i++){var o=slots[i],lockAt=220+i*stag;
-   if(e>=lockAt){if(i===locked){o.sp.textContent=o.ch;o.sp.classList.remove('scr-u');locked++}}
-   else if(t>=o.next){o.sp.textContent=rnd(o);o.next=t+55}}
-  if(locked<N)requestAnimationFrame(frame);else caret()}
- function caret(){var last=spans[spans.length-1].wrap,k=document.createElement('span');k.className='scr-k';k.setAttribute('aria-hidden','true');last.appendChild(k);setTimeout(function(){k.remove();restore()},1250)}
- function restore(){el.style.minWidth=mw0;spans.forEach(function(s){if(s.wrap.parentNode)s.wrap.parentNode.replaceChild(s.tn,s.wrap)})}
- requestAnimationFrame(frame)}
-function init(){
- var els=[].slice.call(document.querySelectorAll('#boot .bt, header h1 > span, main .card > h2:not(#hi)'));
- var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){io.unobserve(en.target);run(en.target)}})},{threshold:.6});
- els.forEach(function(el){io.observe(el)})}
-function go(){var f=document.fonts&&document.fonts.ready,t=new Promise(function(r){setTimeout(r,1200)});(f?Promise.race([f,t]):t).then(init)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),sw=null;
+function tick(ms){try{if(navigator.vibrate){navigator.vibrate(ms);return}
+ if(ios){if(!sw){var l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';var c=document.createElement('input');c.type='checkbox';c.setAttribute('switch','');c.tabIndex=-1;l.appendChild(c);document.body.appendChild(l);sw=l}sw.click()}}catch(e){}}
+window.haptic=tick;
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.type=='checkbox'&&t.checked&&!(sw&&sw.contains(t)))tick(10)},true);
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button.p');if(b||(e.target.closest&&e.target.closest('.ck,.mck,.hrt')))tick(b?6:10)},true);
+})();
+</script><script>
+/* small transitions: tab glide, hold to confirm, magnetic buttons, skeleton hand-off, button progress, origin-aware pop-ups, tick squash, drag tilt */
+(function(){
+var $=function(i){return document.getElementById(i)},mq=function(q){return window.matchMedia&&matchMedia(q).matches},R=document.documentElement;
+function off(){return mq('(prefers-reduced-motion: reduce)')||R.dataset.lite=='on'||!Element.prototype.animate}
+var px=0,py=0,pb=null;
+/* keep the open tab in view on phones, where the tab bar scrolls sideways */
+(function(){var n=$('nav'),o=null;if(!n||!window.MutationObserver)return;function mid(){var b=n.querySelector('button.on');if(!b||b===o||n.scrollWidth<=n.clientWidth)return;o=b;var r=b.getBoundingClientRect(),k=n.getBoundingClientRect(),x=n.scrollLeft+r.left-k.left-(k.width-r.width)/2;try{n.scrollTo({left:x,behavior:off()?'auto':'smooth'})}catch(e){n.scrollLeft=x}}
+ new MutationObserver(mid).observe(n,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});mid()})();
+document.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY},true);
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;pb=t.closest('button');if(off())return;
+ /* tick squash (the list is redrawn on a tick, so animate whatever is under the finger afterwards) */
+ if(e.detail&&t.closest('.ck,.mck,input[type=checkbox]')){var x=e.clientX,y=e.clientY;setTimeout(function(){var n=document.elementFromPoint(x,y);n=n&&n.closest('.ck,.mck,input[type=checkbox]');if(n)n.animate([{scale:'1.25 .7'},{scale:'.85 1.2'},{scale:'1.08 .95'},{scale:'1 1'}],{duration:380,easing:'ease-out'})},0)}
+ /* tab glide */
+ var c=pb&&pb.closest('nav,.seg'),a=c&&c.querySelector('button.on');if(!a||a===pb)return;
+ var b0=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight],cr=c.getBoundingClientRect(),ar=a.getBoundingClientRect();b0[0]=ar.left-cr.left+c.scrollLeft;b0[1]=ar.top-cr.top;
+ setTimeout(function(){var n=c.querySelector('button.on');if(!n||!c.isConnected)return;var o=c.querySelector('.glp');if(o)o.remove();var r=n.getBoundingClientRect(),k=c.getBoundingClientRect(),cs=getComputedStyle(n),g=document.createElement('i');
+  g.className='glp';g.setAttribute('aria-hidden','true');g.style.borderRadius=cs.borderRadius;g.style.background=cs.background;c.classList.add('gl');c.appendChild(g);
+  var L=r.left-k.left+c.scrollLeft,T=r.top-k.top;function f(l,t,w,h){return{left:l+'px',top:t+'px',width:w+'px',height:h+'px'}}
+  var an=g.animate([f(b0[0],b0[1],b0[2],b0[3]),f(L,T,r.width,r.height)],{duration:300,easing:'cubic-bezier(.3,1.25,.5,1)',fill:'both'}),end=function(){g.remove();if(!c.querySelector('.glp'))c.classList.remove('gl')};an.onfinish=end;an.oncancel=end;setTimeout(end,700)},0)},true);
+/* hold to confirm (keyboard and screen readers: a plain press works, and the browser still asks before anything is deleted) */
+(function(){var b=$('wipeB');if(!b)return;var t=0,ptr=0,fired=0;function stop(){clearTimeout(t);t=0;b.classList.remove('hd')}
+ b.addEventListener('pointerdown',function(e){if(e.button)return;ptr=1;fired=0;b.classList.add('hd');t=setTimeout(function(){fired=1;stop();if(window.haptic)haptic(25);wipe()},900)});
+ ['pointerup','pointerleave','pointercancel'].forEach(function(n){b.addEventListener(n,stop)});b.addEventListener('contextmenu',function(e){e.preventDefault()});
+ b.addEventListener('click',function(){var p=ptr;ptr=0;if(!p)wipe();else if(!fired)toast('Keep holding to delete')})})();
+/* magnetic main buttons (mouse only) */
+if(mq('(hover:hover) and (pointer:fine)')){var mg=null;document.addEventListener('pointermove',function(e){if(e.pointerType!='mouse')return;var b=e.target.closest&&e.target.closest('button.p');if(mg&&mg!==b){mg.style.translate='';mg=null}if(!b||off())return;mg=b;var r=b.getBoundingClientRect(),q=function(v,m){return Math.max(-m,Math.min(m,v))};b.style.transition='translate .18s ease-out,transform .15s';b.style.translate=q((e.clientX-r.left-r.width/2)*.12,7).toFixed(1)+'px '+q((e.clientY-r.top-r.height/2)*.2,4).toFixed(1)+'px'},{passive:true})}
+/* AI buttons turn into a progress bar; the skeleton cross-fades into the answer */
+['stream','streamPar'].forEach(function(nm){var o=window[nm];if(typeof o!='function')return;window[nm]=function(el){var b=pb&&/gen[AQ]\(|ckGo\(|vfy\(/.test(pb.getAttribute('onclick')||'')?pb:null,iv=0,bar,t0=Date.now(),mo=null;
+ if(b&&!b.classList.contains('busy')){bar=document.createElement('i');bar.className='bpr';b.appendChild(bar);b.classList.add('busy');b.setAttribute('aria-busy','true');iv=setInterval(function(){b.style.setProperty('--p',(1-Math.exp(-(Date.now()-t0)/14000))*.94)},300)}else b=null;
+ if(el&&window.MutationObserver){var had=0;mo=new MutationObserver(function(){if(el.querySelector('.think')){had=1;return}if(had){had=0;mo.disconnect();if(!off())el.animate([{opacity:.15,filter:'blur(5px)'},{opacity:1,filter:'blur(0)'}],{duration:380,easing:'ease-out'})}});mo.observe(el,{childList:true})}
+ function done(){if(mo)setTimeout(function(){mo.disconnect()},50);if(b){clearInterval(iv);b.style.setProperty('--p',1);setTimeout(function(){b.classList.remove('busy');b.removeAttribute('aria-busy');bar.remove();b.style.removeProperty('--p')},350)}}
+ var r;try{r=o.apply(this,arguments)}catch(e){done();throw e}return Promise.resolve(r).then(function(v){done();return v},function(e){done();throw e})}});
+/* pop-ups grow out of the button that opened them (phones get the bottom sheet instead) */
+function pop(w){if(off()||innerWidth<=640)return;var x=w.querySelector(':scope>.pbox');if(!x)return;var r=x.getBoundingClientRect();if(!r.width)return;x.style.transformOrigin=(px-r.left)+'px '+(py-r.top)+'px';x.animate([{transform:'scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.9,.3,1)'})}
+function seen(w){if(w.__pw)return;w.__pw=1;var vis=function(){return !w.hidden&&w.style.display!='none'},v=vis();if(v)pop(w);new MutationObserver(function(){var n=vis();if(n&&!v)pop(w);v=n}).observe(w,{attributes:true,attributeFilter:['hidden','style']})}
+if(window.MutationObserver){if($('pal'))seen($('pal'));new MutationObserver(function(L){L.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType==1&&n.style.position=='fixed'&&n.querySelector(':scope>.pbox'))seen(n)})})}).observe(document.body,{childList:true})}
+/* dragging a task: a card that follows the pointer and leans with its speed */
+var D=null;document.addEventListener('dragstart',function(e){var t=e.target.closest&&e.target.closest('.task,.pmt');if(!t||off()||!e.dataTransfer||!e.dataTransfer.setDragImage)return;var r=t.getBoundingClientRect(),c=t.cloneNode(true),bl=document.createElement('canvas');bl.width=bl.height=1;e.dataTransfer.setDragImage(bl,0,0);
+ c.classList.add('dgc');c.setAttribute('aria-hidden','true');c.removeAttribute('data-id');c.style.width=r.width+'px';document.body.appendChild(c);D={c:c,dx:e.clientX-r.left,x:e.clientX,y:e.clientY,lx:e.clientX,a:0};D.dy=e.clientY-r.top;
+ (function f(){if(!D||D.c!==c)return;var v=D.x-D.lx;D.lx=D.x;D.a+=(Math.max(-14,Math.min(14,v*.9))-D.a)*.18;c.style.transform='translate('+(D.x-D.dx)+'px,'+(D.y-D.dy)+'px) rotate('+D.a.toFixed(2)+'deg)';requestAnimationFrame(f)})()});
+document.addEventListener('dragover',function(e){if(D&&(e.clientX||e.clientY)){D.x=e.clientX;D.y=e.clientY}},true);
+function dEnd(){if(D){D.c.remove();D=null}}['dragend','drop'].forEach(function(n){document.addEventListener(n,dEnd,true)});
 })();
 </script></body></html>
