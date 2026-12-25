@@ -105,7 +105,7 @@ G(RP,"rp1","n",3,1,function(u){var a=u.pick([2,3,4,5,6,8]),k=u.int(2,7),b=a*k*k,
 G(RP,"rp2","n",3,1,function(u){var a=u.int(2,9),b=a+u.int(1,5),c=u.int(2,6),d=u.int(1,5),p=u.int(1,3),q=u.int(1,3),r=u.int(1,3),s=u.int(1,3);
  if(p*s==q*r)throw new Error("same ratio");var num=p*a+q*b,den=r*a+s*b,g=u.gcd(num,den);
  return{q:T`If $x : y = ${a} : ${b}$, find the value of $(${p==1?"":p}x+${q==1?"":q}y) : (${r==1?"":r}x+${s==1?"":s}y)$.`,
- a:T`Let $x=${a}k$ and $y=${b}k$.\n$\frac{${p==1?"":p}x+${q==1?"":q}y}{${r==1?"":r}x+${s==1?"":s}y}=\frac{${p*a}k+${q*b}k}{${r*a}k+${s*b}k}=\frac{${num}}{${den}}${g>1?"=\frac{"+num/g+"}{"+den/g+"}":""}$\nThe required ratio is ${num/g} : ${den/g}.`}});
+ a:T`Let $x=${a}k$ and $y=${b}k$.\n$\frac{${p==1?"":p}x+${q==1?"":q}y}{${r==1?"":r}x+${s==1?"":s}y}=\frac{${p*a}k+${q*b}k}{${r*a}k+${s*b}k}=\frac{${num}}{${den}}${g>1?"=\\frac{"+num/g+"}{"+den/g+"}":""}$\nThe required ratio is ${num/g} : ${den/g}.`}});
 G(RP,"rp3","n",3,2,function(u){var p=u.pick([2,3,4]),b=u.pick([6,8,9,12,15]),a=u.pick([2,3,4,6]),third=b*b/a;if(third%1!==0)throw new Error("not integer");
  return{q:T`Find the third proportional to ${a} and ${b}.`,a:T`Let the third proportional be $x$. Then ${a} : ${b} = ${b} : $x$\n$x=\frac{${b}\times ${b}}{${a}}=${third}$`}});
 G(RP,"rp4","n",4,3,function(u){var k=u.pick([2,3,4,5]),a=2*k*u.int(1,4),x=a*(k*k+1)/(2*k);

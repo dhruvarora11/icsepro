@@ -358,7 +358,8 @@ function fmt(text){
   text=text.replace(/\$\$([\s\S]+?)\$\$/g,function(_,t){return "\n"+M(t,1)+"\n"});
   text=text.replace(/\\\[([\s\S]+?)\\\]/g,function(_,t){return "\n"+M(t,1)+"\n"});
   text=text.replace(/\\\(([\s\S]+?)\\\)/g,function(_,t){return M(t,0)});
-  text=text.replace(/(^|[^\\$\w])\$([^\s$][^$\n]*?[^\s$\\]|[^\s$\\])\$(?![\d$])/g,function(_,p,t){return p+M(t,0)});
+  /* the second half is for maths written straight after a number or unit, like 30$^\circ$C or kg$^{-1}$: a price such as 5$ is never followed by ^ _ or \ */
+  text=text.replace(/(^|[^\\$\w])\$([^\s$][^$\n]*?[^\s$\\]|[^\s$\\])\$(?![\d$])|(\w)\$([\^_\\][^$\n]*?[^\s$\\])\$(?![\d$])/g,function(_,p,t,p2,t2){return t2?p2+M(t2,0):p+M(t,0)});
   text=text.replace(/\\begin\{(bmatrix|pmatrix|vmatrix|matrix|array|cases|aligned)\}[\s\S]*?\\end\{\1\}/g,function(m){return M(m,1)});
   text=chemText(text);
   /* unclosed math while streaming: leave as plain text */
