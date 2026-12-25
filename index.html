@@ -930,18 +930,27 @@ function pWeak(){const o={},M=S.mocks||[];SUBS.forEach(s=>{let sw=0,w=0;M.forEac
  const avg=w?sw/w:null;let lm=0;(S.leaks||[]).forEach(l=>{if(l.s===s)lm+=+l.m||0});let f=1;if(avg!==null)f=Math.max(.8,Math.min(1.8,1+(80-avg)/40));f=Math.min(2,f+Math.min(.3,lm/40));o[s]={avg,lm,f}});return o}
 const pLeak=(s,c)=>{const x=String(c).toLowerCase();return(S.leaks||[]).reduce((a,l)=>{const y=String(l.c||"").toLowerCase();return a+(l.s===s&&y&&(x.includes(y)||y.includes(x))?+l.m||0:0)},0)};
 /* The generator: same idea as before (closer exams and more remaining work get more time), now also weighted by weaknesses */
+/* How tough a chapter is, 1 (easy) to 3 (tough). The student's own rating comes first (Weak = tough, Strong = easy); a chapter nobody rated
+   starts from the list below, in the same order as SYL. Marks lost in that chapter push it up. Chapters a student typed in start at 2. */
+const HARD={"Physics":"222331231231","Chemistry":"122233212223","Biology":"3322213232211","Mathematics":"112121222332323321","English Language":"321221321","English Literature":"3221222121331","Computer Applications":"121111223212333","History & Civics":"322222331222111","Geography":"23221233113","Hindi":"222221111132113213","Economics":"12322122232221","Economic Applications":"3212232","Commercial Applications":"13322112"};
+function pTough(s,c){const r=(S.conf||{})[s+"|"+c],j=SYL[s]?SYL[s].split("|").indexOf(c):-1,l=r?4-r:j<0?2:+(HARD[s]||"")[j]||2;return Math.min(3,l+Math.min(1,pLeak(s,c)/4))}
+/* Shares the day's minutes out again: a tough chapter gets about 2.5 times as long as an easy one. The day's total and its chapters stay the same. */
+function pShare(L,w){const n=L.length;if(n<2)return;const G=Math.floor(L.reduce((a,t)=>a+t.m,0)/5)*5,av=G/n/5,lo=Math.max(5,Math.min(15,Math.floor(av)*5)),hi=Math.max(90,Math.ceil(av*1.5)*5),at=k=>w.map(x=>Math.max(lo,Math.min(hi,k*x)));
+ let a=0,b=hi;for(let i=0;i<50;i++){const k=(a+b)/2;at(k).reduce((p,x)=>p+x,0)<G?a=k:b=k}
+ const x=at(b);L.forEach((t,i)=>t.m=Math.floor(x[i]/5+1e-6)*5);let r=Math.round((G-L.reduce((p,t)=>p+t.m,0))/5);
+ L.map((t,i)=>i).sort((i,j)=>(x[j]-L[j].m)-(x[i]-L[i].m)||w[j]-w[i]).forEach(i=>{if(r>0&&L[i].m<hi){L[i].m+=5;r--}})}
 function pGen(date,H,taken,useWk){const W=useWk?pWeak():{},by={},rem={};
  SUBS.forEach(s=>(S.ch[s]||[]).forEach(c=>CT(s).forEach(k=>{const q=key(s,c,k);if(!S.done[q]&&!taken.has(q)){(by[s]=by[s]||[]).push({s,c,k});rem[s]=(rem[s]||0)+1}})));
- const ks=Object.keys(by);if(!ks.length)return null;const f=s=>W[s]?W[s].f:1,w=s=>(rem[s]/Math.max(1,days(s)))*(days(s)<=14?2:1)*f(s),tw=ks.reduce((a,s)=>a+w(s),0),out=[];let left=H;
+ const ks=Object.keys(by);if(!ks.length)return null;const f=s=>W[s]?W[s].f:1,w=s=>(rem[s]/Math.max(1,days(s)))*(days(s)<=14?2:1)*f(s),tw=ks.reduce((a,s)=>a+w(s),0),out=[],hw=[];let left=H;
  ks.sort((a,b)=>w(b)-w(a)).forEach(s=>{const sh=Math.round(H*w(s)/tw/15)*15,n=Math.max(1,Math.min(by[s].length,Math.round(sh/30)||1));
-  by[s].sort((a,b)=>(pLeak(s,b.c)-pLeak(s,a.c))||((S.conf[s+"|"+a.c]||2)-(S.conf[s+"|"+b.c]||2))||S.cats.indexOf(a.k)-S.cats.indexOf(b.k)).slice(0,n).forEach(i=>{if(left<=0)return;const m=Math.min(left,Math.max(20,Math.round(sh/n/5)*5));left-=m;const wk=f(s)>1.15;out.push({...i,m,d:false,auto:1,date,id:pid(),pri:wk?2:1,sp:0,wk:wk?1:0})})});
- return out}
+  by[s].sort((a,b)=>(pLeak(s,b.c)-pLeak(s,a.c))||((S.conf[s+"|"+a.c]||2)-(S.conf[s+"|"+b.c]||2))||S.cats.indexOf(a.k)-S.cats.indexOf(b.k)).slice(0,n).forEach(i=>{if(left<=0)return;const b=Math.max(20,Math.round(sh/n/5)*5),m=Math.min(left,b),l=pTough(s,i.c);left-=m;hw.push(Math.max(30,b)*(l<2?.2+.4*l:.6*l-.2));const wk=f(s)>1.15;out.push({...i,m,d:false,auto:1,date,id:pid(),pri:wk?2:1,sp:0,wk:wk?1:0})})});
+ pShare(out,hw);return out}
 function pPlanDays(ds,h){const useWk=!$("pwkb")||$("pwkb").checked;S.pt=S.pt||{};S.pt.h=h;S.pt.wk=useWk?1:0;
  const rest=S.tasks.filter(t=>!(ds.includes(t.date)&&t.auto&&!t.d)),taken=new Set(rest.filter(t=>!t.d&&!t.custom).map(t=>key(t.s,t.c,t.k))),added=[];
  for(const d of ds){const g=pGen(d,h*60,taken,useWk);if(!g||!g.length)break;g.forEach(t=>{taken.add(key(t.s,t.c,t.k));added.push(t)})}
  if(!added.length){toast("Nothing left, or no syllabus added yet");return}
  S.tasks=rest.concat(added);const wk=[...new Set(added.filter(t=>t.wk).map(t=>t.s))];PD=ds.includes(today())?today():ds[0];PW=pWOff(PD);save();renderTasks(true);
- toast("Plan ready ✨"+(wk.length?" Extra time for "+wk.join(", ")+" (weak in your mock records)":""))}
+ toast("Plan ready ✨"+(wk.length?" Extra time for "+wk.join(", ")+" (weak in your mock records)":" Tough chapters get more time"))}
 function plan(){const h=Math.max(1,Math.min(14,+$("hrs").value||4)),d=PD&&PD>=today()?PD:today();pPlanDays([d],h)}
 function planWeek(){const h=Math.max(1,Math.min(14,+$("hrs").value||4)),ds=pweek().filter(d=>d>=today());if(!ds.length){toast("This week is over. Open next week to plan it.");return}pPlanDays(ds,h)}
 function addT(){const v=$("ct").value.trim();if(!v)return;S.tasks.push({id:pid(),s:"Custom",c:v,k:"Task",m:25,d:false,custom:1,date:PD||today(),pri:1,sp:0});$("ct").value="";save();renderTasks(true)}
@@ -1016,7 +1025,7 @@ function pCal(ds){const t0=today(),sc=$("pcal").scrollLeft;$("pwl").textContent=
   <button class="g ib padd" data-ic="plus" aria-label="Add a task on ${PWDL[i]}" onclick="event.stopPropagation();taskDlg(null,'${d}')"></button></div>`}).join("");$("pcal").scrollLeft=sc}
 function pCard(t){const ov=tOver(t),meta=[`<span>${esc(pName(t.s))}</span>`];if(t.title&&t.c)meta.push(`<span>${esc(t.c)}</span>`);else if(t.k&&t.title)meta.push(`<span>${esc(t.k)}</span>`);
  meta.push(`<span class="ppp" style="--p:${PPRC[t.pri==null?1:t.pri]}">${PPRI[t.pri==null?1:t.pri]}</span>`);
- if(t.due)meta.push(`<span class="ptag${t.due<today()&&!t.d?" bad":""}">Due ${pFmt(t.due)}</span>`);if(t.wk)meta.push('<span class="ptag bad">Weak area</span>');if(t.sp)meta.push(`<span>${phm(t.sp)} spent</span>`);
+ if(t.due)meta.push(`<span class="ptag${t.due<today()&&!t.d?" bad":""}">Due ${pFmt(t.due)}</span>`);if(!t.custom&&!t.d&&pTough(t.s,t.c)>=2.5)meta.push("<span>Tough chapter</span>");if(t.wk)meta.push('<span class="ptag bad">Weak area</span>');if(t.sp)meta.push(`<span>${phm(t.sp)} spent</span>`);
  if(ov&&t.date<today())meta.push('<span class="ptag bad">Overdue</span>');if(t.d)meta.push('<span class="ptag">Completed</span>');
  if(!t.custom&&S.ex[t.s]&&!t.d)meta.push(`<span>${days(t.s)} days to exam</span>`);
  return`<div class="task${t.d?" done":""}${ov?" ovd":""}" draggable="true" data-id="${t.id}" style="--c:${pCol(t.s)}" ondragstart="pDS(event,'${t.id}')" ondragover="event.preventDefault()" ondrop="pTDrop(event,'${t.id}')" onclick="openTask('${t.id}')"><span class="ck" role="checkbox" aria-checked="${!!t.d}" aria-label="Mark done" tabindex="0" onkeydown="if(event.key==' '||event.key=='Enter'){event.preventDefault();event.stopPropagation();fin(event,'${t.id}')}" onclick="event.stopPropagation();fin(event,'${t.id}')">${t.d?"✓":""}</span><div class="t" style="flex:1;min-width:0"><b>${esc(tTitle(t))}</b><div class="mu ptm">${meta.join("")}</div>${t.desc?`<div class="mu" style="font-size:12px;margin-top:2px">${esc(t.desc)}</div>`:""}</div><span class="pill">${t.m} min</span><span class="ta"><button class="g ib" data-ic="edit" title="Edit" aria-label="Edit task" onclick="event.stopPropagation();taskDlg('${t.id}')"></button>${t.d?"":`<button class="g ib" data-ic="forward" title="Carry forward" aria-label="Carry forward" onclick="event.stopPropagation();pCarry('${t.id}')"></button>`}<button class="g ib" data-ic="x" title="Delete" aria-label="Delete task" onclick="event.stopPropagation();pDel('${t.id}')"></button></span></div>`}
@@ -1049,7 +1058,7 @@ function pReview(ds){const t0=today(),L=S.tasks.filter(t=>ds.includes(t.date));
  ${unf.length?`<h3>Unfinished (${unf.length})</h3>${unf.slice(0,12).map(t=>`<div class="row" style="margin-bottom:4px;flex-wrap:nowrap"><span class="pill">${pFmt(t.date)}</span><span style="flex:1;min-width:0">${t.s==="Custom"?"":esc(t.s)+" · "}${esc(tTitle(t))}</span><button class="g ib" data-ic="forward" title="Carry forward" aria-label="Carry forward" onclick="pCarry('${t.id}')"></button></div>`).join("")}${unf.length>12?`<p class="mu">+${unf.length-12} more</p>`:""}<div class="row"><button data-ic="forward" onclick="pCarryAll(0)">Move unfinished to today</button><button data-ic="forward" onclick="pCarryAll(7)">Move unfinished to next week</button></div>`:"<p>Nothing unfinished.</p>"}
  ${dn.length?`<details><summary class="mu" style="cursor:pointer">Completed (${dn.length})</summary>${dn.map(t=>`<div class="mu">✓ ${pFmt(t.date)} · ${t.s==="Custom"?"":esc(t.s)+" · "}${esc(tTitle(t))}</div>`).join("")}</details>`:""}`}
 function pHint(){const W=pWeak(),w=Object.entries(W).filter(([s,x])=>x.avg!==null&&x.f>1.1).sort((a,b)=>b[1].f-a[1].f).slice(0,3);
- $("pwh").textContent=w.length?"Weak in your mock records: "+w.map(([s,x])=>s+" "+Math.round(x.avg)+"%").join(", ")+". They get extra time when you generate.":"Add marks in Mock records and weak subjects automatically get more time.";}
+ $("pwh").textContent="Tough chapters get longer tasks and easy ones get shorter ones. Rate a chapter Weak, Okay or Strong in the checklist to change that. "+(w.length?"Weak in your mock records: "+w.map(([s,x])=>s+" "+Math.round(x.avg)+"%").join(", ")+". They get extra time when you generate.":"Add marks in Mock records and weak subjects automatically get more time.");}
 function renderTasks(force){if(cur!="plan"&&force!==true)return;if(!S.pt)S.pt={h:4,wk:1};if(!S.tg)S.tg={};
  const ds=pweek(),t0=today();if(!PD||!ds.includes(PD))PD=ds.includes(t0)?t0:ds[0];
  const h=$("hrs");if(h&&document.activeElement!==h)h.value=S.pt.h||4;const w=$("pwkb");if(w)w.checked=S.pt.wk!==0;
