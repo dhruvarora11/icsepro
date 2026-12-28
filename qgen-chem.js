@@ -389,7 +389,7 @@ G(ABS,"bl1","s",2,1,function(u){var r=rx(u,RXN);
  return{q:"Balance the following equation: "+eqsU(r.L,r.R,r.arrow),a:eqLine(r)+"\nThe number of atoms of every element is now the same on both sides."}});
 G(ABS,"bl2","mcq",1,1,function(u){var r=rx(u,RXN),tot=r.c.reduce(function(a,b){return a+b},0),i=u.int(0,r.L.concat(r.R).length-1),sp=r.L.concat(r.R)[i],ask=u.p(.5);
  if(ask)return{q:"When the equation "+eqsU(r.L,r.R,r.arrow)+" is balanced, the sum of all the coefficients is",a:String(tot),w:[tot+1,tot-1,tot+2,tot-2,tot+3].filter(function(x){return x>0&&x!=tot}).slice(0,3).map(String)};
- var cor=r.c[i];return{q:"When the equation "+eqsU(r.L,r.R,r.arrow)+" is balanced, the coefficient of "+mr(sp)+" is",a:String(cor),w:[1,2,3,4,5,6].filter(function(x){return x!=cor}).sort(function(){return u.p(.5)?1:-1}).slice(0,3).map(String)}});
+ var cor=r.c[i];return{q:"When the equation "+eqsU(r.L,r.R,r.arrow)+" is balanced, the coefficient of "+mr(sp)+" is",a:String(cor),w:u.shuf([1,2,3,4,5,6].filter(function(x){return x!=cor})).slice(0,3).map(String)}});
 G(ABS,"bl3","s",2,1,function(u){var r=rx(u,[rxMetalAcid,rxCarb,rxBase,rxMetalAcid,rxCarb]);
  var q="Write the balanced equation for "+r.desc+".";
  return{q:q,a:eqLine(r)+"\nSalt formed: "+r.salt+(r.gas?". Gas evolved: "+r.gas+"."+(r.k=="ma"?" (it burns with a pop sound)":""):". Water is also formed; this is a neutralisation reaction.")}});
@@ -471,9 +471,9 @@ G(ORG,"og4","s",2,1,function(u){var n=u.int(1,6),k=u.pick(["alkane","alkene","al
 /* ---- bonding: shared pairs from valencies ---- */
 var MOL=[["H_2",1,0],["Cl_2",1,3],["HCl",1,3],["H_2O",2,2],["NH_3",3,1],["CH_4",4,0],["N_2",3,1],["O_2",2,2],["CO_2",4,2],["C_2H_4",6,0],["C_2H_2",5,0]];
 G(BON,"sp1","mcq",1,1,function(u){var m=u.pick(MOL.slice(0,9)),cor=String(m[1]);
- return{q:"The number of shared pairs of electrons in a molecule of "+mr(m[0])+" is",a:cor,w:["1","2","3","4","5","6"].filter(function(x){return x!=cor}).sort(function(){return u.p(.5)?1:-1}).slice(0,3)}});
+ return{q:"The number of shared pairs of electrons in a molecule of "+mr(m[0])+" is",a:cor,w:u.shuf(["1","2","3","4","5","6"].filter(function(x){return x!=cor})).slice(0,3)}});
 G(BON,"sp2","mcq",1,1,function(u){var m=u.pick([["H_2O","oxygen","2"],["NH_3","nitrogen","1"],["HCl","chlorine","3"]]);
- return{q:"The number of lone pairs of electrons on the central atom ("+m[1]+") in a molecule of "+mr(m[0])+" is",a:m[2],w:["0","1","2","3","4"].filter(function(x){return x!=m[2]}).sort(function(){return u.p(.5)?1:-1}).slice(0,3)}});
+ return{q:"The number of lone pairs of electrons on the central atom ("+m[1]+") in a molecule of "+mr(m[0])+" is",a:m[2],w:u.shuf(["0","1","2","3","4"].filter(function(x){return x!=m[2]})).slice(0,3)}});
 G(BON,"sp3","mcq",1,0,function(u){var ion=u.p(.5),s,c=null;
  if(ion){s=pair(u).f;c="ionic (electrovalent)"}else{s=u.pick(["HCl","H_2O","NH_3","CH_4","CO_2","H_2S","SO_2","Cl_2","N_2","HF"]);c="covalent"}
  return{q:"The type of bond present in "+mr(s)+" is",a:c,w:["ionic (electrovalent)","covalent","metallic","co-ordinate (dative)"].filter(function(x){return x!=c})}});

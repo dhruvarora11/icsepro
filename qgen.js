@@ -65,6 +65,46 @@ function matchChaps(sub,text){var names=Object.keys(DB[sub]||{}),found=[],miss=[
     if(hit.length){hit.forEach(function(n){if(found.indexOf(n)<0)found.push(n)})}else miss.push(piece)});
   return{found:found,miss:miss}}
 
+/* ---------- links: send a finished paper to a friend ----------
+   Nothing is stored anywhere. The numbers of every question come from the paper's own code (ms), the name of its maker and the try number,
+   so a link only carries those, and the friend's browser makes exactly the same paper and answers.
+   A link is letters and digits only and can only choose question makers that exist here: no text from a link is ever shown. */
+var B62="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",LS={P:"Physics",M:"Mathematics",C:"Chemistry"};
+function enc(n,w){var s="";for(;w>0;w--){s=B62[n%62]+s;n=Math.floor(n/62)}return s}
+function dec(s){var n=0,i;for(i=0;i<s.length;i++)n=n*62+B62.indexOf(s[i]);return n}
+function hn(s){return parseInt(h32(s),36)}
+/* short codes: 3 letters for every question maker, 2 for every chapter. If two would get the same code, the later one takes the next free one. */
+var CODES={};
+function codesOf(sub){var n=0,names=Object.keys(DB[sub]||{}),c=CODES[sub];names.forEach(function(x){n+=DB[sub][x].length});if(c&&c.n==n)return c;
+  c=CODES[sub]={n:n,by:{},of:{},ch:{},cn:{}};
+  function free(s,m,w,t){var h=hn(s)%m;while(t[enc(h,w)])h=(h+1)%m;return enc(h,w)}
+  names.forEach(function(x){var a=free(x,3844,2,c.ch);c.ch[a]=x;c.cn[x]=a;DB[sub][x].forEach(function(it){var k=mkey(it),b;if(c.of[k])return;b=free(k,238328,3,c.by);c.by[b]=it;c.of[k]=b})});return c}
+function mkey(it){return it.chap+"|"+it.type+"|"+it.id}
+function sumOf(res){return enc(hn(res.paper+"\n"+res.key)%238328,3)}
+function partRng(ms,id,t){return mkRng([0,1,2,3].map(function(i){return hn(i+"|"+ms+"|"+id+"|"+t)}))}
+function isMock(m){return m=="a"||m=="b"||m=="f"}
+function mkLink(sub,M,k,code0,ms,chaps,g,res){var C=codesOf(sub),mock=isMock(M),s="1"+sub[0]+M+enc(mock?0:k,2)+code0+ms+(mock?"0":enc(chaps.length,1)+chaps.map(function(c){return C.cn[c]}).join("")),i,j,p,o;
+  if(LS[sub[0]]!=sub||chaps.length>61&&!mock)return"";
+  for(i=0;i<g.length;i++){p=g[i][1].parts;if(p.length>61)return"";s+=enc(g[i][0],1)+enc(p.length,1);for(j=0;j<p.length;j++){if(p[j].t>61)return"";s+=C.of[mkey(p[j])]+enc(p[j].t,1)}}
+  s+=sumOf(res);o=openLink(s);return o&&o.same?s:""}/* a link is offered only if opening it really gives this same paper */
+function linkSub(s){return/^1[PMC][qptabf][0-9A-Za-z]{16,1200}$/.test(s||"")?LS[s[1]]:null}
+/* the paper behind a link, or null if the link is damaged. The subject file must be loaded first. */
+function openLink(s){var sub=linkSub(s);if(!sub||!DB[sub])return null;
+  try{var M=s[2],k=dec(s.slice(3,5)),code0=s.slice(5,9),ms=s.slice(9,15),nc=dec(s[15]),i=16,end=s.length-3,mock=isMock(M),names=Object.keys(DB[sub]),C=codesOf(sub),by=C.by,chaps=[],g=[],j,n;
+    if(mock)chaps=names;else{if(!nc||k<5||k>80)return null;for(j=0;j<nc;j++,i+=2){var c=C.ch[s.substr(i,2)];if(!c)return null;chaps.push(c)}}
+    while(i<end){var sec=dec(s[i]),q={kind:"mix",m:0,parts:[]};n=dec(s[i+1]);i+=2;if(!n||i+n*4>end)return null;
+      for(j=0;j<n;j++,i+=4){var it=by[s.substr(i,3)];if(!it)return null;var p=realize(it,partRng(ms,it.chap+it.type+it.id,dec(s[i+3])));q.parts.push(p);q.m+=p.m}
+      g.push([sec,q])}
+    var pat=PAT[SUBPAT[sub]||"sci"],h=headOf(M,k,chaps,pat),blocks=[],keys=[],marks=h.marks,x=0;
+    if(mock){if(g.length!=(M!="b"?pat.A.length:0)+(M!="a"?pat.B.n:0))return null;
+      if(M!="b"){blocks.push(SA[0]);keys.push(SA[1]);pat.A.forEach(function(a){var q=g[x++][1];q.n=a.q;q.kind=a.kind;blocks.push(qTxt(q));keys.push(kTxt(q))})}
+      if(M!="a"){blocks.push(SB(pat));keys.push("**SECTION B**");for(j=0;j<pat.B.n;j++){var q2=g[x++][1];q2.n=pat.B.first+j;blocks.push(qTxt(q2));keys.push(kTxt(q2))}}
+    }else if(M=="q"){if(g.length!=1)return null;marks=g[0][1].m;flat(g[0][1].parts,blocks,keys)}
+    else{if(!g.length||g.length>3)return null;g.forEach(function(e,y){var t=PT[e[0]],q=e[1];q.n=y+1;q.kind=e[0]?"mix":"obj";blocks.push("**"+t+" ("+q.m+" Marks)**");keys.push("**"+t.split(":")[0]+"**");blocks.push(qTxt(q));keys.push(kTxt(q))})}
+    var res=pack(h.title,sub,h.tmin,marks,h.note,blocks,keys,code0);
+    return{ok:true,same:sumOf(res)==s.slice(-3),sub:sub,mode:M,paper:res.paper,key:res.key,title:h.title,marks:marks,chaps:mock?[]:chaps,set:code0,link:s}
+  }catch(e){return null}}
+
 /* ---------- picking questions ---------- */
 function rom(n){var a=["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv","xvi","xvii","xviii","xix","xx"];return a[n]||String(n+1)}
 function alp(n){return String.fromCharCode(97+n)}
@@ -94,8 +134,8 @@ function draw(ctx,o){/* o: chaps[], types[], m */
       var ws=c.map(function(it){return wt(it,ctx)}),tot=ws.reduce(function(a,b){return a+b},0),x=ctx.r.f()*tot,k;
       for(k=0;k<c.length-1;k++){x-=ws[k];if(x<=0)break}
       var pick=c[k],tries,res=null;
-      for(tries=0;tries<14;tries++){
-        try{var rr=realize(pick,ctx.r);if(glitch(rr))continue;
+      for(tries=0;tries<14+(ctx.used[pick.id]||0);tries++){
+        try{var rr=realize(pick,partRng(ctx.ms,pick.chap+pick.type+pick.id,tries));rr.t=tries;if(glitch(rr))continue;
           var fp=fpOf(rr);if(FPS[fp]||ctx.fp[fp])continue;
           var sk=skel(rr);if(ctx.skc&&(ctx.sk[sk]||0)>=ctx.skc)continue;
           res=rr;res.fp=fp;res.sk=sk;break}catch(e){}}
@@ -142,7 +182,7 @@ function partTxt(p,lab,showM){var s=lab+" "+p.q+(showM?" ["+p.m+"]":""),o="";
   if(p.opts)o+="\n"+p.opts.map(function(t,i){return "    ("+alp(i)+") "+t}).join("\n");
   if(p.x)o+="\n"+p.x;return s+o}
 function qTxt(q,sty){var all1=q.parts.every(function(p){return p.m==1}),h="**Question "+q.n+"** ["+q.m+"]";
-  if(q.kind=="mcq")h+="  _(Choose the correct answer for each part.)_";else if(q.kind=="obj")h+="  _(Answer all parts. Each part carries 1 mark.)_";
+  if(q.kind=="mcq")h+="  *(Choose the correct answer for each part.)*";else if(q.kind=="obj")h+="  *(Answer all parts. Each part carries 1 mark.)*";
   var lines=[h];q.parts.forEach(function(p,i){lines.push(partTxt(p,"("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")",!all1))});return lines.join("\n")}
 function kTxt(q){var lines=["**Question "+q.n+"**"],all1=q.parts.every(function(p){return p.m==1});
   q.parts.forEach(function(p,i){var lab="("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")";lines.push(lab+" "+p.a+(all1?"":" ["+p.m+"]"))});return lines.join("\n")}
@@ -152,12 +192,22 @@ function pack(title,sub,tmin,marks,note,blocks,keyBlocks,code0,extraKey){
   var key=["# Answer key · "+sub,"**"+title+"** · Set "+code0,"_Model answers. Accept any other correct method or wording that earns the marks._","---"].join("\n")+"\n"+keyBlocks.join("\n\n");
   return{paper:paper,key:key}}
 
+/* title, time and note of a paper (shared by new papers and papers opened from a link). M: q questions | p paper | t test | a, b, f mocks */
+var SA=["**SECTION A (40 Marks)**","**SECTION A**"],PT=["PART A: Objective and very short answers","PART B: Short answers","PART C: Long answers and numericals"];
+function SB(pat){return"**SECTION B (40 Marks)**\n_Attempt any "+pat.B.any+" questions from this section._"}
+function headOf(M,k,chaps,pat){var m;
+  if(isMock(M)){m=(M!="b"?40:0)+(M!="a"?40:0);return{title:M=="f"?"Full mock paper":M=="a"?"Mock · Section A":"Mock · Section B",marks:m,tmin:fmtMin(pat.min*m/pat.marks),
+    note:M=="f"?"Section A is compulsory. In Section B attempt any "+pat.B.any+" questions. The marks for each question or part are given in brackets [ ].":M=="a"?"This section is compulsory. Attempt all questions. The marks are given in brackets [ ].":"Attempt any "+pat.B.any+" questions from this section. The marks for each question or part are given in brackets [ ]."}}
+  return{title:M=="t"?"Chapter test":M=="q"?"Practice questions":"Practice paper",marks:k,tmin:fmtMin(Math.ceil(k*1.5/5)*5),
+    note:M!="q"?"Attempt all questions. The marks for each question or part are given in brackets [ ]. Chapters: "+chaps.join(", ")+".":"Chapters: "+chaps.join(", ")+". The marks for each question are given in brackets [ ]."}}
+function flat(qs,blocks,keys){blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+p.a+" ["+p.m+"]"}).join("\n\n"))}
+
 /* ---------- public: build ---------- */
 function buildX(o){
   /* o: sub, mode (c practice | t chapter test | a | b | f), chaps (text), marks, diff (0-3), qm (q|p) */
   var sub=o.sub;if(!DB[sub]||!Object.keys(DB[sub]).length)return{ok:false,why:"nosub"};
-  var lvl=o._lvl||0,r=o.seed!=null?newRng(o.seed):newRng(),ctx={sub:sub,r:r,d:o.diff==null?1:o.diff,used:{},dead:{},fp:{},sk:{},gn:{},lvl:lvl,skc:[1,2,3,0][lvl]||0,gl:null},mode=o.mode||"c",all=Object.keys(DB[sub]),chaps,miss=[];
-  if(!o._probe)seenLoad();
+  var lvl=o._lvl||0,r=o.seed!=null?newRng(o.seed):newRng(),ctx={sub:sub,r:r,d:o.diff==null?1:o.diff,used:{},dead:{},fp:{},sk:{},gn:{},lvl:lvl,skc:[1,2,3,0][lvl]||0,gl:null,ms:""},rec=[],mode=o.mode||"c",all=Object.keys(DB[sub]),chaps,miss=[];
+  if(!o._probe)seenLoad();for(var mi=0;mi<6;mi++)ctx.ms+=B62[r.int(0,61)];
   if(mode=="a"||mode=="b"||mode=="f"){chaps=all}
   else{var mt=matchChaps(sub,o.chaps);chaps=mt.found;miss=mt.miss;if(!chaps.length)return{ok:false,why:"nochap",miss:miss,have:all}}
   ctx.cap=(mode=="a"||mode=="b"||mode=="f"||chaps.length>2)?4:8;
@@ -170,19 +220,16 @@ function buildX(o){
   var code0=code(r),pat=PAT[SUBPAT[sub]||"sci"],blocks=[],keys=[],note,title,tmin,marks,k;
   if(mode=="a"||mode=="b"||mode=="f"){
     var wantA=mode!="b",wantB=mode!="a",qn=0;
-    title=mode=="f"?"Full mock paper":mode=="a"?"Mock · Section A":"Mock · Section B";
-    marks=(wantA?40:0)+(wantB?pat.B.n>0?40:0:0);tmin=fmtMin(pat.min*marks/pat.marks);
-    note=mode=="f"?"Section A is compulsory. In Section B attempt any "+pat.B.any+" questions. The marks for each question or part are given in brackets [ ].":mode=="a"?"This section is compulsory. Attempt all questions. The marks are given in brackets [ ].":"Attempt any "+pat.B.any+" questions from this section. The marks for each question or part are given in brackets [ ].";
-    if(wantA){blocks.push("**SECTION A (40 Marks)**");keys.push("**SECTION A**");
-      for(var i=0;i<pat.A.length;i++){var s=pat.A[i];qn=s.q;ctx.noL=true;var q=fillRetry(ctx,qn,s.m,s.kind,chaps,nextChap);ctx.noL=false;if(!q)return{ok:false,why:"short",chaps:chaps};blocks.push(qTxt(q));keys.push(kTxt(q))}}
-    if(wantB){blocks.push("**SECTION B (40 Marks)**\n_Attempt any "+pat.B.any+" questions from this section._");keys.push("**SECTION B**");
-      for(var j=0;j<pat.B.n;j++){var q2=fillRetry(ctx,pat.B.first+j,pat.B.m,"mix",chaps,nextChap);if(!q2)return{ok:false,why:"short",chaps:chaps};blocks.push(qTxt(q2));keys.push(kTxt(q2))}}
+    var hd=headOf(mode,0,chaps,pat);title=hd.title;marks=hd.marks;tmin=hd.tmin;note=hd.note;
+    if(wantA){blocks.push(SA[0]);keys.push(SA[1]);
+      for(var i=0;i<pat.A.length;i++){var s=pat.A[i];qn=s.q;ctx.noL=true;var q=fillRetry(ctx,qn,s.m,s.kind,chaps,nextChap);ctx.noL=false;if(!q)return{ok:false,why:"short",chaps:chaps};rec.push([0,q]);blocks.push(qTxt(q));keys.push(kTxt(q))}}
+    if(wantB){blocks.push(SB(pat));keys.push("**SECTION B**");
+      for(var j=0;j<pat.B.n;j++){var q2=fillRetry(ctx,pat.B.first+j,pat.B.m,"mix",chaps,nextChap);if(!q2)return{ok:false,why:"short",chaps:chaps};rec.push([0,q2]);blocks.push(qTxt(q2));keys.push(kTxt(q2))}}
     if(mode=="b")marks=40;
   }else{
     k=Math.max(5,Math.min(80,+o.marks||20));var a1,b1,c1;
     var isT=mode=="t",plain=!isT&&o.qm!="p";
-    title=isT?"Chapter test":plain?"Practice questions":"Practice paper";marks=k;tmin=fmtMin(Math.ceil(k*1.5/5)*5);
-    note=isT||!plain?"Attempt all questions. The marks for each question or part are given in brackets [ ]. Chapters: "+chaps.join(", ")+".":"Chapters: "+chaps.join(", ")+". The marks for each question are given in brackets [ ].";
+    var h2=headOf(isT?"t":plain?"q":"p",k,chaps,pat);title=h2.title;marks=k;tmin=h2.tmin;note=h2.note;
     if(plain){/* a flat list of questions that adds up to k marks */
       var rem=k,qs=[],n=0,tpAll=["mcq","s","n","l"],av=marksAvail(ctx,chaps,tpAll),al=Object.keys(av).map(Number);if(!al.length)return{ok:false,why:"short",chaps:chaps};
       var sizes=compose(k,al.length?al:[1,2,3,4,5],r),ordd=sizes.slice().sort(function(a,b){return a-b});
@@ -190,24 +237,23 @@ function buildX(o){
         for(t2=0;t2<ty.length&&!p;t2++)p=draw(ctx,{chaps:chaps,types:[ty[t2]],m:m});if(p)qs.push(p)});
       if(!qs.length)return{ok:false,why:"short",chaps:chaps};
       var tot=qs.reduce(function(a,p){return a+p.m},0);if(tot<Math.ceil(k*.7))return{ok:false,why:"short",chaps:chaps};marks=tot;
-      blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));
-      keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+p.a+" ["+p.m+"]"}).join("\n\n"));
+      rec.push([0,{parts:qs}]);flat(qs,blocks,keys);
     }else{
       var splits=[[.25,.35],[.12,.38],[0,.4]],okS=false,si;
       for(si=0;si<splits.length&&!okS;si++){
-        var su=copy(ctx.used),sf=copy(ctx.fp),sd=copy(ctx.dead),ssk=copy(ctx.sk),sgn=copy(ctx.gn),bad=false,qn2=0;blocks.length=0;keys.length=0;
+        var su=copy(ctx.used),sf=copy(ctx.fp),sd=copy(ctx.dead),ssk=copy(ctx.sk),sgn=copy(ctx.gn),bad=false,qn2=0;blocks.length=0;keys.length=0;rec.length=0;
         a1=Math.round(k*splits[si][0]);b1=Math.round(k*splits[si][1]);c1=k-a1-b1;if(c1<3&&k>=10){c1=3;b1=k-a1-c1}
-        var secs=[["PART A: Objective and very short answers",a1,"obj"],["PART B: Short answers",b1,"mix2"],["PART C: Long answers and numericals",c1,"mix3"]];
-        secs.forEach(function(sc){if(sc[1]<=0||bad)return;blocks.push("**"+sc[0]+" ("+sc[1]+" Marks)**");keys.push("**"+sc[0].split(":")[0]+"**");
+        var secs=[[PT[0],a1,"obj"],[PT[1],b1,"mix2"],[PT[2],c1,"mix3"]];
+        secs.forEach(function(sc,sn){if(sc[1]<=0||bad)return;blocks.push("**"+sc[0]+" ("+sc[1]+" Marks)**");keys.push("**"+sc[0].split(":")[0]+"**");
           var q=null;qn2++;ctx.types=sc[2]=="mix3"?["n","l","s"]:["s","n","l"];
           q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap);if(!q){ctx.types=null;q=fillRetry(ctx,qn2,sc[1],sc[2]=="obj"?"obj":"mix",chaps,nextChap)}
-          ctx.types=null;if(!q){bad=true;return}blocks.push(qTxt(q));keys.push(kTxt(q))});
+          ctx.types=null;if(!q){bad=true;return}rec.push([sn,q]);blocks.push(qTxt(q));keys.push(kTxt(q))});
         if(!bad)okS=true;else{ctx.used=su;ctx.fp=sf;ctx.dead=sd;ctx.sk=ssk;ctx.gn=sgn}}
       if(!okS)return{ok:false,why:"short",chaps:chaps}}
   }
   if(!o._probe){Object.keys(ctx.fp).forEach(fpNote);seenSave()}
   var res=pack(title,sub,tmin,marks,note,blocks,keys,code0);
-  return{ok:true,paper:res.paper,key:res.key,title:title,marks:marks,chaps:chaps,miss:miss,set:code0}}
+  return{ok:true,paper:res.paper,key:res.key,title:title,marks:marks,chaps:chaps,miss:miss,set:code0,link:o._probe?"":mkLink(sub,mode=="c"?(plain?"q":"p"):mode,k||0,code0,ctx.ms,chaps,rec,res)}}
 
 
 /* when a selection cannot be filled, say why: "used" (the student has already seen most of it) or "thin" (not enough question types for it yet) */
@@ -283,7 +329,7 @@ function family(sub,chap,id,sp,dn){
 /* ---------- loading subject files on demand ---------- */
 function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
   if(LOADING[sub])return LOADING[sub];
-  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=5";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=6";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
   return LOADING[sub]}
 
 /* mark makers: fallback (only used when the careful choice runs dry) and groups (most per paper) */
@@ -291,7 +337,7 @@ function tag(sub,ids,props){var set={};ids.forEach(function(i){set[sub.slice(0,3
 function tagRe(sub,re,props){Object.keys(DB[sub]||{}).forEach(function(ch){DB[sub][ch].forEach(function(it){if(re.test(it.id.slice(4)))Object.keys(props).forEach(function(k){it[k]=props[k]})})})}
 function gcap(sub,o){GCAP[sub]=o}
 function cw(sub,o){CW[sub]=o}
-window.QGEN={cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
+window.QGEN={openLink:openLink,linkSub:linkSub,cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
   match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,
   count:function(s){var n=0;Object.keys(DB[s]||{}).forEach(function(c){n+=DB[s][c].length});return n}};
 })();
