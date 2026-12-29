@@ -1,6 +1,6 @@
 """What the Stage 1 tests share: a pretend student, a browser with no real servers, and the checks every page must pass.
 run.py says where the site copy, Chrome and the output folder are."""
-import concurrent.futures as cf, json, os
+import concurrent.futures as cf, json, os, traceback
 from playwright.sync_api import sync_playwright
 SITE=os.environ.get('ICSE_BASE','http://127.0.0.1:8766/'); BASE=SITE+'index.html'; CH=os.environ.get('ICSE_CHROME','/usr/bin/google-chrome'); OUT=os.environ.get('ICSE_SHOTS','/tmp/')
 USER={"id":"11111111-1111-1111-1111-111111111111","email":"kid@example.com","user_metadata":{"username":"student1234"}}
@@ -17,7 +17,7 @@ def day(n):
 
 def ctx(p,w,h,out,theme=None,challenges=None):
     b=p.chromium.launch(executable_path=CH,args=['--no-sandbox'])
-    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]
+    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(12000); g.set_default_navigation_timeout(30000)
     g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append('console: '+m.text) if m.type=='error' else None)
     def handle(route,req):
         if req.method=='OPTIONS': return route.fulfill(status=204,headers=CORS)
@@ -67,13 +67,24 @@ def search(g,phone,q,enter=True):
     g.wait_for_timeout(250)
     if enter: g.keyboard.press('Enter'); g.wait_for_timeout(450)
 
+def fakeai(g,answer):
+    """a pretend Google AI. answer(prompt) gives the text, or None when the free limit is used up. Returns the list of prompts it was sent"""
+    got=[]
+    def h(route,req):
+        if req.method=='OPTIONS': return route.fulfill(status=204,headers=CORS)
+        p=' '.join(x.get('text','') for c in json.loads(req.post_data or '{}').get('contents',[]) for x in c.get('parts',[])); got.append(p); t=answer(p)
+        if t is None: return route.fulfill(status=429,headers={**CORS,'content-type':'application/json'},body='{"error":{"code":429,"message":"You exceeded your current quota per day","status":"RESOURCE_EXHAUSTED"}}')
+        j=json.dumps({'candidates':[{'content':{'parts':[{'text':t}]},'finishReason':'STOP'}]})
+        return route.fulfill(status=200,headers={**CORS,'content-type':'text/event-stream' if 'stream' in req.url else 'application/json'},body='data: '+j+'\r\n\r\n' if 'stream' in req.url else j)
+    g.route('**/generativelanguage.googleapis.com/**',h); return got
+
 def main(jobs,many=4):
     """run each job in its own browser, a few at a time, and print what passed"""
     def run(j):
         f,a=j; R=[]
         with sync_playwright() as p:
             try: f(p,lambda n,ok,i='':R.append((n,bool(ok),i)),*a)
-            except Exception as e: R.append((f'{f.__name__}{a} ran to the end',False,str(e)[:400]))
+            except Exception as e: at=[x for x in traceback.extract_tb(e.__traceback__) if '<' not in x.filename and 'playwright' not in x.filename and 'kit' not in x.filename]; R.append((f'{f.__name__}{a} ran to the end',False,f'line {[x.lineno for x in at]} '+str(e)[:400].replace('\n',' ')))
         return R
     bad=0
     with cf.ThreadPoolExecutor(many) as ex:
