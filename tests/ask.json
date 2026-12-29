@@ -556,5 +556,8 @@
 ["chem 45/80 and maths 71", "score", {"p": "56.5,71"}],
 ["physics 62", "score", {"p": "62"}],
 ["phy 62 chem 58 bio 70", "score", {"p": "62,58,70"}],
-["maths chapter 5", ["subject", "name", "unsure"]]
+["maths chapter 5", ["subject", "name", "unsure"]],
+ ["answer a paper on screen", "tool", {"t": "os"}],
+ ["i want to give an online test", "tool", {"t": "os"}],
+ ["how do i answer on the screen", "how", {"t": "os"}]
 ]

@@ -59,7 +59,7 @@ G("Chemical Bonding","cb2","n",3,1,function(u){var p=u.pick(COV),Z=p[0],e=info(Z
  a:"(i) $X$: "+e.sh.join(", ")+"\n(ii) $X$ has "+e.v+" valence electrons and needs "+bonds+" more to complete its octet; each hydrogen atom supplies one electron. So $X$ combines with "+bonds+" hydrogen atom"+(bonds>1?"s":"")+". Formula: $\\mathrm{"+f+"}$\n(iii) Both are non-metals and they share electrons, so the bond is covalent. Number of shared pairs = "+bonds+"."+(lone>0?" The atom $X$ also has "+lone+" lone pair"+(lone>1?"s":"")+" of electrons.":"")}});
 G("Chemical Bonding","cb3","mcq",1,1,function(u){var a=u.pick(METALS),b=u.pick(NONMETALS),io=ionic(a,b),f=function(x,y){return T`$\mathrm{${SY[a]}${x>1?"_"+x:""}${SY[b]}${y>1?"_"+y:""}}$`},ea=info(a),eb=info(b);
  var good=f(io.ca,io.cb),opts=[f(io.cb,io.ca),f(1,1),f(io.ca+1,io.cb),f(io.ca,io.cb+1),f(2,1),f(1,2),f(3,1)].filter(function(x,i,arr){return x!=good&&arr.indexOf(x)==i});
- return{q:T`An element $A$ with electronic configuration ${ea.sh.join(", ")} combines with an element $B$ having electronic configuration ${eb.sh.join(", ")}. The compound formed has the formula (with $A$ and $B$ replaced by their symbols ${SY[a]} and ${SY[b]})`,a:good,w:u.shuf(opts).slice(0,3)}});
+ return{q:T`An element $A$ with electronic configuration ${ea.sh.join(", ")} combines with an element $B$ having electronic configuration ${eb.sh.join(", ")}. The compound formed has the formula (with $A$ and $B$ replaced by their symbols ${SY[a]} and ${SY[b]})`,a:good,w:u.shuf(opts).slice(0,3),y:QGEN.why(String,[[f(io.cb,io.ca),"The two small numbers are the wrong way round."],[f(1,1),"This leaves out the valencies, so the charges do not balance."]],good)}});
 
 
 /* more bonding: bond type and formula from atomic numbers */
@@ -70,10 +70,12 @@ G("Chemical Bonding","cb4","s",2,1,function(u){var a=u.pick(METALS),b=u.pick(NON
  a:"The element of atomic number "+a+" has the configuration "+ea.sh.join(", ")+" and is a metal; the element of atomic number "+b+" has "+eb.sh.join(", ")+" and is a non-metal.\nElectrons are transferred, so the bond is ionic (electrovalent).\nFormula: "+mr(io.f)}});
 G("Chemical Bonding","cb5","mcq",1,1,function(u){var a=u.pick(METALS),b=u.pick(NONMETALS),io=ionic(a,b),f=function(x,y){return"$\\mathrm{"+SY[a]+(x>1?"_"+x:"")+SY[b]+(y>1?"_"+y:"")+"}$"},cor=f(io.ca,io.cb);
  var cand=[f(io.cb,io.ca),f(1,1),f(io.ca+1,io.cb),f(io.ca,io.cb+1),f(2,1),f(1,2),f(3,1),f(1,3),f(2,3),f(3,2)].filter(function(x,i,ar){return x!=cor&&ar.indexOf(x)==i});
- return{q:"The compound formed between the element of atomic number "+a+" and the element of atomic number "+b+" has the formula (use the symbols "+SY[a]+" and "+SY[b]+")",a:cor,w:u.shuf(cand).slice(0,3)}});
+ return{q:"The compound formed between the element of atomic number "+a+" and the element of atomic number "+b+" has the formula (use the symbols "+SY[a]+" and "+SY[b]+")",a:cor,w:u.shuf(cand).slice(0,3),y:QGEN.why(String,[[f(io.cb,io.ca),"The two small numbers are the wrong way round."],[f(1,1),"This leaves out the valencies, so the charges do not balance."]],cor)}});
 G("Chemical Bonding","cb6","mcq",1,0,function(u){var ion=u.p(.5),a=ion?u.pick(METALS):u.pick(NM2),b=ion?u.pick(NONMETALS):u.pick(NM2),sw=u.p(.5);need(a!=b);if(sw){var tmp=a;a=b;b=tmp}var k=ion?"ionic":"covalent",
  cor=k=="ionic"?"ionic (electrovalent)":"covalent",opts=["ionic (electrovalent)","covalent","metallic","co-ordinate (dative)"].filter(function(x){return x!=cor});
- return{q:"The type of bond formed between an atom of atomic number "+a+" and an atom of atomic number "+b+" is",a:cor,w:opts}});
+ return{q:"The type of bond formed between an atom of atomic number "+a+" and an atom of atomic number "+b+" is",a:cor,w:opts,y:BNY}});
+
+var BNY={"ionic (electrovalent)":"An ionic bond forms between a metal and a non-metal.","covalent":"A covalent bond forms between two non-metals.","metallic":"A metallic bond is found inside a metal."};
 
 /* ================= Mole concept ================= */
 var CMP=["H_2O","CO_2","NH_3","CH_4","HCl","H_2SO_4","HNO_3","NaCl","NaOH","KOH","CaCO_3","MgO","CuO","ZnO","Na_2CO_3","CaO","Ca(OH)_2","Al_2O_3","Fe_2O_3","MgCl_2","KCl","CuSO_4","(NH_4)_2SO_4","Al_2(SO_4)_3","Mg(NO_3)_2","Ca_3(PO_4)_2","NH_4Cl","KNO_3","Na_2SO_4","CaCl_2","ZnSO_4","SO_2","N_2O","C_2H_6","C_2H_4","C_2H_2","C_3H_8"];
@@ -220,7 +222,7 @@ G("Organic Chemistry","or5","mcq",1,1,function(u){var h=hom(u);
 G("Mole Concept and Stoichiometry","mc13","mcq",1,1,function(u){var g=u.pick(["O_2","N_2","H_2","CO_2","NH_3","CH_4","SO_2","Cl_2"]),M=Mof(g),n=u.pick([0.25,0.5,1,2,3,0.1]),m=M*n,V=22.4*n;need(Math.abs(m*100-Math.round(m*100))<1e-6);
  return{q:T`The volume at STP occupied by ${u.n(m,2)} g of ${mr(g)} is ${amList([g])}; molar volume at STP $=22.4$ litres`,a:u.n(V,2)+" litres",w:dn(u,V,function(x){return u.n(x,2)+" litres"})}});
 G("Mole Concept and Stoichiometry","mc14","mcq",1,1,function(u){var g=u.pick(["CO_2","NH_3","CH_4","SO_2","Cl_2","O_2","N_2","HCl","C_2H_6","C_2H_4","SO_3"]),M=Mof(g);
- return{q:T`The vapour density of ${mr(g)} is ${amList([g])}`,a:u.n(M/2,2),w:dn(u,M/2,function(x){return u.n(x,2)})}});
+ return{q:T`The vapour density of ${mr(g)} is ${amList([g])}`,a:u.n(M/2,2),w:dn(u,M/2,function(x){return u.n(x,2)}),y:QGEN.why(function(x){return u.n(x,2)},[[M,"This is the relative molecular mass. The vapour density is half of it."]],M/2)}});
 G("Mole Concept and Stoichiometry","mc15","mcq",1,1,function(u){var n=u.pick([0.1,0.2,0.5,1,2,3,0.25,5]),x=n*6;
  return{q:T`The number of molecules in ${n} mole${n>1?"s":""} of a gas is (Avogadro's number $=6\times 10^{23}$)`,a:T`$${sci(n*6e23)}$`,w:dn(u,n*6,function(y){return T`$${sci(y*1e23)}$`})}});
 G("Metallurgy","me3","mcq",1,2,function(u){var o=u.pick(ORE),M=Mof(o[0]),c=parse(o[0]),pm=c[o[3]]*AM[o[3]]/M*100;
@@ -270,7 +272,7 @@ G(MOLE,"mc26","mcq",1,1,function(u){var f=u.pick(GASES),M=Mof(f),n=rg(0.05,5,0.0
 G(MOLE,"mc27","mcq",1,1,function(u){var c=pk(u,POOL),n=rg(0.1,5,0.1)(u),m=c.M*n;need(two(m)&&m<=600);
  return{q:"The number of molecules in "+u.n(m,2)+" g of "+mr(c.f)+" is "+amList([c.f])+"; Avogadro's number $=6\\times 10^{23}$.",a:"$"+sci(n*6e23)+"$",w:dn(u,n*6,function(x){return"$"+sci(x*1e23)+"$"})}});
 G(MOLE,"mc28","mcq",1,0,function(u){var f=u.pick(GASES.concat(ACIDS,["CaCO_3","NaOH","KOH"])),M=Mof(f);
- return{q:"The vapour density of "+mr(f)+" is "+amList([f]),a:u.n(M/2,2),w:dn(u,M/2,function(x){return u.n(x,2)})}});
+ return{q:"The vapour density of "+mr(f)+" is "+amList([f]),a:u.n(M/2,2),w:dn(u,M/2,function(x){return u.n(x,2)}),y:QGEN.why(function(x){return u.n(x,2)},[[M,"This is the relative molecular mass. The vapour density is half of it."]],M/2)}});
 Fam(MOLE,"gl1",{L:"V",k:1,R:{P:1,W:1,Q:-1},law:"Boyle's law, $P_1V_1=P_2V_2$ (temperature constant)",dp:2,ok:function(v){return v.P!=v.Q},
  v:{V:{nm:"final volume",sy:"V_2",un:"cm$^3$"},P:{nm:"initial pressure",sy:"P_1",un:"mm of Hg",g:rg(300,1000,20)},W:{nm:"initial volume",sy:"V_1",un:"cm$^3$",g:rg(100,1000,10)},Q:{nm:"final pressure",sy:"P_2",un:"mm of Hg",g:rg(300,1500,20)}}});
 Fam(MOLE,"gl2",{L:"V",k:1,R:{W:1,Y:1,X:-1},law:"Charles' law, $\\frac{V_1}{T_1}=\\frac{V_2}{T_2}$ (pressure constant, temperature in kelvin)",dp:2,ok:function(v){return v.X!=v.Y},
@@ -310,10 +312,10 @@ G("Periodic Table and Periodicity","pt4","s",2,1,function(u){var p=u.int(3,20),n
  return{q:"An atom has "+p+" protons and "+nn+" neutrons. Write its (i) "+asks[0][0]+", (ii) "+asks[1][0]+".",a:"(i) "+asks[0][1]+"\n(ii) "+asks[1][1]}});
 G("Periodic Table and Periodicity","pt5","mcq",1,0,function(u){var Z=u.int(3,20),nn=u.int(Z-1>0?Z-1:1,Z+6),A=Z+nn,ask=u.pick(["neutrons","electrons","protons"]),cor=ask=="neutrons"?nn:Z,w=[];
  var q="A neutral atom has atomic number "+Z+" and mass number "+A+". The number of "+ask+" in it is",d=u.shuf([cor+1,cor-1,cor+2,cor-2,A,Z+nn+1,cor+3]).filter(function(x,i,a){return x>0&&x!=cor&&a.indexOf(x)==i}).slice(0,3);
- return{q:q,a:String(cor),w:d.map(String)}});
+ return{q:q,a:String(cor),w:d.map(String),y:QGEN.why(String,[[A,"This is the mass number: protons and neutrons together."],[nn,"This is the number of neutrons."],[Z,"This is the atomic number: the number of protons."],[Z+A,"You get this if you add the two numbers in the question."]],cor)}});
 G("Periodic Table and Periodicity","pt6","mcq",1,1,function(u){var Z=u.pick(Object.keys(IONZ).map(Number)),ch=IONZ[Z],ask=u.pick(["electrons","charge"]),n=Math.abs(ch),sg=ch>0?"+":"-",ion="$X^{"+(n>1?n:"")+sg+"}$";
- if(ask=="electrons"){var cor=Z-ch;return{q:"The ion "+ion+" is formed from an atom of atomic number "+Z+". The number of electrons in the ion is",a:String(cor),w:u.shuf([cor+1,cor-1,Z,cor+2,cor-2].filter(function(x,i,a){return x>0&&x!=cor&&a.indexOf(x)==i})).slice(0,3).map(String)}}
- var ca=(ch>0?"+":"-")+n,pool=["+1","+2","+3","-1","-2","-3"];return{q:"An atom of atomic number "+Z+" forms an ion by "+(ch>0?"losing":"gaining")+" "+n+" electron"+(n>1?"s":"")+". The charge on the ion is",a:ca,w:u.shuf(pool.filter(function(x){return x!=ca})).slice(0,3)}});
+ if(ask=="electrons"){var cor=Z-ch;return{q:"The ion "+ion+" is formed from an atom of atomic number "+Z+". The number of electrons in the ion is",a:String(cor),w:u.shuf([cor+1,cor-1,Z,cor+2,cor-2].filter(function(x,i,a){return x>0&&x!=cor&&a.indexOf(x)==i})).slice(0,3).map(String),y:QGEN.why(String,[[Z,"This is the number of electrons in the neutral atom. The ion has "+(ch>0?"fewer.":"more.")],[Z+ch,"You get this if you "+(ch>0?"add electrons. A positive ion has lost them.":"take away electrons. A negative ion has gained them.")]],cor)}}
+ var ca=(ch>0?"+":"-")+n,pool=["+1","+2","+3","-1","-2","-3"];return{q:"An atom of atomic number "+Z+" forms an ion by "+(ch>0?"losing":"gaining")+" "+n+" electron"+(n>1?"s":"")+". The charge on the ion is",a:ca,w:u.shuf(pool.filter(function(x){return x!=ca})).slice(0,3),y:QGEN.why(String,[[(ch>0?"-":"+")+n,"The number is right but the sign is wrong. "+(ch>0?"Losing electrons leaves a positive charge.":"Gaining electrons gives a negative charge.")]],ca)}});
 
 })();
 (function(){
@@ -338,7 +340,7 @@ function ion(x,v,sg){return"$\\mathrm{"+x+"^{"+(v>1?v:"")+sg+"}}$"}
 G(BON,"fn1","mcq",1,1,function(u){var s=pair(u),c=s.c,a=s.a,
  bad=[fm(c,s.na,a,s.nc),fm(c,1,a,1),fm(c,s.nc*2,a,s.na*2),fm(c,s.nc+1,a,s.na)].filter(function(x,i,ar){return x!=s.f&&ar.indexOf(x)==i&&!(c[2]==a[2]&&x==fm(c,s.na,a,s.nc))});
  need(bad.length>=3);
- return{q:"The correct formula of "+s.name+" is",a:mr(s.f),w:u.shuf(bad).slice(0,3).map(mr)}});
+ return{q:"The correct formula of "+s.name+" is",a:mr(s.f),w:u.shuf(bad).slice(0,3).map(mr),y:QGEN.why(mr,[[fm(c,s.na,a,s.nc),"The two small numbers are the wrong way round."],[fm(c,1,a,1),"This leaves out the valencies, so the charges do not balance."],[fm(c,s.nc*2,a,s.na*2),"The charges balance, but the formula must be in its simplest ratio."]],s.f)}});
 G(BON,"fn2","mcq",1,1,function(u){var s=pair(u),w=[],k=0;
  while(w.length<3&&k<60){k++;var p=u.p(.5)?salt(s.c,u.pick(AN)):salt(u.pick(CA),s.a);if(p.name!=s.name&&okPair(p.c,p.a)&&w.indexOf(p.name)<0)w.push(p.name)}
  need(w.length==3);return{q:"The name of the compound "+mr(s.f)+" is",a:s.name,w:w}});
@@ -405,9 +407,9 @@ var RS=[["Na","sodium"],["Mg","magnesium"],["Al","aluminium"],["Zn","zinc"],["Fe
 var RSALT={Cu:["CuSO_4","copper sulphate"],Ag:["AgNO_3","silver nitrate"],Zn:["ZnSO_4","zinc sulphate"],Fe:["FeSO_4","iron(II) sulphate"],Mg:["MgSO_4","magnesium sulphate"]};
 function idx(n){for(var i=0;i<RS.length;i++)if(RS[i][1]==n)return i;return-1}
 G(MET,"rs1","mcq",1,1,function(u){var A=u.shuf(RS.filter(function(x){return/^(Mg|Al|Zn|Fe)$/.test(x[0])})),B3=u.shuf(RS.filter(function(x){return/^(Hg|Ag|Au)$/.test(x[0])}));
- return{q:"Which of the following metals will displace copper from a solution of copper sulphate?",a:A[0][1],w:B3.map(function(x){return x[1]})}});
+ return{q:"Which of the following metals will displace copper from a solution of copper sulphate?",a:A[0][1],w:B3.map(function(x){return x[1]}),y:QGEN.why(String,B3.map(function(x){return[x[1],"A metal displaces only the metals below it. "+x[1].charAt(0).toUpperCase()+x[1].slice(1)+" is below copper in the reactivity series."]}),A[0][1])}});
 G(MET,"rs2","mcq",1,1,function(u){var four=u.shuf(RS.filter(function(x){return/^(Na|Mg|Al|Zn|Fe|Cu|Ag)$/.test(x[0])})).slice(0,4).sort(function(a,b){return idx(a[1])-idx(b[1])}),most=u.p(.5),cor=most?four[0]:four[3];
- return{q:"Among the metals "+u.shuf(four).map(function(x){return x[1]}).join(", ")+", the "+(most?"most":"least")+" reactive one is",a:cor[1],w:four.filter(function(x){return x!=cor}).map(function(x){return x[1]})}});
+ return{q:"Among the metals "+u.shuf(four).map(function(x){return x[1]}).join(", ")+", the "+(most?"most":"least")+" reactive one is",a:cor[1],w:four.filter(function(x){return x!=cor}).map(function(x){return x[1]}),y:QGEN.why(String,[[(most?four[3]:four[0])[1],"This is the "+(most?"least":"most")+" reactive of the four."]],cor[1])}});
 G(MET,"rs3","s",2,1,function(u){var A=u.pick(RS.filter(function(x){return/^(Mg|Al|Zn|Fe|Cu)$/.test(x[0])})),Bk=u.pick(["Cu","Zn","Fe","Mg","Ag"]),sa=RSALT[Bk];need(A[0]!=Bk);
  var Bn=RS.filter(function(x){return x[0]==Bk})[0],rea=idx(A[1])<idx(Bn[1]);
  var qq="State, with a reason, whether any change takes place when a piece of "+A[1]+" is placed in a solution of "+sa[1]+". Write the equation if a reaction occurs.";
@@ -415,7 +417,7 @@ G(MET,"rs3","s",2,1,function(u){var A=u.pick(RS.filter(function(x){return/^(Mg|A
  var cat=CA.filter(function(c){return c[0]==A[0]})[0],an=sa[0].indexOf("NO_3")>=0?AN[1]:AN[2],s=salt(cat,an),L=[A[0],sa[0]],R=[s.f,Bk],c=balance(L,R);need(c);
  return{q:qq,a:A[1].charAt(0).toUpperCase()+A[1].slice(1)+" is more reactive than "+Bn[1]+", so it displaces "+Bn[1]+" from the solution of its salt.\n"+eqs(L,R,c)+"\nThe "+Bn[1]+" formed is deposited on the "+A[1]+"."}});
 G(MET,"rs4","mcq",1,1,function(u){var yes=u.shuf(RS.filter(function(x){return/^(Mg|Zn|Fe)$/.test(x[0])})),no=u.shuf(RS.filter(function(x){return/^(Cu|Ag|Au|Hg)$/.test(x[0])}));
- return{q:"Which of the following metals will liberate hydrogen from dilute hydrochloric acid?",a:yes[0][1],w:no.slice(0,3).map(function(x){return x[1]})}});
+ return{q:"Which of the following metals will liberate hydrogen from dilute hydrochloric acid?",a:yes[0][1],w:no.slice(0,3).map(function(x){return x[1]}),y:QGEN.why(String,no.map(function(x){return[x[1],x[1].charAt(0).toUpperCase()+x[1].slice(1)+" is below hydrogen in the reactivity series, so it cannot liberate hydrogen from the acid."]}),yes[0][1])}});
 
 /* ---- periodic trends: reasoned from the position in the table ---- */
 var G1=[["Li",3,2,1],["Na",11,3,1],["K",19,4,1]],G2=[["Be",4,2,2],["Mg",12,3,2],["Ca",20,4,2]],P3=[["Na",11,3,1],["Mg",12,3,2],["Al",13,3,3],["Si",14,3,4],["P",15,3,5],["S",16,3,6],["Cl",17,3,7]],P2=[["Li",3,2,1],["Be",4,2,2],["B",5,2,3],["C",6,2,4],["N",7,2,5],["O",8,2,6],["F",9,2,7]];
@@ -441,13 +443,13 @@ G(PER,"tr4","mcq",1,1,function(u){var Z=u.pick([3,4,6,7,8,9,11,12,13,15,16,17,19
 
 /* ---- acids and bases ---- */
 G(ABS,"ph1","mcq",1,0,function(u){var acid=u.p(.5),pool=acid?[8,9,10,11,12,13,14,7]:[1,2,3,4,5,6,7],ok=acid?[1,2,3,4,5,6]:[8,9,10,11,12,13],cor=u.pick(ok),w=u.shuf(pool).slice(0,3);
- return{q:"The pH of a solution which turns "+(acid?"blue litmus red":"red litmus blue")+" could be",a:String(cor),w:w.map(String)}});
+ return{q:"The pH of a solution which turns "+(acid?"blue litmus red":"red litmus blue")+" could be",a:String(cor),w:w.map(String),y:QGEN.why(String,w.map(function(x){return[x,x==7?"A solution of pH 7 is neutral. It does not change litmus.":x>7?"A pH above 7 is basic. It turns red litmus blue.":"A pH below 7 is acidic. It turns blue litmus red."]}),cor)}});
 G(ABS,"ph2","mcq",1,1,function(u){var v=u.shuf([1,2,3,4,5,6,8,9,10,11,12,13,14]).slice(0,4),most=u.p(.5),cor=most?Math.min.apply(null,v.filter(function(x){return x<7}).concat([99])):Math.max.apply(null,v.filter(function(x){return x>7}).concat([-1]));
  need(cor>0&&cor<99);
- return{q:"Four solutions have pH values "+v.join(", ")+". The one which is the "+(most?"most strongly acidic":"most strongly basic")+" has pH",a:String(cor),w:v.filter(function(x){return x!=cor}).map(String)}});
+ return{q:"Four solutions have pH values "+v.join(", ")+". The one which is the "+(most?"most strongly acidic":"most strongly basic")+" has pH",a:String(cor),w:v.filter(function(x){return x!=cor}).map(String),y:QGEN.why(String,v.filter(function(x){return x!=cor}).map(function(x){return[x,most==(x>7)?"This one is "+(most?"basic. Acids have a pH below 7.":"acidic. Bases have a pH above 7."):most?"This is acidic too, but the lower the pH, the stronger the acid.":"This is basic too, but the higher the pH, the stronger the base."]}),cor)}});
 G(ABS,"ph3","mcq",1,1,function(u){var ind=u.pick([["litmus","acid","red","base (alkali)","blue"],["litmus","acid","red","base (alkali)","blue"],["phenolphthalein","acid","colourless","base (alkali)","pink"]]),inAcid=u.p(.5),cor=inAcid?ind[2]:ind[4],
  pool=["red","blue","pink","colourless","yellow","green","orange"].filter(function(x){return x!=cor});
- return{q:"The colour of "+ind[0]+" solution in "+(inAcid?"an acid":"a base (alkali)")+" is",a:cor,w:u.shuf(pool).slice(0,3)}});
+ return{q:"The colour of "+ind[0]+" solution in "+(inAcid?"an acid":"a base (alkali)")+" is",a:cor,w:u.shuf(pool).slice(0,3),y:QGEN.why(String,[[inAcid?ind[4]:ind[2],"This is its colour in "+(inAcid?"a base (alkali).":"an acid.")]],cor)}});
 G(ABS,"ph4","mcq",1,1,function(u){var Z=u.pick([["HCl","hydrochloric acid",1],["HNO_3","nitric acid",1],["H_2SO_4","sulphuric acid",2],["H_3PO_4","phosphoric acid",3]]),cor=String(Z[2]);
  return{q:"The basicity of "+Z[1]+", "+mr(Z[0])+", is",a:cor,w:["1","2","3","4"].filter(function(x){return x!=cor})}});
 
@@ -455,7 +457,7 @@ G(ABS,"ph4","mcq",1,1,function(u){var Z=u.pick([["HCl","hydrochloric acid",1],["
 var PRE=["","meth","eth","prop","but","pent","hex","hept","oct"];
 function cf(n,h){return"C"+(n>1?"_"+n:"")+"H"+(h>1?"_"+h:"")}
 G(ORG,"og1","mcq",1,1,function(u){var n=u.int(2,8),k=u.pick(["alkane","alkene","alkyne"]),h=k=="alkane"?2*n+2:k=="alkene"?2*n:2*n-2;
- return{q:"A hydrocarbon has the molecular formula "+mr(cf(n,h))+". It belongs to the homologous series of",a:k+"s",w:["alkanes","alkenes","alkynes","alcohols"].filter(function(x){return x!=k+"s"}).slice(0,3)}});
+ return{q:"A hydrocarbon has the molecular formula "+mr(cf(n,h))+". It belongs to the homologous series of",a:k+"s",w:["alkanes","alkenes","alkynes","alcohols"].filter(function(x){return x!=k+"s"}).slice(0,3),y:{alkanes:"Alkanes have the general formula $\\mathrm{C_nH_{2n+2}}$.",alkenes:"Alkenes have the general formula $\\mathrm{C_nH_{2n}}$.",alkynes:"Alkynes have the general formula $\\mathrm{C_nH_{2n-2}}$.",alcohols:"An alcohol contains an $\\mathrm{OH}$ group. This compound has no oxygen."}}});
 G(ORG,"og2","s",2,1,function(u){var n=u.int(2,8),k=u.pick(["alkane","alkene","alkyne"]),h=k=="alkane"?2*n+2:k=="alkene"?2*n:2*n-2,gen=k=="alkane"?"C_nH_{2n+2}":k=="alkene"?"C_nH_{2n}":"C_nH_{2n-2}",bond=k=="alkane"?"only single bonds":k=="alkene"?"a double bond between two carbon atoms":"a triple bond between two carbon atoms";
  return{q:"A hydrocarbon contains "+n+" carbon atoms and "+h+" hydrogen atoms in its molecule. To which homologous series does it belong? Write its general formula and name it.",
   a:"Comparing with the general formulae: for $n="+n+"$, "+mr(gen)+" gives "+mr(cf(n,h))+".\nSeries: "+k+" (general formula "+mr(gen)+"; it contains "+bond+")\nName: "+PRE[n]+(k=="alkane"?"ane":k=="alkene"?"ene":"yne")}});
@@ -463,7 +465,7 @@ G(ORG,"og3","mcq",1,1,function(u){var n=u.int(1,6),isAl=u.p(.5);
  var af=n==1?"CH_3OH":cf(n,2*n+1)+"OH",nm=PRE[n]+"anol",ac=n==1?"HCOOH":(n==2?"CH_3COOH":cf(n-1,2*(n-1)+1)+"COOH"),an=PRE[n]+"anoic acid";
  var f=isAl?af:ac,name=isAl?nm:an;
  var wf=isAl?[ac,cf(n,2*n+2),cf(n,2*n)].filter(function(x){return x!=af}):[af,cf(n,2*n+2),cf(n,2*n)].filter(function(x){return x!=ac});
- return{q:"The molecular formula of "+name+" is",a:mr(f),w:wf.slice(0,3).map(mr)}});
+ return{q:"The molecular formula of "+name+" is",a:mr(f),w:wf.slice(0,3).map(mr),y:QGEN.why(mr,[[isAl?ac:af,isAl?"This is the acid. An alcohol has an $\\mathrm{OH}$ group, not a $\\mathrm{COOH}$ group.":"This is the alcohol. An acid has a $\\mathrm{COOH}$ group."],[cf(n,2*n+2),"This is an alkane. It has no oxygen."],[cf(n,2*n),n>1?"This is an alkene. It has no oxygen.":""]],f)}});
 G(ORG,"og4","s",2,1,function(u){var n=u.int(1,6),k=u.pick(["alkane","alkene","alkyne"]);need(k=="alkane"||n>=2);var b=k=="alkane"?3*n+1:k=="alkene"?3*n:3*n-1,h=k=="alkane"?2*n+2:k=="alkene"?2*n:2*n-2;
  return{q:"How many covalent bonds are there in one molecule of "+PRE[n]+(k=="alkane"?"ane":k=="alkene"?"ene":"yne")+"? Write its molecular formula.",
   a:"Molecular formula: "+mr(cf(n,h))+"\nC-H bonds = "+h+"; C-C bonds (counting a double bond as 2 and a triple bond as 3) = "+(b-h)+"\nTotal number of covalent bonds = "+h+" + "+(b-h)+" = "+b}});
@@ -476,7 +478,7 @@ G(BON,"sp2","mcq",1,1,function(u){var m=u.pick([["H_2O","oxygen","2"],["NH_3","n
  return{q:"The number of lone pairs of electrons on the central atom ("+m[1]+") in a molecule of "+mr(m[0])+" is",a:m[2],w:u.shuf(["0","1","2","3","4"].filter(function(x){return x!=m[2]})).slice(0,3)}});
 G(BON,"sp3","mcq",1,0,function(u){var ion=u.p(.5),s,c=null;
  if(ion){s=pair(u).f;c="ionic (electrovalent)"}else{s=u.pick(["HCl","H_2O","NH_3","CH_4","CO_2","H_2S","SO_2","Cl_2","N_2","HF"]);c="covalent"}
- return{q:"The type of bond present in "+mr(s)+" is",a:c,w:["ionic (electrovalent)","covalent","metallic","co-ordinate (dative)"].filter(function(x){return x!=c})}});
+ return{q:"The type of bond present in "+mr(s)+" is",a:c,w:["ionic (electrovalent)","covalent","metallic","co-ordinate (dative)"].filter(function(x){return x!=c}),y:{"ionic (electrovalent)":"An ionic bond forms between a metal and a non-metal.","covalent":"A covalent bond forms between two non-metals.","metallic":"A metallic bond is found inside a metal."}}});
 
 /* longer questions made from the same rules */
 function eqSet(u,k){var out=[],descs={},tries=0;while(out.length<k&&tries<80){tries++;var r;try{r=rx(u,RXN)}catch(e){continue}if(descs[r.desc])continue;descs[r.desc]=1;out.push(r)}need(out.length==k);return out}

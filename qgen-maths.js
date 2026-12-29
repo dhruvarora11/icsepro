@@ -26,7 +26,7 @@ G("GST","gst4","n",3,2,function(u){var p=u.int(2,50)*100,r=u.pick([5,12,18,28]),
  return{q:`The bill for ${u.pick(ITEM)} shows a total of ${u.rs(tot)} including GST at ${r}% (intra-state sale). Find (i) the price before GST, (ii) the CGST, (iii) the SGST.`,
  a:T`(i) Let the price before GST be ₹100. Then the bill is ₹${100+r}.\nPrice before GST $= ${u.rs(tot)}\times\frac{100}{${100+r}} = ${u.rs(p)}$\n(ii) GST $= ${u.rs(tot)} - ${u.rs(p)} = ${u.rs(tot-p)}$, so CGST $= ${u.rs((tot-p)/2)}$\n(iii) SGST $= ${u.rs((tot-p)/2)}$`}});
 G("GST","gst5","mcq",1,0,function(u){var p=u.int(1,40)*100,r=u.pick([5,12,18,28]),g=p*r/100;return{q:`The GST on an article priced ${u.rs(p)} at the rate of ${r}% is`,a:u.rs(g),w:dn(u,g,function(x){return u.rs(x)})}});
-G("GST","gst6","mcq",1,0,function(u){var r=u.pick([6,12,18,28]);return{q:`For an intra-state sale taxed at ${r}% GST, the rate of CGST is`,a:(r/2)+"%",w:[r+"%",(r*2)+"%",(r/4)+"%"]}});
+G("GST","gst6","mcq",1,0,function(u){var r=u.pick([6,12,18,28]);return{q:`For an intra-state sale taxed at ${r}% GST, the rate of CGST is`,a:(r/2)+"%",w:[r+"%",(r*2)+"%",(r/4)+"%"],y:QGEN.why(function(x){return x+"%"},[[r,"This is the whole GST rate. CGST is half of it."],[r*2,"You get this if you double the rate. CGST is half of the GST rate."],[r/4,"You get this if you halve the rate twice. CGST is half of the GST rate."]],r/2)}});
 
 /* ================= Banking (Recurring Deposit) ================= */
 var RD="Banking (Recurring Deposit)";
@@ -55,7 +55,7 @@ G(SH,"sh3","n",4,3,function(u){var N=100,mv1=u.pick([120,125,150,80,75,90]),r1=u
  a:T`Return on the first $= \frac{${r1}\times ${N}}{${mv1}} = ${u.n(ret1,2)}\%$\nReturn on the second $= \frac{${r2}\times ${N}}{${mv2}} = ${u.n(ret2,2)}\%$\nThe ${ret1>ret2?"first":"second"} investment is better, because it gives the higher return.`}});
 G(SH,"sh4","n",2,0,function(u){var N=u.pick([10,50,100]),cnt=u.pick([20,50,100,200,500]),r=u.pick([5,8,10,12]);
  return{q:`Find the annual dividend on ${cnt} shares of nominal value ${u.rs(N)} when the rate of dividend is ${r}%.`,a:T`Dividend $= ${cnt}\times ${N}\times\frac{${r}}{100} = ${u.rs(cnt*N*r/100)}$`}});
-G(SH,"sh5","mcq",1,1,function(u){var N=100,mv=u.pick([125,80,200,50]),r=u.pick([5,10,12]),ret=r*N/mv;return{q:`A ${r}% share of nominal value ₹100 is bought at ₹${mv}. The percentage return on the investment is`,a:u.n(ret,2)+"%",w:dn(u,ret,function(x){return u.n(x,2)+"%"})}});
+G(SH,"sh5","mcq",1,1,function(u){var N=100,mv=u.pick([125,80,200,50]),r=u.pick([5,10,12]),ret=r*N/mv;return{q:`A ${r}% share of nominal value ₹100 is bought at ₹${mv}. The percentage return on the investment is`,a:u.n(ret,2)+"%",w:dn(u,ret,function(x){return u.n(x,2)+"%"}),y:QGEN.why(function(x){return u.n(x,2)+"%"},[[r,"This is the dividend rate. It is worked out on the nominal value, not on the price paid."]],ret)}});
 
 /* ================= Linear Inequations ================= */
 var LI="Linear Inequations";
@@ -95,8 +95,8 @@ G(QE,"qe4","n",4,2,function(u){var b=u.int(3,12),d=u.int(1,6),A3=b*(b+d);
 G(QE,"qe5","n",4,2,function(u){var n=u.int(3,12),P=n*(n+1);
  return{q:T`The product of two consecutive positive integers is ${P}. Form a quadratic equation and solve it to find the integers.`,
  a:T`Let the integers be $x$ and $x+1$. Then $x(x+1)=${P}$, so $x^2+x-${P}=0$\n$(x+${n+1})(x-${n})=0$\n$x=${n}$ (rejecting $-${n+1}$)\nThe integers are ${n} and ${n+1}.`}});
-G(QE,"qe6","mcq",1,1,function(u){var p=u.int(1,6),q=u.int(1,6),s=p+q,pr=p*q;return{q:T`The sum of the roots of $x^2-${s}x+${pr}=0$ is`,a:String(s),w:dn(u,s,String)}});
-G(QE,"qe7","mcq",1,1,function(u){var kind=u.pick([["real and distinct",1,-3,0],["equal",1,-4,4],["not real",1,2,5]]),b=kind[2],c=kind[3];return{q:T`The nature of the roots of $x^2${b<0?"-":"+"}${Math.abs(b)}x+${c}=0$ is`,a:kind[0],w:["real and distinct","equal","not real","rational and unequal"].filter(function(z){return z!=kind[0]}).slice(0,3)}});
+G(QE,"qe6","mcq",1,1,function(u){var p=u.int(1,6),q=u.int(1,6),s=p+q,pr=p*q;return{q:T`The sum of the roots of $x^2-${s}x+${pr}=0$ is`,a:String(s),w:dn(u,s,String),y:QGEN.why(String,[[-s,"You get this if you miss a sign. The sum of the roots is −b/a."],[pr,"This is the product of the roots, not the sum."]],s)}});
+G(QE,"qe7","mcq",1,1,function(u){var kind=u.pick([["real and distinct",1,-3,0],["equal",1,-4,4],["not real",1,2,5]]),b=kind[2],c=kind[3];return{q:T`The nature of the roots of $x^2${b<0?"-":"+"}${Math.abs(b)}x+${c}=0$ is`,a:kind[0],w:["real and distinct","equal","not real","rational and unequal"].filter(function(z){return z!=kind[0]}).slice(0,3),fair:kind[1]==1&&b==-3?["rational and unequal"]:[],y:{"real and distinct":"The roots are real and distinct only when $b^2-4ac$ is more than 0.","equal":"The roots are equal only when $b^2-4ac$ is 0.","not real":"The roots are not real only when $b^2-4ac$ is less than 0.","rational and unequal":b==-3?"":"The roots are unequal only when $b^2-4ac$ is more than 0."}}});
 
 /* ================= Ratio and Proportion ================= */
 var RP="Ratio and Proportion";
@@ -111,7 +111,7 @@ G(RP,"rp3","n",3,2,function(u){var p=u.pick([2,3,4]),b=u.pick([6,8,9,12,15]),a=u
 G(RP,"rp4","n",4,3,function(u){var k=u.pick([2,3,4,5]),a=2*k*u.int(1,4),x=a*(k*k+1)/(2*k);
  return{q:T`Using properties of proportion, solve for $x$: $\dfrac{\sqrt{x+${a}}+\sqrt{x-${a}}}{\sqrt{x+${a}}-\sqrt{x-${a}}}=${k}$`,
  a:T`By componendo and dividendo: $\frac{\sqrt{x+${a}}}{\sqrt{x-${a}}}=\frac{${k}+1}{${k}-1}=\frac{${k+1}}{${k-1}}$\nSquaring: $\frac{x+${a}}{x-${a}}=\frac{${(k+1)*(k+1)}}{${(k-1)*(k-1)}}$\nBy componendo and dividendo again: $\frac{2x}{2\times ${a}}=\frac{${(k+1)*(k+1)+(k-1)*(k-1)}}{${(k+1)*(k+1)-(k-1)*(k-1)}}=\frac{${k*k+1}}{${2*k}}$\n$x=${a}\times\frac{${k*k+1}}{${2*k}}=${x}$`}});
-G(RP,"rp5","mcq",1,1,function(u){var a=u.pick([2,3,4,5]),k=u.int(2,6),b=a*k*k;return{q:`The mean proportional between ${a} and ${b} is`,a:String(a*k),w:dn(u,a*k,String)}});
+G(RP,"rp5","mcq",1,1,function(u){var a=u.pick([2,3,4,5]),k=u.int(2,6),b=a*k*k;return{q:`The mean proportional between ${a} and ${b} is`,a:String(a*k),w:dn(u,a*k,String),y:QGEN.why(String,[[(a+b)/2,"This is the average of the two numbers. The mean proportional is the square root of their product."]],a*k)}});
 G(RP,"rp6","mcq",1,0,function(u){var p=u.pick([2,3,4,5,7]),q=p+u.pick([1,2,3]);return{q:`If a : b = ${p} : ${q}, then ${q}a is equal to`,a:`${p}b`,w:[`${q}b`,`${p}a`,`${p+q}b`]}});
 
 /* ================= Factorisation of Polynomials ================= */
@@ -129,7 +129,7 @@ G(FP,"fp3","n",4,2,function(u){var r=u.shuf([-3,-2,-1,1,2,3,4]).slice(0,3),c=[1,
 G(FP,"fp4","n",4,3,function(u){var a=u.pick([1,2]),b=a+u.pick([1,2,3]),p=u.pick([-4,-3,-2,-1,1,2,3,4]),q=u.pick([-4,-3,-2,-1,1,2,3,4]),c0=u.int(-5,5),Ra=ev([1,p,q,c0],a),Rb=ev([1,p,q,c0],b);
  return{q:T`The polynomial $x^3+px^2+qx${c0<0?"-":"+"}${Math.abs(c0)}$ leaves remainders ${Ra} and ${Rb} when divided by $(x-${a})$ and $(x-${b})$ respectively. Find the values of $p$ and $q$.`,
  a:T`$f(${a})=${Ra}$: $${a*a*a}+${a*a}p+${a}q${c0<0?"-":"+"}${Math.abs(c0)}=${Ra}$, so $${a*a}p+${a}q=${Ra-a*a*a-c0}$ ... (1)\n$f(${b})=${Rb}$: $${b*b*b}+${b*b}p+${b}q${c0<0?"-":"+"}${Math.abs(c0)}=${Rb}$, so $${b*b}p+${b}q=${Rb-b*b*b-c0}$ ... (2)\nSolving (1) and (2): $p=${p}$ and $q=${q}$`}});
-G(FP,"fp5","mcq",1,1,function(u){var a=u.pick([1,2,3,-1,-2]),c=[1,u.int(-3,3),u.int(-3,3),u.int(-5,5)],R=ev(c,a);return{q:T`The remainder when $${u.poly(c,"x")}$ is divided by $(x${a<0?"+":"-"}${Math.abs(a)})$ is`,a:String(R),w:dn(u,R,String)}});
+G(FP,"fp5","mcq",1,1,function(u){var a=u.pick([1,2,3,-1,-2]),c=[1,u.int(-3,3),u.int(-3,3),u.int(-5,5)],R=ev(c,a);return{q:T`The remainder when $${u.poly(c,"x")}$ is divided by $(x${a<0?"+":"-"}${Math.abs(a)})$ is`,a:String(R),w:dn(u,R,String),y:QGEN.why(String,[[ev(c,-a),"You get this if you put x = "+(-a)+" instead of x = "+a+"."]],R)}});
 
 /* ================= Matrices ================= */
 var MX="Matrices";
@@ -148,7 +148,7 @@ G(MX,"mx4","n",3,2,function(u){var x=u.int(-4,6),y=u.int(-4,6),a=u.int(1,4),b=u.
 G(MX,"mx5","n",4,3,function(u){var a=u.int(1,4),b=u.int(1,3),c=u.int(1,3),d=u.int(0,4),A1=[[a,b],[c,d]],p=a+d,q=-(a*d-b*c),A2=mm(A1,A1);
  return{q:T`If $A=${mat(A1)}$, find the numbers $p$ and $q$ such that $A^2=pA+qI$, where $I$ is the unit matrix of order 2.`,
  a:T`$A^2=${mat(A1)}${mat(A1)}=${mat(A2)}$\n$pA+qI=${mat([["p\\cdot"+a+"+q","p\\cdot"+b],["p\\cdot"+c,"p\\cdot"+d+"+q"]])}$\nComparing: $${b}p=${A2[0][1]}$, so $p=${p}$.\nAlso $${a}p+q=${A2[0][0]}$, so $q=${A2[0][0]}-${a*p}=${q}$\nHence $p=${p}$ and $q=${q}$`}});
-G(MX,"mx6","mcq",1,0,function(u){var r=u.pick([1,2,3]),c=u.pick([1,2,3].filter(function(z){return z!=r}));return{q:`A matrix with ${r} row${r>1?"s":""} and ${c} column${c>1?"s":""} has the order`,a:`${r} × ${c}`,w:[`${c} × ${r}`,`${r} × ${r}`,`${c} × ${c}`]}});
+G(MX,"mx6","mcq",1,0,function(u){var r=u.pick([1,2,3]),c=u.pick([1,2,3].filter(function(z){return z!=r}));return{q:`A matrix with ${r} row${r>1?"s":""} and ${c} column${c>1?"s":""} has the order`,a:`${r} × ${c}`,w:[`${c} × ${r}`,`${r} × ${r}`,`${c} × ${c}`],y:QGEN.why(String,[[c+" × "+r,"This is the wrong way round. Rows come first, then columns."]],r+" × "+c)}});
 
 /* ================= Arithmetic and Geometric Progression ================= */
 var AG="Arithmetic and Geometric Progression";
@@ -166,8 +166,8 @@ G(AG,"gp2","n",4,2,function(u){var a=u.pick([1,2,3,5]),r=u.pick([2,3]),n=u.int(4
  return{q:T`Find the sum of the first ${n} terms of the G.P. $${a},\ ${a*r},\ ${a*r*r},\ \dots$`,a:T`$a=${a}$, $r=${r}$ ($r>1$)\n$S_n=\frac{a(r^n-1)}{r-1}$\n$S_{${n}}=\frac{${a}(${r}^{${n}}-1)}{${r}-1}=\frac{${a}\times ${Math.pow(r,n)-1}}{${r-1}}=${S2}$`}});
 G(AG,"gp3","n",3,2,function(u){var a=u.pick([2,3,4,5]),r=u.pick([2,3]),n=u.int(3,5),t1=a*r,t2=a*r*r;
  return{q:T`The second and the third terms of a G.P. are ${t1} and ${t2}. Find the common ratio, the first term and the ${n+3}th term.`,a:T`$r=\frac{T_3}{T_2}=\frac{${t2}}{${t1}}=${r}$\n$a=\frac{T_2}{r}=\frac{${t1}}{${r}}=${a}$\n$T_{${n+3}}=${a}\times ${r}^{${n+2}}=${a*Math.pow(r,n+2)}$`}});
-G(AG,"ag5","mcq",1,0,function(u){var a=u.int(1,9),d=u.int(2,5),t=a+9*d;return{q:T`The 10th term of the A.P. $${a},\ ${a+d},\ ${a+2*d},\ \dots$ is`,a:String(t),w:dn(u,t,String)}});
-G(AG,"gp5","mcq",1,0,function(u){var a=u.pick([2,3,5]),r=u.pick([2,3,4]);return{q:T`The common ratio of the G.P. $${a},\ ${a*r},\ ${a*r*r},\ \dots$ is`,a:String(r),w:[String(r+1),String(r+2),String(r+3)]}});
+G(AG,"ag5","mcq",1,0,function(u){var a=u.int(1,9),d=u.int(2,5),t=a+9*d;return{q:T`The 10th term of the A.P. $${a},\ ${a+d},\ ${a+2*d},\ \dots$ is`,a:String(t),w:dn(u,t,String),y:QGEN.why(String,[[a+10*d,"You get this if you add the common difference 10 times. The 10th term needs it only 9 times."],[a+8*d,"This is the 9th term."],[10*d,"You get this if you multiply the common difference by 10 and leave out the first term."]],t)}});
+G(AG,"gp5","mcq",1,0,function(u){var a=u.pick([2,3,5]),r=u.pick([2,3,4]);return{q:T`The common ratio of the G.P. $${a},\ ${a*r},\ ${a*r*r},\ \dots$ is`,a:String(r),w:[String(r+1),String(r+2),String(r+3)],y:QGEN.why(String,[[a*r-a,"This is the difference between the first two terms. The ratio is one term divided by the one before it."]],r)}});
 })();
 (function(){
 "use strict";
@@ -210,8 +210,8 @@ G(CG,"cg6","n",3,2,function(u){var x1=u.int(-4,3),y1=u.int(-4,4),m=u.pick([-2,-1
 G(CG,"cg7","n",3,2,function(u){var m=u.pick([-3,-2,-1,1,2,3,4]),c=m*u.int(-3,3);if(c==0)c=m*2;var xi=-c/m;
  return{q:T`The equation of a line is $y=${m}x${c<0?"-":"+"}${Math.abs(c)}$. Find its slope, its $y$-intercept and the coordinates of the point where it cuts the $x$-axis.`,
  a:T`Comparing with $y=mx+c$: slope $m=${m}$ and $y$-intercept $c=${c}$.\nOn the $x$-axis, $y=0$: $0=${m}x${c<0?"-":"+"}${Math.abs(c)}$, so $x=${xi}$\nThe line cuts the $x$-axis at $(${xi},\ 0)$.`}});
-G(CG,"cg8","mcq",1,0,function(u){var x1=u.int(-5,5),y1=u.int(-5,5),m=u.pick([-3,-2,-1,1,2,3]),dx=u.pick([1,2,3]);return{q:T`The slope of the line joining $${pt(x1,y1)}$ and $${pt(x1+dx,y1+m*dx)}$ is`,a:String(m),w:dn(u,m,String)}});
-G(CG,"cg9","mcq",1,0,function(u){var x1=u.int(-6,6),y1=u.int(-6,6),mx=u.int(1,4)*u.pick([-1,1]),my=u.int(-4,4),x2=2*mx-x1,y2=2*my-y1;return{q:T`The midpoint of the line joining $${pt(x1,y1)}$ and $${pt(x2,y2)}$ is`,a:T`$${pt(mx,my)}$`,w:[T`$${pt(-mx,my)}$`,T`$${pt(mx,my+1)}$`,T`$${pt(x1+x2,y1+y2)}$`]}});
+G(CG,"cg8","mcq",1,0,function(u){var x1=u.int(-5,5),y1=u.int(-5,5),m=u.pick([-3,-2,-1,1,2,3]),dx=u.pick([1,2,3]);return{q:T`The slope of the line joining $${pt(x1,y1)}$ and $${pt(x1+dx,y1+m*dx)}$ is`,a:String(m),w:dn(u,m,String),y:QGEN.why(String,[[-m,"You get this if you subtract in one order on top and in the other order below."]],m)}});
+G(CG,"cg9","mcq",1,0,function(u){var x1=u.int(-6,6),y1=u.int(-6,6),mx=u.int(1,4)*u.pick([-1,1]),my=u.int(-4,4),x2=2*mx-x1,y2=2*my-y1;return{q:T`The midpoint of the line joining $${pt(x1,y1)}$ and $${pt(x2,y2)}$ is`,a:T`$${pt(mx,my)}$`,w:[T`$${pt(-mx,my)}$`,T`$${pt(mx,my+1)}$`,T`$${pt(x1+x2,y1+y2)}$`],y:QGEN.why(String,[[T`$${pt(x1+x2,y1+y2)}$`,"You get this if you add the coordinates and forget to halve them."],[T`$${pt(-mx,my)}$`,"The x-coordinate has the wrong sign."]],T`$${pt(mx,my)}$`)}});
 
 /* ================= Similarity ================= */
 var SM="Similarity";
@@ -227,7 +227,7 @@ G(SM,"sm3","n",4,2,function(u){var N=u.pick([50000,100000,200000,250000,500000])
 G(SM,"sm4","n",4,3,function(u){var n=u.pick([10,20,25,40,50]),L=u.pick([2,3,4,5]),Aa=u.pick([2,3,5]),V=u.pick([2,4,5]),f=n;
  return{q:T`A model of a ship is made to the scale $1 : ${n}$. (i) The length of the model is ${L} m. Find the length of the ship. (ii) The area of the deck of the ship is ${Aa*n*n} m$^2$. Find the area of the deck of the model. (iii) The volume of the model of a cabin is ${V} m$^3$. Find the volume of the actual cabin.`,
  a:T`Scale factor $k=\frac{1}{${n}}$ (model : actual).\n(i) Actual length $=${L}\times ${n}=${L*n}$ m\n(ii) Areas are in the ratio $k^2$: model area $=${Aa*n*n}\times\frac{1}{${n*n}}=${Aa}$ m$^2$\n(iii) Volumes are in the ratio $k^3$: actual volume $=${V}\times ${n}^3=${V*n*n*n}$ m$^3$`}});
-G(SM,"sm5","mcq",1,1,function(u){var p=u.pick([2,3,4,5]),q=p+u.pick([1,2]),k=u.pick([1,2]);return{q:T`The sides of two similar triangles are in the ratio $${p} : ${q}$. The ratio of their areas is`,a:T`$${p*p} : ${q*q}$`,w:[T`$${p} : ${q}$`,T`$${p*p*p} : ${q*q*q}$`,T`$${q*q} : ${p*p}$`]}});
+G(SM,"sm5","mcq",1,1,function(u){var p=u.pick([2,3,4,5]),q=p+u.pick([1,2]),k=u.pick([1,2]);return{q:T`The sides of two similar triangles are in the ratio $${p} : ${q}$. The ratio of their areas is`,a:T`$${p*p} : ${q*q}$`,w:[T`$${p} : ${q}$`,T`$${p*p*p} : ${q*q*q}$`,T`$${q*q} : ${p*p}$`],y:QGEN.why(String,[[T`$${p} : ${q}$`,"This is the ratio of the sides. The areas are in the ratio of their squares."],[T`$${p*p*p} : ${q*q*q}$`,"You get this if you cube the sides. The areas are in the ratio of their squares."],[T`$${q*q} : ${p*p}$`,"The two numbers are the wrong way round."]],T`$${p*p} : ${q*q}$`)}});
 
 /* ================= Loci ================= */
 var LO="Loci";
@@ -262,7 +262,7 @@ G(CI,"ci7","n",4,3,function(u){var t=u.pick([6,8,9,10,12,15,16,18,20]),as=divs(t
 G(CI,"ci8","n",3,0,function(u){var al=u.pick([25,30,35,40,50,55,60]);
  return{q:T`$AB$ is a diameter of a circle and $C$ is a point on the circle. If $\angle CAB=${al}^\circ$, find $\angle ABC$.`,
  a:T`The angle in a semicircle is a right angle, so $\angle ACB=90^\circ$.\nIn $\triangle ABC$: $\angle ABC=180^\circ-90^\circ-${al}^\circ=${90-al}^\circ$`}});
-G(CI,"ci9","mcq",1,1,function(u){var th=u.pick([70,80,100,110,130,140]);return{q:T`The angle subtended by an arc at the centre of a circle is $${th}^\circ$. The angle it subtends at a point on the remaining part of the circle is`,a:T`$${th/2}^\circ$`,w:[T`$${th}^\circ$`,T`$${th*2}^\circ$`,T`$${180-th/2}^\circ$`]}});
+G(CI,"ci9","mcq",1,1,function(u){var th=u.pick([70,80,100,110,130,140]);return{q:T`The angle subtended by an arc at the centre of a circle is $${th}^\circ$. The angle it subtends at a point on the remaining part of the circle is`,a:T`$${th/2}^\circ$`,w:[T`$${th}^\circ$`,T`$${th*2}^\circ$`,T`$${180-th/2}^\circ$`],y:QGEN.why(String,[[T`$${th}^\circ$`,"This is the angle at the centre. The angle at the circle is half of it."],[T`$${th*2}^\circ$`,"You get this if you double instead of halving. The angle at the centre is the bigger one."],[T`$${180-th/2}^\circ$`,"This is the angle at a point on the arc itself, not on the remaining part."]],T`$${th/2}^\circ$`)}});
 
 /* ================= Constructions ================= */
 var CO="Constructions";
@@ -304,8 +304,8 @@ G(ME,"me6","n",3,0,function(u){var r=7*u.int(1,3),h=u.int(5,20);
 G(ME,"me7","n",3,2,function(u){var r=7*u.int(1,4),S2=4*PI*r*r;
  return{q:T`The surface area of a sphere is ${u.n(S2,0)} cm$^2$. Find its radius and its volume. (Take $\pi=\frac{22}{7}$.)`,
  a:T`$4\pi r^2=${u.n(S2,0)}$, so $r^2=\frac{${u.n(S2,0)}\times 7}{4\times 22}=${r*r}$ and $r=${r}$ cm\nVolume $=\frac{4}{3}\pi r^3=\frac{4}{3}\times\frac{22}{7}\times ${r*r*r}=${u.n(4*PI*r*r*r/3,2)}$ cm$^3$`}});
-G(ME,"me8","mcq",1,1,function(u){var r=7*u.int(1,3),h=u.int(5,15),c=2*PI*r*h;return{q:T`The curved surface area of a cylinder of radius ${r} cm and height ${h} cm (take $\pi=\frac{22}{7}$) is`,a:u.n(c,0)+" cm²",w:dn(u,Math.round(c),function(x){return u.n(x,0)+" cm²"})}});
-G(ME,"me9","mcq",1,1,function(u){var r=7*u.int(1,3),v=4*PI*r*r*r/3;return{q:T`The volume of a sphere of radius ${r} cm (take $\pi=\frac{22}{7}$) is`,a:u.n(v,2)+" cm³",w:dn(u,v,function(x){return u.n(x,2)+" cm³"})}});
+G(ME,"me8","mcq",1,1,function(u){var r=7*u.int(1,3),h=u.int(5,15),c=2*PI*r*h;return{q:T`The curved surface area of a cylinder of radius ${r} cm and height ${h} cm (take $\pi=\frac{22}{7}$) is`,a:u.n(c,0)+" cm²",w:dn(u,Math.round(c),function(x){return u.n(x,0)+" cm²"}),y:QGEN.why(function(x){return u.n(x,0)+" cm²"},[[c/2,"You get this if you forget the 2 in 2πrh."],[PI*r*r*h,"This is the volume of the cylinder."],[c+2*PI*r*r,"This is the total surface area, with the two circular ends."]],Math.round(c))}});
+G(ME,"me9","mcq",1,1,function(u){var r=7*u.int(1,3),v=4*PI*r*r*r/3;return{q:T`The volume of a sphere of radius ${r} cm (take $\pi=\frac{22}{7}$) is`,a:u.n(v,2)+" cm³",w:dn(u,v,function(x){return u.n(x,2)+" cm³"}),y:QGEN.why(function(x){return u.n(x,2)+" cm³"},[[PI*r*r*r,"You get this if you forget the 4/3 in the formula."],[2*PI*r*r*r/3,"This is the volume of a hemisphere."],[4*PI*r*r*r,"You get this if you forget to divide by 3."]],v)}});
 
 /* ================= Trigonometry ================= */
 var TR="Trigonometry";
@@ -340,7 +340,7 @@ G(TR,"tr6","n",3,1,function(u){var tr=u.pick([[3,4,5],[5,12,13],[8,15,17],[7,24,
 G(TR,"tr7","mcq",1,0,function(u){var t=u.shuf(TV.filter(function(z){return!/\^2/.test(z[0])})).slice(0,2),r=fadd([t[0][1],t[0][2]],[t[1][1],t[1][2]],1);
  var ws=[[1,2],[3,2],[1,1],[2,1],[0,1],[3,4],[1,4]].filter(function(w){return w[0]!=r[0]||w[1]!=r[1]});
  return{q:T`The value of $${t[0][0]}+${t[1][0]}$ is`,a:T`$${ftx(r)}$`,w:u.shuf(ws).slice(0,3).map(function(w){return T`$${ftx(w)}$`})}});
-G(TR,"tr8","mcq",1,1,function(u){var tr=u.pick([[3,4,5],[5,12,13],[8,15,17]]);return{q:T`If $\sin\theta=\frac{${tr[0]}}{${tr[2]}}$ for an acute angle $\theta$, then $\tan\theta$ is`,a:T`$\frac{${tr[0]}}{${tr[1]}}$`,w:[T`$\frac{${tr[1]}}{${tr[0]}}$`,T`$\frac{${tr[1]}}{${tr[2]}}$`,T`$\frac{${tr[2]}}{${tr[1]}}$`]}});
+G(TR,"tr8","mcq",1,1,function(u){var tr=u.pick([[3,4,5],[5,12,13],[8,15,17]]);return{q:T`If $\sin\theta=\frac{${tr[0]}}{${tr[2]}}$ for an acute angle $\theta$, then $\tan\theta$ is`,a:T`$\frac{${tr[0]}}{${tr[1]}}$`,w:[T`$\frac{${tr[1]}}{${tr[0]}}$`,T`$\frac{${tr[1]}}{${tr[2]}}$`,T`$\frac{${tr[2]}}{${tr[1]}}$`],y:QGEN.why(String,[[T`$\frac{${tr[1]}}{${tr[0]}}$`,"This is upside down: it is cot θ."],[T`$\frac{${tr[1]}}{${tr[2]}}$`,"This is cos θ."],[T`$\frac{${tr[2]}}{${tr[1]}}$`,"This is sec θ."]],"")}});
 
 /* ================= Statistics ================= */
 var ST="Statistics";
@@ -431,7 +431,7 @@ G("Linear Inequations","li4","s",2,1,function(u){var a=u.pick([2,3,4,5]),x0=u.in
  a:T`$${a}x${strict?"<":"\\le"}${c-b}$, so $x${strict?"<":"\\le"}${x0}$\nSince $x\in ${set}$, the solution set $=\{${els.join(", ")}\}$`}});
 G("Linear Inequations","li5","mcq",1,1,function(u){var a=u.int(2,6),x0=u.int(3,8),c=a*x0,els=[],i;for(i=1;i<x0;i++)els.push(i);
  var good="{"+els.join(", ")+"}",bad1="{"+els.concat([x0]).join(", ")+"}",bad2="{"+els.slice(1).join(", ")+"}",bad3="{"+els.concat([x0,x0+1]).join(", ")+"}";
- return{q:T`The solution set of $${a}x<${c}$, where $x\in N$, is`,a:good,w:[bad1,bad2,bad3]}});
+ return{q:T`The solution set of $${a}x<${c}$, where $x\in N$, is`,a:good,w:[bad1,bad2,bad3],y:QGEN.why(String,[[bad1,"This includes "+x0+", but "+a+" × "+x0+" is equal to "+c+", not less than it."],[bad2,"This leaves out 1, which also works."],[bad3,"This includes numbers that are too big."]],good)}});
 function fac(k){return"(x"+(k<0?"-":"+")+Math.abs(k)+")"}
 G("Quadratic Equations","qe8","s",2,0,function(u){var p=u.int(-7,7),q=u.int(-7,7),b=-(p+q),c=p*q;if(p==q||p==0||q==0)throw new Error("x");
  return{q:T`Solve the equation $x^2${b?(b<0?"-":"+")+(Math.abs(b)==1?"":Math.abs(b))+"x":""}${c<0?"-":"+"}${Math.abs(c)}=0$ by factorisation.`,
@@ -448,7 +448,7 @@ G("Ratio and Proportion","rp7","s",2,0,function(u){var kind=u.pick(["fourth","th
  a=u.pick([2,3,4,5,8,9,12,16,18,25]);var s=u.pick([2,3,4,6,8,9,12]);b=a*s*s;var m=a*s;
  return{q:T`Find the mean proportional between ${a} and ${b}.`,a:T`Mean proportional $=\sqrt{${a}\times ${b}}=\sqrt{${a*b}}=${m}$`}});
 G("Ratio and Proportion","rp8","mcq",1,1,function(u){var a=u.int(2,9),b=u.int(2,9);if(a==b)throw new Error("x");
- return{q:T`If $\frac{x}{y}=\frac{${a}}{${b}}$, then the value of $\frac{x+y}{x-y}$ is`,a:T`$${u.fr(a+b,a-b)}$`,w:[T`$${u.fr(a-b,a+b)}$`,T`$${u.fr(a,b)}$`,T`$${u.fr(a+b,b)}$`]}});
+ return{q:T`If $\frac{x}{y}=\frac{${a}}{${b}}$, then the value of $\frac{x+y}{x-y}$ is`,a:T`$${u.fr(a+b,a-b)}$`,w:[T`$${u.fr(a-b,a+b)}$`,T`$${u.fr(a,b)}$`,T`$${u.fr(a+b,b)}$`],y:QGEN.why(String,[[T`$${u.fr(a-b,a+b)}$`,"This is upside down."],[T`$${u.fr(a,b)}$`,"This is only x/y, which is given in the question."],[T`$${u.fr(a+b,b)}$`,"This is (x + y)/y. The bottom should be x − y."]],T`$${u.fr(a+b,a-b)}$`)}});
 G("Factorisation of Polynomials","fp6","s",2,1,function(u){var a=u.int(-4,4),A=u.pick([1,2,3]),b=u.int(-5,5),c=u.int(-6,6),d=u.int(-6,6);
  var f=function(x){return A*x*x*x+b*x*x+c*x+d},poly=u.poly([A,b,c,d],"x");
  return{q:T`Using the remainder theorem, find the remainder when $${poly}$ is divided by $(x${a<0?"+":"-"}${Math.abs(a)||0})$.`.replace("(x-0)","x"),
@@ -460,7 +460,7 @@ G("Matrices","mx7","s",2,0,function(u){var r=function(){return u.int(-5,6)},A=[[
 G("Matrices","mx8","mcq",1,1,function(u){var r=function(){return u.int(-4,5)},A=[[r(),r()],[r(),r()]],k=u.pick([2,3,-1,4]),R=A.map(function(row){return row.map(function(z){return k*z})}),
  ws=[A.map(function(row){return row.map(function(z){return z+k})}),A.map(function(row){return row.map(function(z){return z*k+1})}),[[R[0][1],R[0][0]],[R[1][0],R[1][1]]]];
  var good=T`$${mt(R)}$`,seen={};seen[good]=1;var w=[];ws.forEach(function(m){var s=T`$${mt(m)}$`;if(!seen[s]){seen[s]=1;w.push(s)}});if(w.length<3)throw new Error("x");
- return{q:T`If $A=${mt(A)}$, then $${k}A$ is`,a:good,w:w}});
+ return{q:T`If $A=${mt(A)}$, then $${k}A$ is`,a:good,w:w,y:QGEN.why(String,[[T`$${mt(ws[0])}$`,"You get this if you add "+k+" to every number instead of multiplying."],[T`$${mt(ws[2])}$`,"The two numbers in the first row are the wrong way round."]],good)}});
 G("Arithmetic and Geometric Progression","ag6","s",2,0,function(u){var kind=u.pick(["an","sn","gp"]);
  if(kind=="an"){var a=u.int(-8,15),d=u.pick([-4,-3,-2,2,3,4,5,6,7]),n=u.int(8,30);return{q:T`Find the ${n}th term of the A.P. $${a}, ${a+d}, ${a+2*d}, \ldots$`,a:T`$a=${a}$, $d=${d}$\n$T_{${n}}=a+(n-1)d=${a}+${n-1}\times(${d})=${a+(n-1)*d}$`}}
  if(kind=="sn"){var a2=u.int(1,12),d2=u.pick([2,3,4,5,6]),n2=u.int(10,25);return{q:T`Find the sum of the first ${n2} terms of the A.P. $${a2}, ${a2+d2}, ${a2+2*d2}, \ldots$`,a:T`$S_n=\frac{n}{2}[2a+(n-1)d]=\frac{${n2}}{2}[2(${a2})+${n2-1}(${d2})]=${u.n(n2/2*(2*a2+(n2-1)*d2),1)}$`}}
@@ -476,11 +476,11 @@ G("Coordinate Geometry","cg11","s",2,1,function(u){var a=u.pick([1,2,3,4,5]),b=u
 G("Coordinate Geometry","cg12","mcq",1,1,function(u){var x1=u.int(-5,5),y1=u.int(-5,5),m=u.pick([2,3,-1,-2,4]),c=y1-m*x1,
  f=function(mm,cc){return T`$y=${mm==1?"":mm==-1?"-":mm}x${cc==0?"":(cc<0?"-":"+")+Math.abs(cc)}$`},
  cs=u.shuf([-c,c+1,c-1,c+2,c-2,y1+m*x1].filter(function(z,i,a){return z!=c&&a.indexOf(z)==i}));
- return{q:T`The equation of the line with slope ${m} passing through the point $${pt(x1,y1)}$ is`,a:f(m,c),w:cs.slice(0,3).map(function(z){return f(m,z)})}});
+ return{q:T`The equation of the line with slope ${m} passing through the point $${pt(x1,y1)}$ is`,a:f(m,c),w:cs.slice(0,3).map(function(z){return f(m,z)}),y:QGEN.why(function(z){return f(m,z)},[[-c,"The slope is right, but the last number has the wrong sign."],[y1+m*x1,"You get this if you add instead of subtracting. Here c = y − mx."]],c)}});
 G("Similarity","sm6","s",2,1,function(u){var p=u.pick([2,3,4,5,6]),q=p+u.pick([1,2,3]);
  return{q:T`$\triangle ABC\sim\triangle PQR$ and $AB:PQ=${p}:${q}$. Find the ratio of the areas of the two triangles.`,a:T`Ratio of areas $=\left(\frac{AB}{PQ}\right)^2=\left(\frac{${p}}{${q}}\right)^2=${p*p}:${q*q}$`}});
 G("Similarity","sm7","mcq",1,1,function(u){var p=u.pick([2,3,4,5]),k=u.pick([2,3,4]),A1=u.int(2,9)*p*p;
- return{q:T`Two similar triangles have areas ${A1} cm$^2$ and ${A1*k*k/(1)} cm$^2$. The ratio of their corresponding sides is`,a:T`$1:${k}$`,w:[T`$1:${k*k}$`,T`$${k}:1$`,T`$1:${k*k*k}$`]}});
+ return{q:T`Two similar triangles have areas ${A1} cm$^2$ and ${A1*k*k/(1)} cm$^2$. The ratio of their corresponding sides is`,a:T`$1:${k}$`,w:[T`$1:${k*k}$`,T`$${k}:1$`,T`$1:${k*k*k}$`],y:QGEN.why(String,[[T`$1:${k*k}$`,"This is the ratio of the areas. Take the square root for the sides."],[T`$${k}:1$`,"The two numbers are the wrong way round."]],T`$1:${k}$`)}});
 G("Circles","ci10","s",2,0,function(u){var A1=u.int(60,120),th=u.pick([70,80,100,110,130,140]),kind=u.pick(["cyc","ctr"]);
  if(kind=="cyc")return{q:T`$ABCD$ is a cyclic quadrilateral and $\angle A=${A1}^\circ$. Find $\angle C$.`,a:T`Opposite angles of a cyclic quadrilateral are supplementary.\n$\angle C=180^\circ-${A1}^\circ=${180-A1}^\circ$`};
  return{q:T`An arc $AB$ subtends an angle of $${th}^\circ$ at the centre $O$ of a circle. Find the angle it subtends at a point $C$ on the remaining part of the circle.`,a:T`Angle at the circumference $=\frac{1}{2}\times ${th}^\circ=${th/2}^\circ$`}});

@@ -30,6 +30,13 @@ function mkU(r){var u={r:r,int:r.int,pick:r.pick,shuf:r.shuf,p:r.p,gcd:gcd};
   u.lin=function(a,b,v){return u.poly([a,b],v)};
   return u}
 
+/* ---------- why a wrong choice is wrong ----------
+   pairs: [value, sentence]. Gives {text of the choice: sentence}. A sentence is written only where the cause is certain: the value really is
+   what that slip gives. It never changes a choice or a random number, so papers and shared links stay the same. */
+var YG="You get this if you ";
+function why(f,pairs,ans){var y={},a=f(ans);pairs.forEach(function(p){if(typeof p[0]=="number"&&!isFinite(p[0]))return;var s=f(p[0]),o=y[s],n=p[1];if(s===a||!n)return;
+    if(!o)y[s]=n;else if(o!=n&&o.indexOf(YG)==0&&n.indexOf(YG)==0&&!/\. |, or if you /.test(o+n))y[s]=o.replace(/\.$/,"")+", or if you "+n.slice(YG.length)});return y}
+
 /* ---------- registry of question makers ---------- */
 function h32(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 function reg(sub,chap,it){(DB[sub]=DB[sub]||{});(DB[sub][chap]=DB[sub][chap]||[]).push(it)}
@@ -102,7 +109,7 @@ function openLink(s){var sub=linkSub(s);if(!sub||!DB[sub])return null;
     }else if(M=="q"){if(g.length!=1)return null;marks=g[0][1].m;flat(g[0][1].parts,blocks,keys)}
     else{if(!g.length||g.length>3)return null;g.forEach(function(e,y){var t=PT[e[0]],q=e[1];q.n=y+1;q.kind=e[0]?"mix":"obj";blocks.push("**"+t+" ("+q.m+" Marks)**");keys.push("**"+t.split(":")[0]+"**");blocks.push(qTxt(q));keys.push(kTxt(q))})}
     var res=pack(h.title,sub,h.tmin,marks,h.note,blocks,keys,code0);
-    return{ok:true,same:sumOf(res)==s.slice(-3),sub:sub,mode:M,paper:res.paper,key:res.key,title:h.title,marks:marks,chaps:mock?[]:chaps,set:code0,link:s}
+    return{ok:true,same:sumOf(res)==s.slice(-3),sub:sub,mode:M,paper:res.paper,key:res.key,title:h.title,marks:marks,chaps:mock?[]:chaps,set:code0,link:s,qs:shape(M,g,pat),pick:pickN(M,pat)}
   }catch(e){return null}}
 
 /* ---------- picking questions ---------- */
@@ -111,10 +118,12 @@ function alp(n){return String.fromCharCode(97+n)}
 /* tidy maths text: sign clashes, a lone coefficient 1, a trailing +0, an exponent of 1 (only inside $...$, so tables are untouched) */
 function tidyM(s){return s.replace(/\^\{1\}(?![\d])/g,"").replace(/\-\-/g,"+").replace(/\+\-|\-\+/g,"-").replace(/(^|[^\w.{\\^])1([a-zA-Z])(?![a-zA-Z])/g,"$1$2").replace(/([+\-])0(?![\d.])(?=\s*(?:=|\)|$))/g,"")}
 function tidy(s){return typeof s=="string"?s.replace(/\$([^$]+)\$/g,function(m,i){return"$"+tidyM(i)+"$"}):s}
-function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catch(e){if(k==199)throw e}}o.q=tidy(o.q);o.a=tidy(o.a);o.x=tidy(o.x);if(o.w)o.w=o.w.map(tidy);
+function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catch(e){if(k==199)throw e}}var y=o.y&&o.w?o.w.map(function(t){return Object.prototype.hasOwnProperty.call(o.y,t)?o.y[t]:""}):[];o.q=tidy(o.q);o.a=tidy(o.a);o.x=tidy(o.x);if(o.w)o.w=o.w.map(tidy);
   var res={id:it.id,type:it.type,m:it.m,chap:it.chap,q:o.q,x:o.x||"",a:o.a};
-  if(it.type=="mcq"){var all=[o.a].concat(o.w||[]),tail=[],body=[],sn={};all.forEach(function(z){sn[z]=1});if(Object.keys(sn).length<4)throw new Error("dup");all.forEach(function(t,i){(/^(All of these|None of these|Both )/.test(t)?tail:body).push([t,i==0])});
-    var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a}
+  if(it.type=="mcq"){var all=[o.a].concat(o.w||[]),tail=[],body=[],sn={};all.forEach(function(z){sn[z]=1});if(Object.keys(sn).length<4)throw new Error("dup");all.forEach(function(t,i){(/^(All of these|None of these|Both )/.test(t)?tail:body).push([t,i==0,i?y[i-1]||"":"",o.fair&&i?o.fair.indexOf(t)>=0:false])});
+    var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a;
+    /* why[i]: what goes wrong if choice i is picked ("" when the code does not know). fair: other choices that are also right */
+    res.why=sh.map(function(z){return z[2]});res.fair=[];sh.forEach(function(z,i){if(z[3])res.fair.push(i)})}
   return res}
 function wt(it,ctx){var w=[1,.5,.18,.07][Math.min(3,Math.abs(it.d-ctx.d))];w*=recency(it.id);var u=ctx.used[it.id]||0;if(u)w*=.05;if(it.fb)w*=.03;return w}
 /* the "kind" of a question, from its opening words with the numbers and formulae taken out: used so one paper does not ask the same kind twice */
@@ -202,6 +211,15 @@ function headOf(M,k,chaps,pat){var m;
     note:M!="q"?"Attempt all questions. The marks for each question or part are given in brackets [ ]. Chapters: "+chaps.join(", ")+".":"Chapters: "+chaps.join(", ")+". The marks for each question are given in brackets [ ]."}}
 function flat(qs,blocks,keys){blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+p.a+" ["+p.m+"]"}).join("\n\n"))}
 
+/* the same questions as objects, for answering on the screen. The text of the paper and of the key is made without them.
+   qs: [{n, sec, m, kind, parts:[{id, type, m, chap, q, x, a, opts, ai, why, fair}]}]  pick: how many of the "sec B" questions a student attempts (0 = all) */
+function shape(M,g,pat){var out=[],nA=M=="b"||!isMock(M)?0:pat.A.length;
+  if(M=="q")g[0][1].parts.forEach(function(p,i){out.push({n:i+1,sec:"",m:p.m,kind:"one",parts:[pub(p)]})});
+  else g.forEach(function(e,i){var q=e[1];out.push({n:q.n,sec:isMock(M)?(i<nA?"A":"B"):PT[e[0]].split(":")[0].slice(-1),m:q.m,kind:q.kind,parts:q.parts.map(pub)})});
+  return out}
+function pub(p){var o={id:p.id,type:p.type,m:p.m,chap:p.chap,q:p.q,x:p.x,a:p.a};if(p.opts){o.opts=p.opts;o.ai=p.ai;o.why=p.why;o.fair=p.fair}return o}
+function pickN(M,pat){return M=="b"||M=="f"?pat.B.any:0}
+
 /* ---------- public: build ---------- */
 function buildX(o){
   /* o: sub, mode (c practice | t chapter test | a | b | f), chaps (text), marks, diff (0-3), qm (q|p) */
@@ -253,7 +271,8 @@ function buildX(o){
   }
   if(!o._probe){Object.keys(ctx.fp).forEach(fpNote);seenSave()}
   var res=pack(title,sub,tmin,marks,note,blocks,keys,code0);
-  return{ok:true,paper:res.paper,key:res.key,title:title,marks:marks,chaps:chaps,miss:miss,set:code0,link:o._probe?"":mkLink(sub,mode=="c"?(plain?"q":"p"):mode,k||0,code0,ctx.ms,chaps,rec,res)}}
+  var M=mode=="c"?(plain?"q":"p"):mode;
+  return{ok:true,sub:sub,mode:M,paper:res.paper,key:res.key,title:title,marks:marks,chaps:chaps,miss:miss,set:code0,link:o._probe?"":mkLink(sub,M,k||0,code0,ctx.ms,chaps,rec,res),qs:shape(M,rec,pat),pick:pickN(M,pat)}}
 
 
 /* when a selection cannot be filled, say why: "used" (the student has already seen most of it) or "thin" (not enough question types for it yet) */
@@ -286,32 +305,48 @@ function family(sub,chap,id,sp,dn){
   function val(x,k,u){var q=sp.v[k],s=u.n(x,Math.max(dp,3));return(q.pre||"")+s+(q.un?" "+q.un:"")}
   function given(d,u){var keys=Object.keys(d.v).filter(function(k){return k!=d.tg}),parts=keys.map(function(k){return "the "+sp.v[k].nm+" is "+val(d.v[k],k,u)});
     return parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0]}
+  function nm(r){return"the "+sp.v[r].nm}
   /* the value the target would have if a student made a common slip: used for the wrong choices of a one-mark question */
-  function slip(d){var out=[],tg=d.tg,i;
+  function slip(d){var out=[],tg=d.tg,pt=sp.R[tg],add=function(x,why){out.push([x,why||""])};
     function calc(flip,drop){var val2={},k;for(k in d.v)val2[k]=d.v[k];
       function pw(r){var p=sp.R[r];return flip==r?-p:p}
-      var r2;if(tg==sp.L){var x=sp.k;Rk.forEach(function(r){if(r!=drop)x*=Math.pow(val2[r],pw(r))});return x}
-      var x2=d.v[sp.L]/sp.k;Rk.forEach(function(r){if(r!=tg&&r!=drop)x2/=Math.pow(val2[r],pw(r))});var pt=sp.R[tg];return Math.pow(x2,1/pt)}
+      if(tg==sp.L){var x=sp.k;Rk.forEach(function(r){if(r!=drop)x*=Math.pow(val2[r],pw(r))});return x}
+      var x2=d.v[sp.L]/sp.k;Rk.forEach(function(r){if(r!=tg&&r!=drop)x2/=Math.pow(val2[r],pw(r))});return Math.pow(x2,1/pt)}
+    /* the sentence for a quantity that was multiplied where it should divide, or the other way round. up: the right working multiplies by it */
+    function turned(r,up,root){var n=(Math.abs(sp.R[r])==2?"the square of ":"")+nm(r);return YG+(up?"divide by "+n+" instead of multiplying by it":"multiply by "+n+" instead of dividing by it")+(root?", before taking the square root":"")+"."}
     var hasNeg=Rk.some(function(r){return sp.R[r]<0});
     if(tg==sp.L){
-      if(hasNeg)Rk.forEach(function(r){if(sp.R[r]<0)out.push(calc(r,null))});/* a ratio turned upside down */
-      else{var sm=0;Rk.forEach(function(r){sm+=d.v[r]});if(Rk.length==2)out.push(sm);out.push(d.v[sp.L]*10,d.v[sp.L]/10)}
-      if(Rk.length>2)Rk.forEach(function(r){out.push(calc(null,r))})}/* a quantity left out */
-    else{Rk.forEach(function(r){if(r!=tg)out.push(calc(r,null))});/* multiplied where it should have been divided, or the other way round */
-      if(Math.abs(sp.R[tg])==2)out.push(d.v[sp.L]/sp.k)}/* the square root forgotten */
+      if(hasNeg)Rk.forEach(function(r){if(sp.R[r]<0)add(calc(r,null),turned(r,false))});/* a ratio turned upside down */
+      else{var sm=0;Rk.forEach(function(r){sm+=d.v[r]});if(Rk.length==2)add(sm,sp.k==1&&Rk.every(function(r){return sp.R[r]==1})?YG+"add the two numbers instead of multiplying them.":"");
+        add(d.v[sp.L]*10,"This is 10 times the right answer. Check the decimal point.");add(d.v[sp.L]/10,"This is one-tenth of the right answer. Check the decimal point.")}
+      if(Rk.length>2)Rk.forEach(function(r){add(calc(null,r),YG+"leave out "+nm(r)+".")})}/* a quantity left out */
+    else{Rk.forEach(function(r){if(r!=tg)add(calc(r,null),turned(r,-sp.R[r]/pt>0,Math.abs(pt)==2))});/* multiplied where it should have been divided, or the other way round */
+      if(Math.abs(pt)==2){var x0=d.v[sp.L]/sp.k,o=Rk.filter(function(r){return r!=tg});/* the square root forgotten */
+        add(x0,pt!=2||o.length!=1?"":Math.abs(x0-d.v[tg]*d.v[tg])<1e-9?YG+"forget the square root.":sp.k==1?"This is only "+nm(sp.L)+" given in the question.":
+          YG+"stop before "+(sp.R[o[0]]>0?"dividing":"multiplying")+" by "+nm(o[0])+" and taking the square root.")}}
+    return out}
+  /* slips that are only looked up, in case one of the nearby numbers happens to be exactly that */
+  function also(d){var tg=d.tg,x=d.v[tg],pt=sp.R[tg],out=[];
+    if(sp.k==.5)out.push([tg==sp.L?x*2:x*Math.pow(.5,1/pt),YG+"forget the \u00bd in the formula."]);
+    if(sp.k==10&&/m g h/.test(sp.law))out.push([tg==sp.L?x/10:x*10,YG+"leave out g."]);
+    if(pt==2)out.push([x*x,YG+"forget the square root."]);
+    if(tg==sp.L)Rk.forEach(function(r){if(sp.R[r]==2)out.push([x/d.v[r],YG+"forget to square "+nm(r)+"."])});
     return out}
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
   gen(sub,chap,id+"q","mcq",1,sp.d1==null?1:sp.d1,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],g=given(d,u);
     var f=function(x){return val(x,d.tg,u)},fix=Math.pow(10,Math.max(dp,2)),w=[],seen={};seen[f(ans)]=1;
-    u.shuf(slip(d)).forEach(function(x){var xr=Math.round(x*fix)/fix;if(w.length>=2||!isFinite(x)||xr<=0)return;var s=f(xr);if(!seen[s]&&Math.abs(x-ans)>1e-9){seen[s]=1;w.push(s)}});
+    var sl=slip(d);u.shuf(sl).forEach(function(z){var x=z[0],xr=Math.round(x*fix)/fix;if(w.length>=2||!isFinite(x)||xr<=0)return;var s=f(xr);if(!seen[s]&&Math.abs(x-ans)>1e-9){seen[s]=1;w.push(s)}});
     dn(u,ans,f).forEach(function(s){if(w.length<3&&!seen[s]){seen[s]=1;w.push(s)}});
     var q=u.pick(["Given that "+g+", the "+t.nm+" is","When "+g+", the "+t.nm+" is","If "+g+", the "+t.nm+" is"]);
-    return{q:q,a:f(ans),w:w}});
+    return{q:q,a:f(ans),w:w,y:why(f,also(d).concat(sl).map(function(z){return[Math.round(z[0]*fix)/fix,z[1]]}),ans)}});
   gen(sub,chap,id+"s","s",2,sp.d2==null?1:sp.d2,function(u){var d=mk(u),t=sp.v[d.tg],ans=d.v[d.tg],note=sp.note?" "+sp.note:"",g=given(d,u);
     var sm=function(r){return sp.v[r].sy},vm=function(r){return u.n(d.v[r],Math.max(dp,3))};
     var q=u.pick(["Calculate the "+t.nm+" when "+g+".","Find the "+t.nm+" if "+g+".","If "+g+", find the "+t.nm+"."])+note;
     var an=u.n(ans,Math.max(dp,3));return{q:q,a:"Using "+sp.law+":\n$"+t.sy+"="+ltx(d.tg,sm)+"$\n"+(t.pre?"$"+t.sy+"="+ltx(d.tg,vm)+"$ = "+t.pre+an:"$"+t.sy+"="+ltx(d.tg,vm)+"="+an+"$"+(t.un?" "+t.un:""))}});
   tag(sub,[id+"q",id+"s"],{fb:1});
+  function propWhy(cand,tx,f,p,g,sn,tn){var y={},n1="the "+sn,n2="the "+tn;cand.forEach(function(x){var t=tx(x);if(t==tx(g))return;
+      if((x-1)*(g-1)<0)y[t]=(p>0?"When "+n1+" goes up, "+n2+" goes up too.":"When "+n1+" goes up, "+n2+" goes down.")+" This choice goes the other way.";
+      else if(Math.abs(p)==2&&Math.abs(x-Math.pow(f,p/2))<1e-6)y[t]=YG+"forget the square: "+n2+" depends on the square of "+n1+"."});return y}
   /* what happens to the unknown if one quantity is changed: reasoning, not arithmetic */
   var Rv=Rk.filter(function(r){return sp.v[r]&&sp.v[r].g&&sp.R[r]!==0});
   if(!sp.noprop&&Rv.length){
@@ -322,14 +357,14 @@ function family(sub,chap,id,sp,dn){
       var cand=[1/g,g*g,g/2,g*2,1/(g*g),g+1,g-1,Math.pow(f[0],-p),f[0],1/f[0]].map(function(x){return Math.round(x*1e6)/1e6}).filter(function(x,i,a){return x>0&&isFinite(x)&&Math.abs(x-g)>1e-9&&Math.abs(x-1)>1e-9&&a.indexOf(x)==i&&(x>=1||NM[Math.round(1/x)])});
       var w=u.shuf(cand).map(tx).filter(function(x,i,a){return a.indexOf(x)==i&&x!=tx(g)}).slice(0,3);if(w.length<3)throw new Error("few");
       var tail=others.length?", the "+(others.length>1?others.slice(0,-1).join(", the ")+" and the "+others[others.length-1]+" remaining the same":others[0]+" remaining the same"):"";
-      return{q:"If the "+src.nm+" is "+f[1]+tail+", the "+tg.nm.replace(/^gain in /,"")+" becomes",a:tx(g),w:w}});
+      return{q:"If the "+src.nm+" is "+f[1]+tail+", the "+tg.nm.replace(/^gain in /,"")+" becomes",a:tx(g),w:w,y:propWhy(cand,tx,f[0],p,g,src.nm,tg.nm.replace(/^gain in /,""))}});
     tag(sub,[id+"p"],{g:"prop"})}
 }
 
 /* ---------- loading subject files on demand ---------- */
 function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
   if(LOADING[sub])return LOADING[sub];
-  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=6";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=7";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
   return LOADING[sub]}
 
 /* mark makers: fallback (only used when the careful choice runs dry) and groups (most per paper) */
@@ -337,7 +372,7 @@ function tag(sub,ids,props){var set={};ids.forEach(function(i){set[sub.slice(0,3
 function tagRe(sub,re,props){Object.keys(DB[sub]||{}).forEach(function(ch){DB[sub][ch].forEach(function(it){if(re.test(it.id.slice(4)))Object.keys(props).forEach(function(k){it[k]=props[k]})})})}
 function gcap(sub,o){GCAP[sub]=o}
 function cw(sub,o){CW[sub]=o}
-window.QGEN={openLink:openLink,linkSub:linkSub,cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
+window.QGEN={why:why,openLink:openLink,linkSub:linkSub,cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
   match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,
   count:function(s){var n=0;Object.keys(DB[s]||{}).forEach(function(c){n+=DB[s][c].length});return n}};
 })();

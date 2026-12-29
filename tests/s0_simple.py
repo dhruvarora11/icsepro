@@ -99,7 +99,7 @@ def practice(p,out):
     g.click('#p-q .chip:has-text("Chemistry")'); g.wait_for_timeout(200); g.click('#p-q .chip:has-text("Mole Concept")'); g.wait_for_timeout(200)
     ck('Practice: the line above the button says what will be made','Chemistry' in g.inner_text('#qsum') and 'Mole Concept' in g.inner_text('#qsum'),g.inner_text('#qsum'))
     g.click('#p-q .fg button.p:visible'); g.wait_for_timeout(1500); q=g.inner_text('#qo'); ck('Practice: makes that paper','Chemistry' in q and 'Mole Concept' in q,q[:160])
-    g.evaluate('go("home");go("q");document.getElementById("qop").open=true'); g.click('#qt button:has-text("Chapterwise")'); g.evaluate('qSub(0)'); g.wait_for_timeout(200); n=g.evaluate('document.getElementById("qo").dataset.raw'); g.click('#p-q .fg button.p:visible'); g.wait_for_timeout(500)
+    g.evaluate('go("home");go("q");document.getElementById("qop").open=true'); g.click('#qt button:has-text("Chapterwise")'); g.evaluate('qSub(0)'); g.wait_for_timeout(200); n=g.evaluate('document.getElementById("qo").dataset.raw'); g.click('#qgi'); g.wait_for_timeout(500)
     ck('Practice: a chapter test still asks for a chapter',g.evaluate('document.getElementById("qo").dataset.raw')==n and 'Pick at least one' in g.inner_text('#p-q'))
     # the list of chapters the no-AI papers leave out must match the question files
     d=g.evaluate('''async()=>{const o={};for(const s of QGEN.subjects()){await QGEN.load(s);for(const c of SYL[s].split("|")){QGEN.setUser("probe");const v=QGEN.build({sub:s,mode:"c",chaps:c.replace(/,/g,""),marks:10,diff:1,qm:"q"}),can=v.ok&&(v.chaps||[]).length==1&&v.chaps[0]==c;if(can!=!!noAI(s,c))o[s+"|"+c]=[can,!!noAI(s,c),v.chaps||v.why]}}return o}''')
