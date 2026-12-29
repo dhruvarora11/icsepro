@@ -61,6 +61,7 @@ def one(name):
             code = fit(open(os.path.join(HERE, fake), encoding='utf8').read(), {old: ports[old]}, out)
             threading.Thread(target=lambda c=code: exec(compile(c, fake, 'exec'), {'__name__': 'fake'}), daemon=True).start()
     time.sleep(.4)
+    os.environ.update(ICSE_BASE=f'http://127.0.0.1:{ports[8766]}/', ICSE_CHROME=chrome(), ICSE_SHOTS=out.replace('\\', '/') + '/')  # for kit.py
     sys.argv = [path]; sys.path.insert(0, HERE)
     exec(compile(fit(raw, ports, out), path, 'exec'), {'__name__': '__main__', '__file__': path})
 

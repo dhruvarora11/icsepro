@@ -1,48 +1,7 @@
 """Stage 1, step 0: the simpler first look. First screen, first visit, tabs, Home, Practice, old names, old data."""
 import concurrent.futures as cf, json, re
 from playwright.sync_api import sync_playwright
-BASE='http://127.0.0.1:8766/index.html'; CH='/usr/bin/google-chrome'
-USER={"id":"11111111-1111-1111-1111-111111111111","email":"kid@example.com","user_metadata":{"username":"student1234"}}
-SESS={"access_token":"AAA","refresh_token":"RRR","expires_in":3600,"token_type":"bearer","user":USER}
-CORS={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}
-LOCAL='''()=>{sessionStorage.setItem("booted",1);localStorage.setItem("icse_acc",JSON.stringify({tester:{s:"x",h:"y",e:"a@b.co"}}));localStorage.setItem("icse_cur","tester")}'''
-# what a student who used the site before this change has on the device
-OLD={"ch":{"Physics":["Force","My own chapter"]},"cats":["Study","Notes","PYQs","Revision"],"ex":{"Physics":"2027-03-08"},"done":{"Physics|Force|Study":True},"tasks":[{"id":"t1","s":"Physics","c":"Force","k":"Study","m":30,"date":"2026-01-05","d":0}],
- "conf":{"Physics|Force":1},"log":{"2026-01-05":45},"hist":[],"leaks":[{"d":"2026-01-05","s":"Physics","c":"Force","m":3,"r":"Missing units","n":"old note"}],"mocks":[{"n":"Old pre-board","d":"2026-01-06","m":{"Physics":71}}],"marks":{"Physics":"77"},"bft":"90","subs":["Physics","Mathematics"]}
-
-def day(n):
-    return f'''new Date(Date.now()+198e5+{n}*864e5).toISOString().slice(0,10)'''
-
-def ctx(p,w,h,out,theme=None,challenges=None):
-    b=p.chromium.launch(executable_path=CH,args=['--no-sandbox'])
-    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]
-    g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append('console: '+m.text) if m.type=='error' else None)
-    def handle(route,req):
-        if req.method=='OPTIONS': return route.fulfill(status=204,headers=CORS)
-        u=req.url; H={**CORS,'content-type':'application/json'}
-        body='{}'
-        if 'username_available' in u: body='true'
-        elif '/auth/v1/signup' in u or '/auth/v1/token' in u: body=json.dumps(SESS)
-        elif '/auth/v1/user' in u: body=json.dumps(USER)
-        elif '/rest/v1/user_data' in u: body='[]'
-        elif '/rest/v1/challenges' in u: body=json.dumps(challenges or [])
-        elif '/rpc/ping' in u: body='false'
-        elif 'challenge_next' in u: body='[]'
-        return route.fulfill(status=200,headers=H,body=body)
-    g.route('**/*supabase.co/**',handle); g.route('**/_vercel/**',lambda r:r.fulfill(status=200,headers={'content-type':'application/javascript'},body=''))
-    if theme: c.add_init_script(f'if(!localStorage.getItem("icse_ui"))localStorage.setItem("icse_ui",JSON.stringify({{theme:"{theme}"}}))')
-    return b,g,er
-def start(g,data=None,extra=''):
-    g.goto(BASE); g.evaluate(LOCAL)
-    if data is not None: g.evaluate('d=>localStorage.setItem("icse10:tester",JSON.stringify(d))',data)
-    if extra: g.evaluate(extra)
-    g.goto(BASE); g.wait_for_timeout(1300)
-PAGES='home list plan q more ck a lk ml ia bf timer ch acc'.split()
-# buttons that look like the main one, counted by the colour the student sees
-MAIN='''()=>{const a=document.createElement("button");a.className="p";a.textContent="x";document.body.append(a);const c=getComputedStyle(a).backgroundColor;a.remove();const top=[...document.querySelectorAll(".pbox")].find(e=>e.getClientRects().length)||document.getElementById("boot")||document;
- return [...top.querySelectorAll("button,a")].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!="hidden"&&getComputedStyle(e).backgroundColor==c&&e.textContent.trim()).map(e=>e.textContent.trim())}'''
-SMALL='''()=>{const o=[];document.querySelectorAll("main button,main a,main select,main summary,header button,#dock button").forEach(e=>{if(e.closest("footer,.out,p"))return;const r=e.getBoundingClientRect();if(!r.width||getComputedStyle(e).visibility=="hidden")return;const b=getComputedStyle(e,"::after");const ex=Math.max(0,b.content!="none"&&b.position=="absolute"?parseFloat(b.height)||0:0);if(Math.max(r.height,ex)<43.5)o.push((e.id||e.textContent.trim().slice(0,24)||e.getAttribute("aria-label"))+" "+Math.round(r.height))});return o}'''
-TINY='''()=>{const o=new Set(),w=document.createTreeWalker(document.querySelector(".pg.on"),4);let n;while(n=w.nextNode()){const t=n.textContent.trim(),e=n.parentElement;if(t.length<2||!e.getClientRects().length||e.closest("svg,.katex"))continue;const f=parseFloat(getComputedStyle(e).fontSize);if(f<12)o.add(t.slice(0,24)+" "+f)}return [...o]}'''
+from kit import *
 
 def first(p,out):
     """a new student: first screen to a paper"""
@@ -181,7 +140,7 @@ JOBS=[(first,()),(pages,(360,780,None)),(pages,(1280,800,None)),(pages,(360,780,
 def run(j):
     f,a=j
     with sync_playwright() as p:
-        try: return f(p,'/tmp/',*a)
+        try: return f(p,OUT,*a)
         except Exception as e: return [(f'{f.__name__}{a} ran to the end',False,str(e)[:300])]
 bad=0
 with cf.ThreadPoolExecutor(4) as ex:

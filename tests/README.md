@@ -12,6 +12,6 @@ Or let run.py start all of that and run the tests side by side (Windows, Mac or 
     python run.py               every test
     python run.py t2 s0_simple  only these
 
-Tests called s0, s1 and so on belong to the Stage 1 features.
+Tests called s0, s1 and so on belong to the Stage 1 features. They share kit.py and need run.py.
 
 This folder is not deployed (see .vercelignore).
