@@ -97,7 +97,7 @@ def flow(p,ck,w,h,theme):
     ck(n+'no errors',not er,er); b.close()
 
 def choose(p,ck):
-    b,g,er=ctx(p,360,780,OUT); start(g,{'subs':['Physics','Mathematics']}); X=paper('Pb'); g.evaluate(PUT,X); g.wait_for_timeout(300); g.click('#qas'); g.wait_for_selector('.osk'); n='section B: '
+    b,g,er=ctx(p,360,780,OUT); start(g,{'subs':['Physics','Mathematics']}); X=paper('Pb'); g.evaluate(PUT,X); g.wait_for_timeout(300); g.click('#qas'); g.click('#osd'); g.wait_for_selector('.osk'); n='section B: '
     ck(n+'it asks which questions first','Choose any 4 of these 6' in g.inner_text('.osc')); g.click('#osn'); ck(n+'nothing ticked','Tick the questions' in g.inner_text('.osm')); g.click('.osk summary >> nth=0'); g.wait_for_timeout(200); look(g,ck,True,1,n+'choosing')
     box=g.locator('.osk input'); 
     for i in range(5): box.nth(i).check()
