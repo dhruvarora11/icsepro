@@ -18,7 +18,7 @@ with sync_playwright() as p:
         # locked notice with no key
         pg.evaluate('go("ck")'); pg.wait_for_timeout(300)
         g=pg.evaluate('(()=>{const e=document.querySelector("#p-ck .keygate");return e?e.innerText:""})()')
-        check(label+': locked notice is plain and offers the video',('free pass' in g) and ('Watch the 1-min video' in g) and ('quota' not in g.lower()),g[:240])
+        check(label+': locked notice is plain, says the key is optional and offers a way without it',('free pass' in g) and ('optional' in g) and ('Get a free key' in g) and ('without a key' in g) and ('quota' not in g.lower()),g[:240])
         st=pg.evaluate('$("aist")?$("aist").textContent:""')
         check(label+': "Your AI" card says what to do',('1-minute video' in st or 'video' in st) and 'Gemini' not in st,st)
         pg.evaluate('keyOpen()'); pg.wait_for_timeout(500)

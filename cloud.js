@@ -24,24 +24,24 @@ async function req(path,o){o=o||{};const h={apikey:K,"Content-Type":"application
 /* ---- friendly error text (never shows raw codes) ---- */
 CL.wait=0;
 CL.err=function(r){CL.wait=0;const d=r.data||{},c=d.error_code||"",m=String(d.msg||d.message||d.error_description||d.error||"").toLowerCase();
- if(r.status===0)return"COULDN’T REACH THE SERVER. CHECK YOUR INTERNET AND TRY AGAIN";
- if(c=="invalid_credentials"||m.includes("invalid login"))return"WRONG EMAIL OR PASSWORD";
- if(c=="email_not_confirmed")return"CONFIRM YOUR EMAIL FIRST (CHECK YOUR INBOX AND SPAM FOLDER)";
- if(c=="user_already_exists"||c=="email_exists"||m.includes("already registered"))return"AN ACCOUNT WITH THAT EMAIL ALREADY EXISTS. SIGN IN INSTEAD";
- if(c=="weak_password")return"PASSWORD TOO WEAK. USE 8+ CHARACTERS WITH LETTERS AND NUMBERS";
- if(c=="same_password")return"CHOOSE A DIFFERENT PASSWORD FROM THE OLD ONE";
- if(c=="email_address_not_authorized"||m.includes("not authorized"))return"SIGN-UPS ARE NOT OPEN YET. THE SITE OWNER STILL NEEDS TO FINISH EMAIL SETUP. THIS IS NOT YOUR FAULT";
+ if(r.status===0)return"Couldn’t reach the server. Check your internet and try again";
+ if(c=="invalid_credentials"||m.includes("invalid login"))return"Wrong email or password";
+ if(c=="email_not_confirmed")return"Confirm your email first. Check your inbox and spam folder";
+ if(c=="user_already_exists"||c=="email_exists"||m.includes("already registered"))return"An account with that email already exists. Sign in instead";
+ if(c=="weak_password")return"That password is too easy to guess. Use 8 or more letters and numbers";
+ if(c=="same_password")return"Choose a different password from the old one";
+ if(c=="email_address_not_authorized"||m.includes("not authorized"))return"Sign-ups are not open yet. This is not your fault";
  /* The account server limits emails in two ways: one email per address per minute ("only request this after N seconds"),
     and a cap on all emails sent by the site per hour ("email rate limit exceeded"). A third limit is per network address. */
  if(c=="over_email_send_rate_limit"||c=="over_request_rate_limit"||r.status===429){
   const sm=m.match(/after (\d+) second/);
-  if(sm){CL.wait=Math.min(120,Math.max(3,+sm[1]));return"AN EMAIL WAS JUST SENT TO THIS ADDRESS. WAIT "+CL.wait+" SECONDS BEFORE ASKING FOR ANOTHER ONE"}
-  if(c=="over_email_send_rate_limit"||m.includes("email rate limit")){CL.wait=20;return"OUR EMAIL SERVICE IS BUSY RIGHT NOW, SO THE EMAIL COULDN’T BE SENT. THIS ISN’T YOUR FAULT. WAIT A FEW MINUTES AND PRESS ENTER AGAIN"}
-  CL.wait=15;return"A LOT OF REQUESTS ARE COMING FROM YOUR NETWORK RIGHT NOW (SHARED WI-FI CAN DO THIS). WAIT A MINUTE AND TRY AGAIN"}
- if(c=="signup_disabled")return"SIGN-UPS ARE SWITCHED OFF RIGHT NOW";
- if(m.includes("database error"))return"THAT USERNAME IS TAKEN. TRY ANOTHER";
- if(r.status>=500)return"THE ACCOUNT SERVER HAD A TEMPORARY PROBLEM. TRY AGAIN IN A MINUTE";
- return"SOMETHING WENT WRONG. TRY AGAIN"};
+  if(sm){CL.wait=Math.min(120,Math.max(3,+sm[1]));return"An email was just sent to this address. Wait "+CL.wait+" seconds before asking for another one"}
+  if(c=="over_email_send_rate_limit"||m.includes("email rate limit")){CL.wait=20;return"Our email service is busy right now, so the email couldn’t be sent. This isn’t your fault. Wait a few minutes and try again"}
+  CL.wait=15;return"Too many people are signing in from your network right now. Shared Wi-Fi can do this. Wait a minute and try again"}
+ if(c=="signup_disabled")return"Sign-ups are switched off right now";
+ if(m.includes("database error"))return"That username is taken. Try another";
+ if(r.status>=500)return"The account server had a short problem. Try again in a minute";
+ return"Something went wrong. Try again"};
 
 /* ---- token handling ---- */
 let rp=null;
@@ -61,13 +61,13 @@ async function authed(path,o){o=o||{};let t=await tok();if(!t||t==="expired")ret
 /* ---- accounts ---- */
 CL.available=async function(u){const r=await req("/rest/v1/rpc/username_available",{method:"POST",body:{u}});return r.ok?r.data===true:null};
 CL.signUp=async function(username,email,password){
- const a=await CL.available(username);if(a===false)return{error:"THAT USERNAME IS TAKEN. TRY ANOTHER"};
+ const a=await CL.available(username);if(a===false)return{error:"That username is taken. Try another"};
  const r=await req("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{email,password,data:{username}}});
  if(!r.ok)return{error:CL.err(r)};
  const d=r.data||{};if(d.access_token&&d.user)return{session:d};
  /* With email confirmation on, the server answers "success" even when the email is already registered.
     An empty identities list is how it tells us that a confirmed account already uses this email. */
- if(Array.isArray(d.identities)&&d.identities.length===0)return{error:"THIS EMAIL ALREADY HAS AN ACCOUNT. USE “SIGN IN”, OR “FORGOT PASSWORD?” IF YOU DON’T REMEMBER IT"};
+ if(Array.isArray(d.identities)&&d.identities.length===0)return{error:"This email already has an account. Use “Sign in”, or “Forgot password?” if you don’t remember it"};
  const old=!!d.created_at&&Date.now()-Date.parse(d.created_at)>60000;
  return{pending:true,repeat:old,username:(d.user_metadata&&d.user_metadata.username)||username}};
 CL.resend=async function(email){const r=await req("/auth/v1/resend?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{type:"signup",email}});return r.ok?{ok:true}:{error:CL.err(r)}};
@@ -83,7 +83,7 @@ CL.setPassword=async function(token,password){
  return r.ok?{user:r.data}:{error:CL.err(r)}};
 CL.userOf=async function(token){const r=await req("/auth/v1/user",{token});return r.ok?r.data:null};
 CL.logout=async function(){const s=CL.sess();if(s)try{await req("/auth/v1/logout",{method:"POST",token:s.access_token})}catch(e){}CL.clear()};
-CL.del=async function(){const r=await authed("/rest/v1/rpc/delete_my_account",{method:"POST",body:{}});if(r.ok){CL.clear();return{ok:true}}return{error:r.expired?"SESSION EXPIRED. SIGN IN AGAIN FIRST":CL.err(r)}};
+CL.del=async function(){const r=await authed("/rest/v1/rpc/delete_my_account",{method:"POST",body:{}});if(r.ok){CL.clear();return{ok:true}}return{error:r.expired?"Your sign-in has run out. Sign in again first":CL.err(r)}};
 
 /* ---- per-user data ---- */
 CL.pull=async function(){const s=CL.sess();if(!s)return{error:"none"};

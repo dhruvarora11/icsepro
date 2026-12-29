@@ -61,9 +61,9 @@ with sync_playwright() as p:
     st={'signup':GLOBAL}; b,pg,log=make(p,st); to_signup(pg)
     pg.click('#aok'); pg.wait_for_timeout(600)
     m=msg(pg); bt=btn(pg)
-    check('hourly cap: honest message, not blaming the student',"EMAIL SERVICE IS BUSY" in m and "ISN’T YOUR FAULT" in m,m)
-    check('hourly cap: no raw code or "too many attempts"',"429" not in m and "over_" not in m.lower() and "TOO MANY ATTEMPTS" not in m)
-    check('hourly cap: Enter button locked with a countdown',bt and bt['d'] and re.search(r'Enter \(\d+s\)',bt['t']),bt)
+    check('hourly cap: honest message, not blaming the student',"email service is busy" in m and "isn’t your fault" in m,m)
+    check('hourly cap: no raw code or "too many attempts"',"429" not in m and "over_" not in m.lower() and "too many attempts" not in m.lower())
+    check('hourly cap: Enter button locked with a countdown',bt and bt['d'] and re.search(r'Create my account \(\d+s\)',bt['t']),bt)
     pg.click('#aok',force=True,timeout=1500) if False else None
     n0=log['signups']; pg.evaluate('document.getElementById("aok").click()'); pg.wait_for_timeout(300)
     check('hourly cap: locked button cannot re-send while counting down',log['signups']==n0,(n0,log['signups']))
@@ -71,12 +71,12 @@ with sync_playwright() as p:
     check('hourly cap: pressing Enter on the keyboard is also blocked during the countdown',log['signups']==n0,(n0,log['signups']))
     pg.wait_for_timeout(21500)
     bt=btn(pg)
-    check('hourly cap: button unlocks after the countdown',bt and not bt['d'] and bt['t']=='Enter',bt)
+    check('hourly cap: button unlocks after the countdown',bt and not bt['d'] and bt['t']=='Create my account',bt)
     st['signup']=None; pg.click('#aok'); pg.wait_for_timeout(700)
     m=msg(pg)
-    check('after the cap clears the same form signs up (pending email)',"ACCOUNT CREATED" in m and "WE EMAILED A LINK" in m,m)
+    check('after the cap clears the same form signs up (pending email)',"Account created" in m and "We emailed a link" in m,m)
     bt=btn(pg)
-    check('after a successful sign-up the button is locked ~60s (no repeat email)',bt and bt['d'] and re.search(r'Enter \((5\d|60)s\)',bt['t']),bt)
+    check('after a successful sign-up the button is locked ~60s (no repeat email)',bt and bt['d'] and re.search(r'Create my account \((5\d|60)s\)',bt['t']),bt)
     check('no page errors (hourly cap)',not log['errors'],log['errors'])
     b.close()
 
@@ -84,8 +84,8 @@ with sync_playwright() as p:
     st={'signup':COOL}; b,pg,log=make(p,st); to_signup(pg)
     pg.click('#aok'); pg.wait_for_timeout(600)
     m=msg(pg); bt=btn(pg)
-    check('per-address cooldown: says to wait 42 seconds',"WAIT 42 SECONDS" in m,m)
-    check('per-address cooldown: countdown starts at ~42',bt and bt['d'] and re.search(r'Enter \((4[0-2]|3\d)s\)',bt['t']),bt)
+    check('per-address cooldown: says to wait 42 seconds',"Wait 42 seconds" in m,m)
+    check('per-address cooldown: countdown starts at ~42',bt and bt['d'] and re.search(r'Create my account \((4[0-2]|3\d)s\)',bt['t']),bt)
     check('no page errors (cooldown)',not log['errors'],log['errors'])
     b.close()
 
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     st={'signup':IPLIM}; b,pg,log=make(p,st); to_signup(pg)
     pg.click('#aok'); pg.wait_for_timeout(600)
     m=msg(pg)
-    check('network limit: message mentions shared wi-fi, nothing raw',"YOUR NETWORK" in m and "429" not in m,m)
+    check('network limit: message mentions shared wi-fi, nothing raw',"your network" in m and "Wi-Fi" in m and "429" not in m,m)
     b.close()
 
     # 4 resend flow after sign-up: success locks the button, error shows the wait
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     st['resend']=COOL
     pg.evaluate('document.querySelector("#ae button").disabled=false'); pg.click('#ae button'); pg.wait_for_timeout(500)
     m=msg(pg)
-    check('resend hit by cooldown: shows wait text and a locked resend button',"WAIT 42 SECONDS" in m and pg.evaluate('[...document.querySelectorAll("#ae button")].some(x=>x.disabled&&/Resend confirmation email \\(\\d+s\\)/.test(x.textContent))'),m[:140])
+    check('resend hit by cooldown: shows wait text and a locked resend button',"Wait 42 seconds" in m and pg.evaluate('[...document.querySelectorAll("#ae button")].some(x=>x.disabled&&/Resend confirmation email \\(\\d+s\\)/.test(x.textContent))'),m[:140])
     b.close()
 
     # 5 password reset: lock after send, wait text on limit
@@ -112,14 +112,14 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_timeout(900); pg.click('text=Sign in'); pg.wait_for_timeout(150); pg.click('text=Forgot password?'); pg.wait_for_timeout(150)
     pg.fill('#fe','kid@example.com'); pg.click('#fok'); pg.wait_for_timeout(500)
     fe=pg.evaluate('document.getElementById("fer").textContent'); fb=pg.evaluate('(()=>{const b=document.getElementById("fok");return {t:b.textContent,d:b.disabled}})()')
-    check('reset link hit by the hourly cap: honest message and countdown',"EMAIL SERVICE IS BUSY" in fe and fb['d'] and re.search(r'Send reset link \(\d+s\)',fb['t']),(fe[:80],fb))
+    check('reset link hit by the hourly cap: honest message and countdown',"email service is busy" in fe and fb['d'] and re.search(r'Send reset link \(\d+s\)',fb['t']),(fe[:80],fb))
     st['recover']=None
     b.close()
     b,pg,log=make(p,{})
     pg.goto(BASE); pg.wait_for_timeout(900); pg.click('text=Sign in'); pg.wait_for_timeout(150); pg.click('text=Forgot password?'); pg.wait_for_timeout(150)
     pg.fill('#fe','kid@example.com'); pg.click('#fok'); pg.wait_for_timeout(500)
     fe=pg.evaluate('document.getElementById("fer").textContent'); fb=pg.evaluate('(()=>{const b=document.getElementById("fok");return {t:b.textContent,d:b.disabled}})()')
-    check('reset link sent: success text and button locked ~60s',"RESET LINK IS ON ITS WAY" in fe and fb['d'],(fe[:60],fb))
+    check('reset link sent: success text and button locked ~60s',"reset link is on its way" in fe and fb['d'],(fe[:60],fb))
     check('no page errors (reset)',not log['errors'],log['errors'])
     b.close()
 
@@ -127,13 +127,13 @@ with sync_playwright() as p:
     st={'token':{"code":400,"error_code":"email_not_confirmed","msg":"Email not confirmed"}}; b,pg,log=make(p,st)
     pg.goto(BASE); pg.wait_for_timeout(900); pg.click('text=Sign in'); pg.wait_for_timeout(150)
     pg.fill('#am','kid@example.com'); pg.fill('#ap','longpassword1'); pg.click('#aok'); pg.wait_for_timeout(500)
-    check('unconfirmed email: message + resend button still shown',"CONFIRM YOUR EMAIL FIRST" in msg(pg) and pg.locator('text=Resend confirmation email').count()==1)
+    check('unconfirmed email: message + resend button still shown',"Confirm your email first" in msg(pg) and pg.locator('text=Resend confirmation email').count()==1)
     b.close()
     st={'token':{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}}; b,pg,log=make(p,st)
     pg.goto(BASE); pg.wait_for_timeout(900); pg.click('text=Sign in'); pg.wait_for_timeout(150)
     pg.fill('#am','kid@example.com'); pg.fill('#ap','wrongpass99'); pg.click('#aok'); pg.wait_for_timeout(500)
     bt=btn(pg)
-    check('wrong password: plain message and button usable straight away',"WRONG EMAIL OR PASSWORD" in msg(pg) and bt and not bt['d'] and bt['t']=='Enter',(msg(pg),bt))
+    check('wrong password: plain message and button usable straight away',"Wrong email or password" in msg(pg) and bt and not bt['d'] and bt['t']=='Sign in',(msg(pg),bt))
     b.close()
 
 bad=[n for n,ok in results if not ok]

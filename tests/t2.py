@@ -27,7 +27,7 @@ with sync_playwright() as p:
     u=ui('t'); check('chapter test: chapters visible, paper-type hidden, marks capped at 40',u['qcw']!='none' and u['qmw']!='none' and u['qm']=='none' and u['max']=='40' and u['mh']=='Total marks',u)
     for T in 'abf':
         u=ui(T); check(f'mock {T}: no chapters or marks needed',u['qcw']=='none' and u['qmw']=='none',u)
-    u=ui('c'); check('back to practice restores everything',u['qcw']!='none' and u['qm']!='none' and u['max']=='80' and u['go']=='⚡ Generate',u)
+    u=ui('c'); check('back to practice restores everything',u['qcw']!='none' and u['qm']!='none' and u['max']=='80' and u['go']=='Make my paper',u)
     # ---- generation ----
     def gen(sub,T,chap='',qm='q',k=20,diff=1):
         pg.evaluate(f'window.__P=[];QS={sub};QT="{T}";QM="{qm}";QD={diff};render();document.getElementById("qc").value={json.dumps(chap)};document.getElementById("qk").value={k}')
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     P=gen(0,'c','Force',qm='q',k=20); check('practice questions mode unchanged',len(P)==1 and 'Generate about 20 marks of practice questions' in P[0] and 'Chapter(s): Force' in P[0])
     P=gen(0,'c','Force',qm='p',k=20); check('practice paper (20 marks) unchanged',len(P)==1 and 'Create a complete model paper of 20 marks' in P[0])
     P=gen(0,'c','Force',qm='p',k=60); check('practice paper (60 marks) still splits in two',len(P)==2 and 'FIRST HALF' in P[0] and 'SECOND HALF' in P[1])
-    P=gen(0,'c','',qm='q'); check('practice without chapters still asks for one',len(P)==0)
+    P=gen(0,'c','',qm='q'); check('practice without chapters covers the whole syllabus',len(P)==1 and 'the whole ICSE Class 10 Physics syllabus' in P[0],P[0][:300] if P else '')
     # ---- history labels ----
     gen(3,'a'); h=pg.evaluate('S.hist[0]'); check('history entry for mock A',h['t']=='Mock A' and 'Mock Section A' in h['n'],h)
     gen(0,'t','Force',k=20); h=pg.evaluate('S.hist[0]'); check('history entry for chapter test',h['t']=='Test' and h['n'].startswith('Physics · Test: Force'),h)

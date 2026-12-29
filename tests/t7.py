@@ -84,7 +84,7 @@ with sync_playwright() as p:
 
     # ---- press the button with a question and the photo
     pg.fill('#ckq','State Newton\u2019s second law.'); pg.fill('#ckm','3')
-    n0=len(reqs); pg.click('text=Check my answer'); pg.wait_for_timeout(1800)
+    n0=len(reqs); pg.click('#p-ck button[onclick^=ckGo]'); pg.wait_for_timeout(1800)
     stream=[r for r in reqs[n0:] if 'streamGenerateContent' in r['url']]
     check('one streamed request is sent',len(stream)==1,len(stream))
     if stream:
@@ -114,7 +114,7 @@ with sync_playwright() as p:
 
     # ---- text-only answer still works
     pg.set_input_files('#ckf',[]); pg.fill('#cka','Force equals mass times acceleration, F = ma.')
-    n0=len(reqs); pg.click('text=Check my answer'); pg.wait_for_timeout(1500)
+    n0=len(reqs); pg.click('#p-ck button[onclick^=ckGo]'); pg.wait_for_timeout(1500)
     st=[r for r in reqs[n0:] if 'streamGenerateContent' in r['url']]
     ok=len(st)==1 and 'inline_data' not in st[0]['body']
     check('typed answer without a photo: one request, no image',ok,len(st))

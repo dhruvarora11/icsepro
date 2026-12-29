@@ -83,7 +83,7 @@ with sync_playwright() as p:
     # N: the real checker button: progress line while waiting, then result, with note when a lighter model answered
     fresh(hd=1000); pg.evaluate('localStorage.setItem(kk(),"AQ.3.6=hang,3.8=503,3.5=slow2,default=ok")')
     pg.evaluate('go("ck")'); pg.fill('#ckq','State Newton’s second law.'); pg.fill('#cka','Force equals mass times acceleration.'); pg.fill('#ckm','3')
-    pg.evaluate('window.aiCAP=20000'); pg.click('text=Check my answer'); pg.wait_for_timeout(1500)
+    pg.evaluate('window.aiCAP=20000'); pg.click('#p-ck button[onclick^=ckGo]'); pg.wait_for_timeout(1500)
     sub=pg.evaluate('(()=>{const e=document.querySelector("#cko .tk-sub");return e?e.textContent:""})()')
     check('N checker shows progress while Google is slow',('another AI model' in sub),sub)
     pg.wait_for_function('document.getElementById("cko").dataset.raw',timeout=15000); pg.wait_for_timeout(400)
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     o=pg.evaluate('document.getElementById("cko").innerText')
     check('N result shows, with the lighter-model note',('Hello from gemini-3.1-flash-lite' in o) and ('lighter AI model' in o),o[:300])
     pg.evaluate('localStorage.setItem(kk(),"AQ.default=ok")'); fresh()
-    pg.click('text=Check my answer'); pg.wait_for_function('document.getElementById("cko").dataset.raw&&document.getElementById("cko").innerText.includes("3.6-flash")',timeout=10000)
+    pg.click('#p-ck button[onclick^=ckGo]'); pg.wait_for_function('document.getElementById("cko").dataset.raw&&document.getElementById("cko").innerText.includes("3.6-flash")',timeout=10000)
     o=pg.evaluate('document.getElementById("cko").innerText')
     check('N normal run has no note',('lighter AI model' not in o),o[:120])
     check('no page errors',not errs,errs)

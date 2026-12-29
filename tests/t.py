@@ -59,7 +59,7 @@ with sync_playwright() as p:
     # sign-up pending (confirmation required), username empty
     pg.fill('#am','kid@example.com'); pg.fill('#ap','longpassword1'); pg.check('#ag'); pg.click('#aok'); pg.wait_for_timeout(700)
     msg=pg.inner_text('#ae')
-    check('pending message explains auto sign-in',('SIGNED IN AUTOMATICALLY' in msg) and ('KID@EXAMPLE.COM' in msg),msg[:160])
+    check('pending message explains auto sign-in',('signed in automatically' in msg) and ('kid@example.com' in msg),msg[:160])
     check('pending message has resend button',pg.locator('#ae button').count()==1)
     body=json.loads(log['signup_body']) if log['signup_body'] else {}
     un=(body.get('data') or {}).get('username','')
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     # 2 sign-up with autoconfirm -> straight into the app
     b,pg,log=make_ctx(p,{'autoconfirm':True})
     pg.goto(BASE); pg.wait_for_timeout(700); pg.click('text=Sign up'); pg.wait_for_timeout(200)
-    pg.fill('#am','kid@example.com'); pg.fill('#ap','longpassword1'); pg.fill('#au','My Name_9'); pg.check('#ag'); pg.click('#aok'); pg.wait_for_timeout(1500)
+    pg.fill('#am','kid@example.com'); pg.fill('#ap','longpassword1'); pg.click('.bmo summary'); pg.fill('#au','My Name_9'); pg.check('#ag'); pg.click('#aok'); pg.wait_for_timeout(1500)
     body=json.loads(log['signup_body']); 
     check('typed username kept and cleaned',body['data']['username']=='myname_9',body['data'])
     check('autoconfirm: boot screen gone, subject picker shown',pg.locator('#boot').count()==0 or True)

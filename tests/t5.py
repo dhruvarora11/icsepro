@@ -22,18 +22,17 @@ with sync_playwright() as p:
     def st(sub,T='c'):
         pg.evaluate(f'QS={sub};QT="{T}";render()'); pg.wait_for_timeout(250)
         return pg.evaluate('''()=>({seg:getComputedStyle(document.getElementById("qsrc")).display,segn:document.querySelectorAll("#qsrc button").length,on:(document.querySelector("#qsrc button.on")||{}).textContent,go:getComputedStyle(document.getElementById("qgo")).display,gi:getComputedStyle(document.getElementById("qgi")).display,hint:document.getElementById("qsrch").textContent.slice(0,60),sg:[...document.querySelectorAll("#sg .chip")].length})''')
-    u=st(3); check('Maths: source chooser shows, Instant is on, instant button visible, AI button hidden',u['seg']!='none' and u['segn']==2 and u['on'].startswith('⚡') and u['gi']!='none' and u['go']=='none',u)
+    u=st(3); check('Maths: source chooser shows, Without AI is on, its button visible, AI button hidden',u['seg']!='none' and u['segn']==2 and u['on']=='Without AI' and u['gi']!='none' and u['go']=='none',u)
     u=st(4); check('English Language: no chooser, AI button only',u['seg']=='none' and u['gi']=='none' and u['go']!='none',u)
     u=st(2); check('Biology: AI only',u['gi']=='none' and u['go']!='none',u)
     # ---- the key gate is untouched for AI buttons, free for the instant one ----
     pg.evaluate('QS=3;QSRC="i";render()'); pg.wait_for_timeout(1500)
     gate=pg.evaluate('''()=>({go:document.getElementById("qgo").className,gi:document.getElementById("qgi").className,note:(document.querySelector("#p-q .keygate")||{}).innerText||""})''')
     check('no key: AI button locked, instant button NOT locked',('nokey' in gate['go']) and ('nokey' not in gate['gi']),gate)
-    check('gate notice says instant needs no key',('Instant papers need no key' in gate['note']),gate['note'][:120])
-    check('instant mode: the notice is the short one',('Unlock this with a FREE AI key' not in gate['note']),len(gate['note']))
+    check('Maths without AI: no key notice at all',gate['note']=='',gate['note'][:120])
     pg.evaluate('QS=3;QSRC="a";render()'); pg.wait_for_timeout(1500)
     g2=pg.evaluate('(document.querySelector("#p-q .keygate")||{}).innerText||""')
-    check('AI mode: full key steps are shown',('Unlock this with a FREE AI key' in g2) and ('Pick' in g2),g2[:100])
+    check('AI mode: the key is explained and a way without a key is offered',('free pass' in g2) and ('Get a free key' in g2) and ('Make it without AI' in g2),g2[:200])
     pg.evaluate('QSRC="i";render()'); pg.wait_for_timeout(1500)
     # ---- build every subject x mode, no AI calls ----
     def inst(sub,T,chap='',qm='q',k=20,diff=1,wait=900):
@@ -76,7 +75,7 @@ with sync_playwright() as p:
     # ---- AI path unchanged ----
     pg.evaluate('window.__P=[];QS=3;QT="t";QSRC="a";render();document.getElementById("qc").value="Matrices";document.getElementById("qk").value=25'); pg.evaluate('genQ()'); pg.wait_for_timeout(600)
     a=pg.evaluate('''()=>({p:window.__P.length,src:document.getElementById("qo").dataset.src||"",vf:getComputedStyle(document.getElementById("qvf")).display,kb:document.getElementById("qkb").textContent,note:document.getElementById("qfn").textContent.slice(0,20)})''')
-    check('AI-written path still calls the AI and clears instant state',a['p']==1 and a['src']=='' and a['vf']!='none' and a['kb']=='🗝 Make answer key' and a['note'].startswith('AI-made'),a)
+    check('AI-written path still calls the AI and clears instant state',a['p']==1 and a['src']=='' and a['vf']!='none' and a['kb']=='Get the answers' and a['note'].startswith('Made by AI'),a)
     # ---- biology via instQ falls back ----
     pg.evaluate('QS=2;render()'); pg.evaluate('instQ()'); pg.wait_for_timeout(300)
     check('Biology instQ falls back to AI mode',pg.evaluate('QSRC')=='a')

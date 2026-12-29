@@ -1,0 +1,104 @@
+"""Runs the browser tests side by side, on Windows, Mac or Linux.
+
+    python run.py               every test
+    python run.py t2 s0_home    only these
+
+Each test gets its own copy of the site server and of the fake AI servers, on free ports, so tests never disturb each other.
+Set ICSE_ROOT to test another copy of the site. Everything a test prints is kept in log.txt next to its pictures, in ICSE_OUT (default: a temporary folder).
+"""
+import concurrent.futures as cf, functools, glob, http.server, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.environ.get('ICSE_ROOT') or os.path.dirname(HERE)
+OUT = os.environ.get('ICSE_OUT') or os.path.join(tempfile.gettempdir(), 'icse-tests')
+
+
+def chrome():
+    spots = [os.environ.get('CHROME'), '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+             r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+             os.path.expandvars(r'%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe'), shutil.which('chromium') or '']
+    for s in spots:
+        if s and os.path.exists(s):
+            return s
+    sys.exit('Google Chrome was not found. Set CHROME to its full path.')
+
+
+def free():
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); n = s.getsockname()[1]; s.close(); return n
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store'); super().end_headers()
+
+
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True; request_queue_size = 256  # many browsers knock at once
+    def handle_error(self, *a): pass
+
+
+def serve(port):
+    srv = Server(('127.0.0.1', port), functools.partial(Quiet, directory=ROOT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+
+def fit(src, ports, out):
+    """The older tests name Linux paths and fixed ports. Swap them for the ones in use."""
+    for a, b in ports.items():
+        src = src.replace(str(a), str(b))
+    return src.replace('/usr/bin/google-chrome', chrome().replace('\\', '/')).replace('/tmp/', out.replace('\\', '/') + '/')
+
+
+def one(name):
+    path = os.path.join(HERE, name + '.py')
+    raw = open(path, encoding='utf8').read()
+    out = os.path.join(OUT, name); os.makedirs(out, exist_ok=True)
+    ports = {8766: free()}
+    serve(ports[8766])
+    for fake, old in (('gem.py', 8777), ('gem2.py', 8778)):
+        if str(old) in raw:
+            ports[old] = free()
+            code = fit(open(os.path.join(HERE, fake), encoding='utf8').read(), {old: ports[old]}, out)
+            threading.Thread(target=lambda c=code: exec(compile(c, fake, 'exec'), {'__name__': 'fake'}), daemon=True).start()
+    time.sleep(.4)
+    sys.argv = [path]; sys.path.insert(0, HERE)
+    exec(compile(fit(raw, ports, out), path, 'exec'), {'__name__': '__main__', '__file__': path})
+
+
+def spawn(name):
+    t = time.time()
+    os.makedirs(os.path.join(OUT, name), exist_ok=True)
+    try:
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--one', name], capture_output=True, timeout=900,
+                           env={**os.environ, 'PYTHONIOENCODING': 'utf8', 'PYTHONUTF8': '1'})
+        txt, code = (r.stdout + r.stderr).decode('utf8', 'replace'), r.returncode
+    except subprocess.TimeoutExpired as e:
+        txt, code = ((e.stdout or b'') + b'\nTIMED OUT').decode('utf8', 'replace'), 1
+    with open(os.path.join(OUT, name, 'log.txt'), 'w', encoding='utf8') as f:
+        f.write(txt)
+    return name, code, txt, time.time() - t
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf8', errors='replace')
+    a = sys.argv[1:]
+    if a[:1] == ['--one']:
+        one(a[1]); sys.stdout.flush(); os._exit(0)
+    names = [os.path.splitext(os.path.basename(x))[0] for x in a] or sorted(
+        os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, '*.py')) if re.match(r'(t\d*|s\d.*)\.py$', os.path.basename(f)))
+    # start the slowest ones first, going by how long each took last time, so the whole run ends sooner
+    try: took = json.load(open(os.path.join(OUT, 'times.json')))
+    except Exception: took = {}
+    names.sort(key=lambda x: -took.get(x, 999))
+    bad = 0; n = int(os.environ.get('ICSE_JOBS') or max(2, min(6, (os.cpu_count() or 4) // 2)))
+    with cf.ThreadPoolExecutor(n) as ex:
+        for job in cf.as_completed([ex.submit(spawn, n) for n in names]):
+            name, code, txt, sec = job.result(); took[name] = round(sec)
+            ok = len(re.findall(r'^PASS ', txt, re.M)); fails = re.findall(r'^FAIL .*', txt, re.M); crash = code != 0 or 'TIMED OUT' in txt
+            bad += len(fails) + crash
+            print(f'{name:14} {ok:3} passed  {len(fails):2} failed  {"CRASHED  " if crash else ""}{sec:.0f}s')
+            for f in fails: print('    ' + f[:400])
+            if crash: print('    ' + '\n    '.join(txt.strip().splitlines()[-6:]))
+            if not ok and not fails and not crash: print('    (no checks; output) ' + txt.strip()[-600:].replace('\n', '\n    '))
+    json.dump(took, open(os.path.join(OUT, 'times.json'), 'w'))
+    print('ALL GOOD' if not bad else f'{bad} PROBLEM(S)'); sys.exit(1 if bad else 0)
