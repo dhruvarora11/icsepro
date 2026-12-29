@@ -735,6 +735,19 @@ footer{color:var(--mu)}#ambt{padding:2px 4px;font-size:inherit;min-height:0;disp
 @media(prefers-reduced-motion:reduce){.toast.ok::before{animation:none}.fold>summary::after,.sub>summary::after,.mkg>summary::after{transition:none}}
 /* the menu gives its buttons a display of their own, which beats the browser's normal hiding: keep Admin hidden from everyone but the owner */
 #nadm[hidden]{display:none!important}
+/* daily challenge: home card, page and class link */
+#dcc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-bottom:16px}#dcc[hidden]{display:none}#dcc>div:first-child{flex:1 1 320px;min-width:0}#dcc h2{margin:0 0 4px}#dcc p{margin:0;max-width:62ch}#dcc .row{margin:0;gap:8px}
+.dcr{display:flex;align-items:center;gap:12px 16px;padding:14px 0;border-top:1px solid var(--ln)}.hd+.dcr,h2+.dcr{border-top:0}.dcr>div{flex:1;min-width:0}.dcr p{margin:2px 0 0}.dcr .dcs{font-size:13px}.dcr .pill{white-space:nowrap}.dcr:last-child{padding-bottom:0}
+.dci{border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))!important}
+.dcbar{position:sticky;top:var(--dct,0px);z-index:5;display:flex;align-items:center;gap:8px;margin:-6px -8px 12px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--ln)}.dcbar button:first-child{margin-right:auto}
+.dct{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.dct.late{color:var(--wa)}
+.dch h2{margin:0 0 2px}.dch p{margin:0 0 12px}.dcv .out{margin-top:14px}.dce{border-top:1px solid var(--ln);margin-top:22px;padding-top:16px}.dce p{margin:0 0 10px}
+.dcg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:center;margin:6px 0 16px}.dcg h3{margin:0 0 8px}.dcp label{display:flex;align-items:center;gap:10px;margin:6px 0}.dcp input{width:84px;margin:0}.dcp label>span:first-child{min-width:44px}
+.dcw{background:var(--s2);border-radius:14px;padding:16px 18px}.dcw p{margin:4px 0 0}.dcm{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}.dcm small{font-size:20px;color:var(--mu);font-weight:600}
+#dcd{position:fixed;inset:0;background:#000c;z-index:70;display:grid;place-items:center;padding:14px;overflow:auto}#dcd .pbox{padding:18px;width:min(480px,calc(100vw - 28px));box-sizing:border-box}#dcd label.row{gap:10px;margin:12px 0}#dcd input[type=checkbox]{width:auto;margin:0}#dcd h2{margin-top:0}
+.dcq{background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:12px 0 16px;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:700px){#dcc .row{width:100%}#dcc .row button{flex:1 1 100%}.dcr{flex-wrap:wrap}.dcr>div{flex:1 1 100%}.dcr button{flex:1}.dcg{grid-template-columns:minmax(0,1fr)}#dcd .row button{flex:1 1 100%}}
+@media print{.dcv .out{margin:0}}
 [data-ic=play],[data-ie=play]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5.5v13L18.5 12z'/%3E%3C/svg%3E")}
 [data-ic=pause],[data-ie=pause]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E")}
 [data-ic=spark],[data-ie=spark]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4c.8 4.5 3.5 7.2 8 8-4.5.8-7.2 3.5-8 8-.8-4.5-3.5-7.2-8-8 4.5-.8 7.2-3.5 8-8z'/%3E%3C/svg%3E")}
@@ -784,6 +797,7 @@ footer{color:var(--mu)}#ambt{padding:2px 4px;font-size:inherit;min-height:0;disp
 <main>
 <section class="pg" id="p-home"><div class="ph"><div><h2 id="hi"></h2><p class="mu" id="his"></p></div><div class="row"><button class="p" data-ic="play" onclick="go('timer');tStart()">Quick 25-min focus</button><button data-ic="spark" onclick="go('plan');plan()">Plan my day</button><button data-ic="flask" onclick="go('q')">Practice test</button></div></div>
  <div class="stats" id="stats"></div>
+ <div class="card" id="dcc" hidden></div>
  <div class="hg"><div class="card" id="hoc"><div class="hd"><h2>Today</h2><button class="g" data-ie="right" onclick="go('plan')">Planner</button></div><div id="hol"></div></div>
  <div class="card" id="ttc"><div class="hd"><h2>Your ICSE 2027 timetable</h2></div><p class="mu" id="tts"></p><div id="ttl"></div><button class="g" id="ttm" data-ie="down" aria-expanded="false" aria-controls="ttl"></button></div></div>
  <div class="card" id="wkc"><div><h2>This week</h2><div id="hwt"></div></div><div id="hwk"></div></div>
@@ -847,6 +861,7 @@ footer{color:var(--mu)}#ambt{padding:2px 4px;font-size:inherit;min-height:0;disp
 <section class="pg" id="p-adm"><div class="ph"><div id="admh"></div></div><div class="card"><div id="adm" class="mu">Loading…</div></div></section>
 <section class="pg" id="p-lk"><div class="ph"><div><h2>Mock records</h2><p class="mu">Save every mock or pre-board in its own group (for example “ICSE Specimen Paper 2027” or “School name, Pre-boards 2025-26”), enter your marks for each subject, and see the average.</p></div></div><div class="card flat"><div class="row"><input id="mkn" maxlength="60" placeholder="Group name, e.g. ICSE Specimen Paper 2027" style="flex:1;min-width:200px" aria-label="Mock group name"><button class="p" data-ic="plus" onclick="mkAdd()">Add group</button></div></div><div id="mkl"></div><div class="ph sec"><div><h2>Mark-leak tracker</h2><p class="mu">After every test, log where you lost marks. Patterns show up fast.</p></div></div><div class="card"><div class="row lkf"><select id="lks" onchange="lkS()"></select><input id="lkc" list="lkd" placeholder="Chapter"><datalist id="lkd"></datalist><input id="lkm" type="number" min="0.5" step="0.5" placeholder="Marks lost" style="width:110px"><select id="lkr"></select></div><div class="row"><input id="lkn" placeholder="Note (optional)" style="flex:1"><button class="p" data-ic="plus" onclick="lkAdd()">Log it</button></div><div id="lka"></div></div></section>
 <section class="pg" id="p-ia"><div class="ph"><div><h2>Projects &amp; internal assessment</h2><p class="mu">Practical files, projects, orals and assignments, the marks everyone remembers in the last week. Your school sets the exact requirements, so edit freely.</p></div></div><div class="card flat"><div id="iaup"></div></div><div id="ial" class="grid"></div></section>
+<section class="pg" id="p-ch"><div class="ph"><div><h2>Boss challenge</h2><p class="mu">Very hard 20-mark papers, the same for everyone. Beat the clock, then check yourself with the full answer key.</p></div><div class="row noprint"><button data-ic="share" data-d="sh">Challenge your class</button></div></div><div id="dcb"></div></section>
 <section class="pg" id="p-bf"><div class="ph"><div><h2>Best of 5 calculator</h2><p class="mu">Enter your marks out of 100 (internal marks included) for each subject, real or predicted.</p></div></div><div class="card"><div class="row"><label>Compulsory subject <select id="bfc" onchange="S.bfc=this.value;save();bfR()"></select></label><label>Target % <input id="bft" type="number" min="1" max="100" style="width:80px" onchange="S.bft=this.value;save();bfR()"></label></div><div id="bfi" class="grid"></div><details class="hw"><summary class="mu">How it is worked out</summary><p class="mu">Physics, Chemistry and Biology are averaged (rounded up) into Science, History and Geography into one social-studies mark, and English Language and Literature into English. Your compulsory subject always counts and the best of the rest fill the remaining slots. Schools and colleges differ on the exact rule, so check the one that applies to you.</p></details></div><div class="card" id="bfr"><div id="bfo"></div></div></section>
 <div id="adbox" class="noprint"></div></main><footer class="mu noprint" style="text-align:center;padding:16px 10px 30px;font-size:12px">Free study aid · not affiliated with CISCE · <a href="about.html">About</a> · <a href="guides/">Guides</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/icse.pro/" target="_blank" rel="noopener noreferrer">Instagram</a><span id="ct"></span> · <button class="g" id="ambt" type="button" onclick="theme()" title="Change how the background moves">Background: Interactive</button></footer>
 <script src="cloud.js"></script><script src="md.js"></script><script src="figs.js"></script><script src="qgen.js?v=6"></script>
@@ -874,7 +889,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let QS=0,QD=1,QM="q",QT="c",QSRC="i",flt=-1,files=[];
 function toast(m){const t=document.createElement("div");m=String(m);t.className="toast"+(/[✓✨⚡🎉📋☕]/u.test(m)?" ok":"");t.setAttribute("role","status");t.textContent=m.replace(/\s*[✓✨⚡🎉📋☕]\s*/gu," ").trim();document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function theme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}
-const PG=[["home","🏠 Home"],["list","✅ Checklist"],["plan","📅 Planner"],["timer","⏱ Timer"],["q","🧪 Practice"],["a","🗝 Answer key"],["ck","✍ Answer check"],["lk","🗂 Mock records"],["ia","📌 Projects"],["bf","🎯 Best of 5"],["adm","📊 Admin"]];
+const PG=[["home","🏠 Home"],["list","✅ Checklist"],["plan","📅 Planner"],["timer","⏱ Timer"],["q","🧪 Practice"],["a","🗝 Answer key"],["ch","🔥 Challenge"],["ck","✍ Answer check"],["lk","🗂 Mock records"],["ia","📌 Projects"],["bf","🎯 Best of 5"],["adm","📊 Admin"]];
 function go(p){PG.forEach(([k],i)=>{$("p-"+k).classList.toggle("on",k==p);$("nav").children[i].classList.toggle("on",k==p)});scrollTo(0,0);cur=p;mini();if(p=="q"&&window.instUI)instUI()}let cur="home";
 $("nav").innerHTML=PG.map(([k,l])=>`<button onclick="go('${k}')"${k=="adm"?' id="nadm" hidden':""}>${l.replace(/^\S+ /,"")}</button>`).join("");
 document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=="Space"&&cur=="timer"){e.preventDefault();tStart()}else if(/^[1-6]$/.test(e.key))go(PG[e.key-1][0])});
@@ -1650,7 +1665,7 @@ addEventListener("keydown",e=>{if(e.key!="Escape")return;["sd","ed","lg"].forEac
 const CONTACT_EMAIL="";
 function legal(i){window.open(i?"terms.html":"privacy.html","_blank","noopener")}
 if(CONTACT_EMAIL)$("ct").innerHTML=' · <a href="mailto:'+esc(CONTACT_EMAIL)+'">Contact</a>';
-const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg"];
+const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg","dc"];
 function exportData(){const b=new Blob([JSON.stringify({v:1,user:UN(),data:S})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="icse-hub-backup-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup downloaded")}
 /* A backup file can come from anyone, so nothing in it is trusted: no HTML, no odd ids, no prototype keys. (Paper text "o"/"k" is escaped by the renderer.) */
 function cleanImp(v,k,d){if(d>12)return null;if(typeof v=="string"){if(k=="id")return v.replace(/[^\w:.-]/g,"").slice(0,40);v=v.slice(0,k=="o"||k=="k"?200000:5000);return k=="o"||k=="k"?v:v.replace(/</g,"‹").replace(/"/g,"”")}
@@ -1855,6 +1870,7 @@ ck:'<path d="M4 20.2h16"/><path class="i-tl" d="m5.5 16.5.7-3.6L16 3.6l2.9 2.9-9
 lk:'<path d="M3.5 18.5v-12a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path class="i-dr" pathLength="1" d="M7.5 16l3-3 2 2 4-4"/>',
 ia:'<path class="i-bn" d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5z"/><path class="i-dr" pathLength="1" d="M12 13v7.5"/>',
 bf:'<circle class="i-pl" cx="12" cy="12" r="8.5"/><circle class="i-pl" cx="12" cy="12" r="4.6"/><circle class="i-pp" cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ch:'<path class="i-dr" pathLength="1" d="M12 3.500c.5 3.500 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 .9-3.400 2-4.500.2 1.500.9 2.300 1.800 2.700C10 9 10.500 6 12 3.500z"/>',
 adm:'<path class="i-dr" pathLength="1" d="M5 20v-7"/><path class="i-dr" pathLength="1" d="M12 20V5"/><path class="i-dr" pathLength="1" d="M19 20v-10"/>',
 find:'<g class="i-tl"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.6 4.6"/></g>',
 x:'<path d="m6.5 6.5 11 11m0-11-11 11"/>'};
@@ -2491,5 +2507,128 @@ if(typeof CM!='undefined')Object.keys(NAME).forEach(function(k){CM.push({l:'back
 new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['data-bg','data-lite','data-theme','style']});if(rm.addEventListener){rm.addEventListener('change',sync);fine.addEventListener('change',sync)}
 if(navigator.getBattery)navigator.getBattery().then(function(q){function f(){var v=!q.charging&&q.level<=.2?1:0;if(v!==low){low=v;sync()}}q.addEventListener('levelchange',f);q.addEventListener('chargingchange',f);f()}).catch(function(){});
 sync();
+})();
+</script><script>
+/* daily challenge papers: the card on Home, the Challenge page and the link for the class.
+   The papers are kept in the database. Only signed-in students can read them, and only from their own day on. */
+(function(){
+"use strict";
+var CODE={Physics:'phy',Chemistry:'che',Biology:'bio',Mathematics:'mat','English Language':'eng','English Literature':'lit','Computer Applications':'com','History & Civics':'his',Geography:'geo',Hindi:'hin',Economics:'eco','Economic Applications':'eca','Commercial Applications':'cma'};
+var L=null,NX=null,bad='',busy=0,at='',OP='',TXT={},iv=0,vn=0,IN=null;
+var box=$('dcb'),card=$('dcc');
+/* the day in India, whatever the clock of the device is set to */
+function ist(){return new Date(Date.now()+198e5).toISOString().slice(0,10)}
+function dt(d,o){return pd(d).toLocaleDateString('en-IN',o||{day:'numeric',month:'long'})}
+function key(r){return r.day+'|'+r.sub}
+function st(r){return(S.dc||{})[key(r)]||null}
+function row(k){return(L||[]).filter(function(r){return key(r)==k})[0]||null}
+function words(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1]}
+function mine(a){return a.slice().sort(function(x,y){return(SUBS.indexOf(y.sub)>=0)-(SUBS.indexOf(x.sub)>=0)||x.id-y.id})}
+function newest(){return L&&L.length?mine(L.filter(function(r){return r.day==L[0].day})):[]}
+function n1(x){return String(Math.round(x*2)/2)}
+function put(e,h){if(e.__h!==h){e.__h=h;e.innerHTML=h}}
+function b(cls,ic,act,k,t){return'<button'+(cls?' class="'+cls+'"':'')+(ic?' data-ic="'+ic+'"':'')+' data-d="'+act+'"'+(k?' data-k="'+esc(k)+'"':'')+'>'+t+'</button>'}
+
+/* a class link leaves a small note on this device, so the right paper is waiting after signing in */
+try{IN=JSON.parse(localStorage.getItem('icse_ch')||'null');if(IN&&(!/^\d{4}-\d\d-\d\d\|/.test(IN.k||'')||Date.now()-IN.t>1728e5))IN=null;if(!IN)localStorage.removeItem('icse_ch')}catch(e){IN=null}
+function forget(){IN=null;try{localStorage.removeItem('icse_ch')}catch(e){}}
+if(IN&&$('boot')&&!CL.sess()){var bp=document.querySelector('.bbrand p'),bs=IN.k.split('|')[1];if(bp&&CODE[bs])bp.textContent='Sign up free to take the '+bs+' challenge';
+ var form=IN.a;delete IN.a;try{localStorage.setItem('icse_ch',JSON.stringify(IN))}catch(e){}
+ if(form)(function w(n){var c=$('bc');if(!c||n>80)return;if(c.hidden)setTimeout(function(){w(n+1)},50);else if($('boot')&&!$('am'))authForm(form=='in'?'in':'up')})(0)}
+
+function load(){if(!CLU||busy)return;busy=1;bad='';var u=CLU.uid;
+ Promise.all([CL.chList(),CL.chNext()]).then(function(r){busy=0;if(!CLU||CLU.uid!=u)return;at=ist();if(r[0].rows){L=r[0].rows;NX=r[1]}else bad=r[0].error;draw()})}
+function draw(){home();if(cur=='ch')page()}
+
+/* ---------- the card on Home ---------- */
+function home(){if(!CLU){if(USER&&!$('boot')){card.hidden=false;put(card,'<div><h2>Daily boss challenge</h2><p class="mu">Very hard 20-mark papers with full answer keys. You need a free online account for these, so your marks are saved.</p></div><div class="row">'+b('p','cloud','up','','Get an online account')+'</div>')}else card.hidden=true;return}
+ if(!busy&&!bad&&(!L||at!=ist()))load();
+ var G=newest(),h,t='<h2>Daily boss challenge</h2>';card.hidden=!!(L&&!G.length&&!NX);
+ if(bad&&!L)h='<div>'+t+'<p class="mu">'+bad+'</p></div><div class="row">'+b('','','re','','Try again')+'</div>';
+ else if(!L)h='<div>'+t+'<p class="mu">Loading the challenge…</p></div>';
+ else if(!G.length)h='<div>'+t+'<p class="mu">'+(NX?'The first one opens on '+dt(NX.day)+': '+esc(words(NX.subs))+'. Very hard, 20 marks, with a full answer key.':'')+'</p></div><div class="row">'+b('','share','sh','','Challenge your class')+'</div>';
+ else{var now=G[0].day==ist(),dn=G.filter(function(r){var s=st(r);return s&&s.m!=null});
+  h='<div>'+t+'<p class="mu">'+(dn.length?'You got '+dn.map(function(r){return n1(st(r).m)+'/'+r.marks+' in '+esc(r.sub)}).join(' and ')+(now?' today':'')+'. '+(NX?'Next one: '+dt(NX.day)+', '+esc(words(NX.subs))+'.':'Send it to your class and see who can beat you.')
+   :(now?'Today: ':dt(G[0].day)+': ')+esc(words(G.map(function(r){return r.sub})))+'. '+G[0].marks+' marks, about '+G[0].mins+' minutes, made harder than a normal paper.')+'</p></div><div class="row">'
+   +G.map(function(r,i){var s=st(r),n=esc(r.sub);return s&&s.m!=null?b('','check','op',key(r),n+' '+n1(s.m)+'/'+r.marks):s&&s.f!=null?b('p','edit','op',key(r),'Mark '+n):s?b('p','play','op',key(r),'Continue '+n):b(i||dn.length?'':'p','flame','op',key(r),'Start '+n)}).join('')+b('','share','sh','','Challenge your class')+'</div>'}
+ put(card,h)}
+
+/* ---------- the Challenge page ---------- */
+function stop(){clearInterval(iv);iv=0}
+function line(r,big){var s=st(r),d=s&&s.m!=null,x=d?n1(s.m)+'/'+r.marks:s?(s.f!=null?'Not marked yet':'Started'):'';
+ return'<div class="dcr"><div><b>'+esc(r.sub)+'</b><p class="mu">'+(big?'':dt(r.day)+' · ')+r.marks+' marks · '+r.mins+' minutes</p><p class="mu dcs">'+esc(r.chaps)+'</p></div>'+(x?'<span class="pill">'+x+'</span>':'')+b(big&&!d?'p':'','','op',key(r),d?'See answers':s?(s.f!=null?'Mark it':'Continue'):'Start')+'</div>'}
+function page(){stop();var v=++vn,h='';
+ if(!CLU){box.innerHTML='<div class="card">'+(USER?'<h2>You need a free online account</h2><p class="mu">Your marks are saved to it, and it works on all your devices. Everything you have saved here comes with you.</p>'+b('p','cloud','up','','Get an online account'):'<p class="mu">Sign in to open the challenge.</p>')+'</div>';return}
+ if(!L){box.innerHTML='<div class="card"><p class="mu">'+(bad||'Loading the challenge…')+'</p>'+(bad?b('','','re','','Try again'):'')+'</div>';if(!bad)load();return}
+ var r=OP&&row(OP);if(r){view(r,v);return}OP='';
+ var G=newest(),E=L.filter(function(x){return!G.length||x.day!=G[0].day}),i=IN&&row(IN.k);
+ if(i&&st(i)){forget();i=null}
+ if(i)h+='<div class="card dci"><h2>Your classmate challenged you</h2><p class="mu">'+(IN.m!=null?'They got '+n1(IN.m)+'/'+i.marks+' in '+esc(i.sub)+'. Can you beat that?':'It’s the '+esc(i.sub)+' paper from '+dt(i.day)+'. Who will get more?')+' The clock starts when you press the button.</p>'+b('p','flame','op',key(i),'Start '+esc(i.sub))+'</div>';
+ if(G.length)h+='<div class="card"><div class="hd"><h2>'+(G[0].day==ist()?'Today’s challenge':'Latest challenge')+'</h2><span class="mu">'+dt(G[0].day,{weekday:'long',day:'numeric',month:'long'})+'</span></div>'+(G.length>1?'<p class="mu">Pick the subject you study.</p>':'')+G.map(function(x){return line(x,1)}).join('')+'</div>';
+ if(NX)h+='<div class="card"><h2>'+(G.length?'Next challenge':'First challenge')+'</h2><p class="mu" style="margin:0">'+dt(NX.day,{weekday:'long',day:'numeric',month:'long'})+': '+esc(words(NX.subs))+'. It opens at midnight.</p></div>';
+ if(E.length)h+='<div class="card"><h2>Earlier challenges</h2>'+E.map(function(x){return line(x)}).join('')+'</div>';
+ box.innerHTML=h||'<div class="card"><p class="mu">No challenge is open right now. Please check again later.</p></div>'}
+
+function text(r,cols){var t=TXT[r.id]||(TXT[r.id]={}),q=cols.filter(function(c){return!t[c]});if(!q.length)return Promise.resolve({ok:1});
+ return CL.chGet(r.id,q).then(function(x){if(x.row)q.forEach(function(c){t[c]=x.row[c]});return x.row?{ok:1}:{error:x.error}})}
+function parts(r){return(TXT[r.id].paper.match(/\*\*PART [A-Z][^\n]*?\(\d+ Marks\)/g)||[]).map(function(x){return{n:x.match(/PART [A-Z]/)[0].replace('PART','Part'),m:+x.match(/(\d+) Marks/)[1]}})}
+function head(r){return'<div class="dch"><h2>'+esc(r.sub)+' challenge</h2><p class="mu">'+dt(r.day,{day:'numeric',month:'long',year:'numeric'})+' · '+r.marks+' marks · '+r.mins+' minutes</p></div>'}
+function bar(x){return'<div class="dcbar noprint">'+b('g','left','all','','All challenges')+x+'</div>'}
+function view(r,v){place();var s=st(r),fin=s&&s.f!=null,t=TXT[r.id]||{};
+ if(!t.paper||fin&&!t.answers)box.innerHTML='<div class="card">'+bar('')+'<p class="mu">'+(fin?'Opening the answer key…':'Opening the paper…')+'</p></div>';
+ text(r,fin?['paper','answers']:['paper']).then(function(x){if(v!=vn||cur!='ch')return;
+  if(!x.ok){box.innerHTML='<div class="card">'+bar('')+'<p class="mu">'+x.error+'</p>'+b('','','pg','','Try again')+'</div>';return}
+  if(fin)done(r);else sit(r)})}
+
+/* the bar with the clock stays in view: under the top bar on phones, at the very top on laptops, where the top bar scrolls away */
+function place(){var h=document.querySelector('header'),p=getComputedStyle(h).position;box.style.setProperty('--dct',(p=='sticky'||p=='fixed'?Math.floor(h.offsetHeight):0)+'px')}
+addEventListener('resize',place);
+/* sitting the paper */
+function sit(r){var k=key(r),s=st(r);if(!s){s={s:Date.now()};(S.dc||(S.dc={}))[k]=s;save();if(IN&&IN.k==k)forget();home()}
+ box.innerHTML='<div class="card dcv">'+bar('<span class="dct" id="dct" role="timer"></span>'+b('g','print','pr','','Print'))+head(r)+'<p class="mu noprint">Write your answers on paper, just like in the exam. Marks for each part are in brackets.</p><div class="out">'+fmt(TXT[r.id].paper)+'</div><div class="dce noprint" id="dce">'+ask(0)+'</div></div>';
+ tick(r);iv=setInterval(function(){tick(r)},1000)}
+function ask(y){return y?'<p><b>Finished?</b> The clock stops and the answer key opens.</p><div class="row">'+b('p','','fin','','Yes, show the answer key')+b('','','no','','Keep working')+'</div>'
+ :'<p class="mu">The answer key opens as soon as you finish, with the marks for every step.</p>'+b('p','check','ask','','I’ve finished')}
+function cl(n){return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+function tick(r){var e=$('dct'),s=st(r);if(!e||!s){stop();return}var g=Math.round((Date.now()-s.s)/1000),l=r.mins*60-g;
+ e.textContent=l>=0?cl(l)+' left':g>10800?'Started '+new Date(s.s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):cl(-l)+' over time';e.classList.toggle('late',l<0)}
+
+/* the answer key, and marking yourself */
+function note(m,of){var p=m/of;return p>=.85?'That is a serious score on a paper this hard.':p>=.6?'Strong work. This paper was made to be hard.':'This paper was made to be hard. Redo the parts where you lost marks and you will be ready for them next time.'}
+function sum(r){var s=st(r),d=s.m!=null;return'<b class="dcm">'+(d?n1(s.m):'–')+'<small>/'+r.marks+'</small></b><p class="mu">'+(d?note(s.m,r.marks)+(s.f?' You took '+Math.max(1,Math.round(s.f/60))+' min.':''):'Fill in your marks for each part and the total appears here.')+'</p>'}
+function done(r){var s=st(r);
+ box.innerHTML='<div class="card dcv">'+bar('')+head(r)+'<div class="dcg noprint"><div><h3>Mark yourself with the key below</h3><div class="dcp">'+parts(r).map(function(p,i){return'<label><span>'+p.n+'</span><input type="number" inputmode="decimal" min="0" max="'+p.m+'" step="0.5" data-i="'+i+'" value="'+(s.p&&s.p[i]!=null?s.p[i]:'')+'"> <span class="mu">out of '+p.m+'</span></label>'}).join('')+'</div></div><div class="dcw" id="dcw" role="status">'+sum(r)+'</div></div><div class="row noprint">'+b('p','share','sh',key(r),'Challenge your class')+b('','print','pr','','Print')+'</div></div>'
+  +'<div class="card"><h2>Answer key</h2><div class="out">'+fmt(TXT[r.id].answers)+'</div></div><details class="card fold"><summary><h2>The question paper</h2><span class="mu">Open it to compare with the key</span></summary><div class="out">'+fmt(TXT[r.id].paper)+'</div></details>'}
+box.addEventListener('input',function(e){var i=e.target.dataset.i,r=row(OP);if(i==null||!r)return;var P=parts(r),s=st(r),a=[].map.call(box.querySelectorAll('.dcp input'),function(x,n){var v=x.value.trim();if(v==='')return null;v=Math.round(Math.min(P[n].m,Math.max(0,+v||0))*2)/2;if(+x.value>P[n].m||+x.value<0)x.value=v;return v});
+ s.p=a;if(a.every(function(v){return v!=null}))s.m=a.reduce(function(x,y){return x+y},0);else delete s.m;save();$('dcw').innerHTML=sum(r);home()});
+
+/* ---------- challenge the class ---------- */
+function share(k){var G=newest(),r=k&&row(k)||G.filter(function(x){var s=st(x);return s&&s.m!=null})[0]||G[0]||null,O=k||!r?[]:G,d=$('dcd');if(d)d.remove();
+ var was=document.activeElement;d=document.createElement('div');d.id='dcd';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Challenge your class');
+ function sc(){var s=r&&st(r);return s&&s.m!=null?s.m:null}
+ function msg(){var c=$('dcy'),m=sc(),u=location.origin+'/challenge.html';if(!r)return'ICSE Pro has very hard 20-mark ICSE challenge papers with full answer keys. Who in our class can get the most?\n'+u;
+  var on=m!=null&&(!c||c.checked),w=r.day==ist()?'today’s':'the '+dt(r.day);u+='#'+r.day.replace(/-/g,'')+'-'+(CODE[r.sub]||'')+(on?'-'+n1(m):'');
+  return(on?'I got '+n1(m)+'/'+r.marks+' on '+w+' ICSE '+r.sub+' challenge. It’s a very hard paper. Can anyone here beat me?':'Try '+w+' ICSE '+r.sub+' challenge. It’s a very hard '+r.marks+'-mark paper with the full answer key. Who in our class can get the most?')+'\nIt’s free, just sign in and start: '+u}
+ function body(){var m=sc();d.innerHTML='<div class="pbox"><h2>Challenge your class</h2><p class="mu">Send this to your class group. Everyone gets the same paper and signs in with a free account to take it.</p>'+(O.length>1?'<label class="row">Subject <select id="dcz">'+O.map(function(x){return'<option value="'+esc(key(x))+'"'+(x==r?' selected':'')+'>'+esc(x.sub)+'</option>'}).join('')+'</select></label>':'')+(m!=null?'<label class="row"><input type="checkbox" id="dcy" checked> Include my marks ('+n1(m)+'/'+r.marks+')</label>':'')+'<p class="dcq" id="dcq"></p><div class="row"><button class="p" id="dcwa">Send on WhatsApp</button><button id="dccp" data-ic="copy">Copy message</button><button class="g" id="dcx">Cancel</button></div></div>';
+  var q=function(){$('dcq').textContent=msg()};q();if($('dcy'))$('dcy').onchange=q;if($('dcz'))$('dcz').onchange=function(){r=row(this.value);body();$('dcz').focus()};
+  $('dcwa').onclick=function(){open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank','noopener');bye()};
+  $('dccp').onclick=function(){var t=msg();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it in your class group ✓')},function(){prompt('Copy this:',t)});bye()};
+  $('dcx').onclick=bye}
+ function bye(){d.remove();if(was&&was.isConnected)was.focus()}
+ document.body.append(d);body();d.onclick=function(e){if(e.target==d)bye()};d.onkeydown=function(e){if(e.key=='Escape'){e.stopPropagation();bye()}};setTimeout(function(){if($('dcwa'))$('dcwa').focus()},60)}
+
+/* ---------- buttons ---------- */
+var A={op:function(k){OP=k;if(cur=='ch'){page();scrollTo(0,0)}else go('ch')},all:function(){OP='';page();scrollTo(0,0)},pg:function(){page()},re:function(){bad='';load();draw()},sh:function(k){share(k)},up:function(){upgradeDlg()},pr:function(){print()},
+ ask:function(){$('dce').innerHTML=ask(1);$('dce').querySelector('button').focus()},no:function(){$('dce').innerHTML=ask(0)},
+ fin:function(){var r=row(OP),s=r&&st(r);if(!s)return;var g=Math.round((Date.now()-s.s)/1000);s.f=g>10800?0:g;save();home();page();scrollTo(0,0)}};
+function hit(e){var x=e.target.closest('[data-d]');if(x)A[x.dataset.d](x.dataset.k||'')}
+card.addEventListener('click',hit);$('p-ch').addEventListener('click',hit);
+
+var g0=go;go=function(p){var was=cur,r=g0(p);if(cur=='ch'){if(was!='ch')page()}else{stop();vn++;if(was=='ch')OP=''}return r};
+addEventListener('hashchange',function(){setTimeout(function(){if(cur=='ch'){if(!box.firstChild)page()}else{stop();vn++;OP='';box.innerHTML=''}})});
+var r0=render;render=function(){var x=r0.apply(this,arguments);if(L&&CLU&&L.u!=CLU.uid){if(L.u){L=NX=null;OP=''}else L.u=CLU.uid}home();if(cur=='ch'&&!OP)page();return x};
+addEventListener('online',function(){if(bad){bad='';load();draw()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&CLU&&at&&at!=ist())load()});
+home();if(cur=='ch')page();
 })();
 </script></body></html>

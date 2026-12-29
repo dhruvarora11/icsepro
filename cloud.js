@@ -99,6 +99,12 @@ CL.put=async function(obj){const s=CL.sess();if(!s)return{error:"none"};
 CL.ping=async function(){const r=await authed("/rest/v1/rpc/ping",{method:"POST",body:{}});return r.ok&&r.data===true};
 CL.admin=async function(){const r=await authed("/rest/v1/rpc/admin_stats",{method:"POST",body:{}});return r.ok?r.data:null};
 
+/* ---- daily challenge papers: read-only. The database gives them to signed-in students only, and only once their day has come. ---- */
+const chE=r=>r.expired?"Your sign-in has run out. Sign out, then sign in again to open the challenge.":r.status===0?"Couldn’t reach the server. Check your internet and try again.":"The challenge couldn’t load. This is a problem on the server’s side, not yours. Try again in a minute.";
+CL.chList=async function(){const r=await authed("/rest/v1/challenges?select=id,day,sub,chaps,mins,marks&order=day.desc,id.asc&limit=300");return r.ok&&Array.isArray(r.data)?{rows:r.data}:{error:chE(r)}};
+CL.chNext=async function(){const r=await authed("/rest/v1/rpc/challenge_next",{method:"POST",body:{}});return r.ok&&r.data&&r.data[0]||null};
+CL.chGet=async function(id,cols){const r=await authed("/rest/v1/challenges?select="+cols.join(",")+"&id=eq."+(+id));return r.ok&&r.data&&r.data[0]?{row:r.data[0]}:{error:chE(r)}};
+
 /* ---- password-reset link: the email link brings the visitor back here with a token in the URL hash ---- */
 try{const h=location.hash||"";if(/[#&]type=recovery/.test(h)&&/access_token=/.test(h)){const p=new URLSearchParams(h.slice(1));CL.rec={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:+p.get("expires_in")||3600};history.replaceState(null,"",location.pathname+location.search)}
  else if(/[#&]type=signup/.test(h)&&/access_token=/.test(h)){const p=new URLSearchParams(h.slice(1));CL.conf={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_in:+p.get("expires_in")||3600};history.replaceState(null,"",location.pathname+location.search)}
