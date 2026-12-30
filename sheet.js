@@ -24,7 +24,7 @@ window.NB = (function () {
   var box = function () { return $("nbv"); }, day = function (d) { var x = pd(d); return LONG[x.getDay()] + ", " + x.getDate() + " " + MONL[x.getMonth()] + " " + x.getFullYear(); }, clip = function (t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1).trim() + "…" : t; };
   function before(t) { var m = +t.slice(0, 2) * 60 + +t.slice(3) - 30, h = Math.floor(m / 60); return (h > 12 ? h - 12 : h) + ":" + String(m % 60).padStart(2, "0") + "\u00a0" + (h < 12 ? "am" : "pm"); }
   /* the student's papers, the next one first; when all are over, all of them */
-  function papers() { var L = SUBS.filter(function (s) { return TTX[s]; }).map(function (s) { return { s: s, d: S.ex[s] || TTX[s][0] }; }).sort(function (a, b) { return a.d.localeCompare(b.d); }), n = L.filter(function (x) { return x.d >= today(); }); return n.length ? n : L; }
+  function papers() { var L = SUBS.filter(function (s) { return TTX[s]; }).map(function (s) { return { s: s, d: S.ex[s] || TTX[s][0] }; }).sort(function (a, b) { return a.d.localeCompare(b.d); }), n = L.filter(function (x) { return x.d >= today() && !exOver(x.s); }); return n.length ? n : L; }
 
   /* chapters to look at: marked weak or with marks lost first, then the ones many students find tough */
   function weak(s, n) {

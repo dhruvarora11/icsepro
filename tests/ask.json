@@ -576,5 +576,13 @@
 ["revision sheet for maths", "tool", {"t": "nb", "s": "Mathematics"}],
 ["one page sheet for history", "tool", {"t": "nb", "s": "History & Civics"}],
 ["how do i use the night before sheet", "how", {"t": "nb"}],
-["what is night blindness", "doubt"]
+["what is night blindness", "doubt"],
+["exam plan", "tool", {"t": "xp"}],
+["show my exam plan", "tool", {"t": "xp"}],
+["paper by paper plan", "tool", {"t": "xp"}],
+["what to do in the gap days", "tool", {"t": "xp"}],
+["plan my days until my next paper", "tool", {"t": "xp"}],
+["how do i use the exam plan", "how", {"t": "xp"}],
+["plan my day", "plan"],
+["how many days until my next paper", "date"]
 ]
