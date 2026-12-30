@@ -9,6 +9,8 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - `qgen.js` and `qgen-*.js` make practice papers on the device with no AI. `onscreen.js` lets a student answer one on screen.
 - `learn.js` turns a student’s own marks into a level for each chapter. Every tool asks it, so ask it too instead of working out “weak” again. `progress.js` draws the My progress page and loads only when it is opened.
 - `ask.js` is the search and Ask box. `traps.js`, `sheet.js`, `exams.js` and `format.js` load only when needed.
+- Mistakes (`p-ml`, under More) has two parts: the student’s own list, and the common ones in `traps.js`, written in our own words from CISCE’s reports. A chapter with no card must be listed in `TC0` in `index.html`. Which cards a student knows is kept on the device only. `f` on an entry in `S.leaks` is the day the student marked it fixed.
+- Check my answer keeps an answer, an English essay and a Hindi essay apart (`CKD`, `CKE`). The English and Hindi essays have a prompt each (`ckEP`, `ckHP`).
 - AI tools use the student's own key, straight from their browser. The site never holds a key.
 
 ## Rules

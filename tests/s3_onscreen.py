@@ -1,4 +1,4 @@
-"""Feature 3: a paper answered on the screen, why a wrong choice is wrong, and lost marks going to Where I lose marks.
+"""Feature 3: a paper answered on the screen, why a wrong choice is wrong, and lost marks going to My mistakes.
 Also the saved-link check: every link in links.json must still open and give exactly the same paper and answers."""
 import json,os,re
 from kit import *
@@ -84,7 +84,7 @@ def flow(p,ck,w,h,theme):
     A='S.leaks.filter(x=>x.src=="p")'; L=g.evaluate(A); by={}
     for x in L: by[x['c']]=by.get(x['c'],0)+x['m']
     ck(n+'lost marks are logged under the right chapters',by==lost and sum(by.values())==full-got,(by,lost)); ck(n+'each entry has a known reason, the subject and today',all(x['r'] in g.evaluate('LR') and x['s']=='Physics' and x['d']==g.evaluate('today()') and re.fullmatch(r'\w{10}',x['p']) for x in L))
-    ck(n+'the result says what was added','added to Where I lose marks' in t and next(iter(lost)) in t or 'more chapter' in t,t)
+    ck(n+'the result says what was added','added to My mistakes' in t and next(iter(lost)) in t or 'more chapter' in t,t)
     g.reload(); g.wait_for_timeout(1300); g.evaluate('go("q");loadH(0)'); ck(n+'a finished paper offers its marks',g.inner_text('#qas')=='See my marks' and not g.is_visible('#qrs')); g.click('#qas'); g.wait_for_selector('.osd'); ck(n+'a refresh adds nothing twice',len(g.evaluate(A))==len(L))
     g.click('#osu'); g.wait_for_timeout(100); ck(n+'Undo takes out only this paper',not g.evaluate(A) and g.evaluate('S.leaks.length')==1); g.reload(); g.wait_for_timeout(1300); g.evaluate('go("q");loadH(0);osGo()'); g.wait_for_selector('.osd'); ck(n+'Undo stays undone after a refresh',not g.evaluate(A)); look(g,ck,ph,1,n+'after Undo'); g.click('#osz'); g.wait_for_timeout(100); ck(n+'and can be put back',len(g.evaluate(A))==len(L))
     g.click('#osa'); g.wait_for_timeout(200); ck(n+'the answers can be read again, not changed',g.evaluate('[...document.querySelectorAll(".oso input,.osg button")].every(e=>e.disabled)') and not g.query_selector('#osr')); g.click('#osx'); g.wait_for_timeout(200); ck(n+'Back to the paper',g.is_visible('#qo') and not g.is_visible('#osv'))

@@ -105,7 +105,7 @@ CL.put=async function(obj,seen){const s=CL.sess();if(!s)return{error:"none"};con
 const isO=x=>!!x&&typeof x=="object"&&!Array.isArray(x);
 const can=CL.can=x=>x===undefined?"":Array.isArray(x)?"["+x.map(can).join()+"]":isO(x)?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+can(x[k])).join()+"}":JSON.stringify(x);
 const RECS=["done","leaks","mocks","log","dc","conf","hist","ev","rv","cd"];
-const who=(x,p)=>p=="hist"?String(x.l||x.n+"|"+String(x.o||"").length):!isO(x)?can(x):x.id!==undefined?"#"+x.id:/^ia\./.test(p)?x.t:can(x);
+const who=(x,p)=>p=="hist"?String(x.l||x.n+"|"+String(x.o||"").length):!isO(x)?can(x):x.id!==undefined?"#"+x.id:/^ia\./.test(p)?x.t:p=="leaks"?can({...x,f:undefined}):can(x);
 function lists(b,l,r,p,ln){const map=a=>{const m=new Map(),n={};(Array.isArray(a)?a:[]).forEach(x=>{if(x==null)return;let k=who(x,p);n[k]=(n[k]||0)+1;if(n[k]>1)k+="~"+n[k];m.set(k,x)});return m};
  const B=map(b),L=map(l),R=map(r),one=[...(ln?L:R).keys()],two=[...(ln?R:L).keys()],has=new Set(one);
  two.forEach((k,i)=>{if(has.has(k))return;let j=i-1,n=i+1;while(j>=0&&!has.has(two[j]))j--;while(j<0&&n<two.length&&!has.has(two[n]))n++;one.splice(j>=0?one.indexOf(two[j])+1:n<two.length?one.indexOf(two[n]):one.length,0,k);has.add(k)});

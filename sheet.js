@@ -17,7 +17,7 @@ window.NB = (function () {
     "Hindi": { r: ["Read Section B first. Pick four questions from your two books, with at least one from each book.", "Then choose your composition topic in Section A."], t: [["Section A: answer everything (40 marks)", 80], ["Section B: four answers (10 marks each)", 88, "22 minutes each"], ["Check spellings and matras", 12]] },
     "Computer Applications": { r: CH("four programs", "Section B"), t: [["Section A: answer everything (40 marks)", 45], ["Section B: four programs (15 marks each)", 65, "about 16 minutes each"], ["Check brackets, semicolons and variable names", 10]] }
   }, OTHER = { r: ["Read the questions with a choice first, and pick the ones you know best.", "Then read the questions you must answer, and notice the marks."], t: [["All your answers", 110, "about 1 minute for each mark"], ["Read your answers again", 10]] };
-  /* the advice in Where I lose marks, said for the night before: a new habit is too late, so these five say what to do in the exam hall */
+  /* the advice in My mistakes, said for the night before: a new habit is too late, so these five say what to do in the exam hall */
   var TIP = { "Concept gap": "Read your notes on the chapters above once more, slowly. Do not start new ones.", "Wrong formula or method": "Write the formula first, then put in the numbers.", "Diagram / labels": "Draw with a pencil and a ruler, and label every part.", "Ran out of time": "If you are stuck, leave a space, go on, and come back at the end.", "Spelling or grammar": "Keep two minutes at the end to read for spelling." };
   var EASY = { "Mathematics": ["Silly mistake", "Steps / presentation", "Didn’t read the question"], "Physics": ["Missing units", "Diagram / labels", "Didn’t read the question"], "Chemistry": ["Didn’t read the question", "Missing units", "Silly mistake"], "Biology": ["Diagram / labels", "Spelling or grammar", "Didn’t read the question"], "Geography": ["Diagram / labels", "Didn’t read the question", "Ran out of time"], "Computer Applications": ["Silly mistake", "Didn’t read the question", "Ran out of time"] }, EASYX = ["Didn’t read the question", "Ran out of time", "Spelling or grammar"];
   var LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -34,7 +34,7 @@ window.NB = (function () {
   }
   /* why marks were lost: this subject first, then all subjects, then the easy marks in this kind of paper */
   function why(s) {
-    var sum = function (f) { var o = {}; (S.leaks || []).filter(f).forEach(function (x) { if (LT[x.r]) o[x.r] = (o[x.r] || 0) + lkM(x); }); return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); }, A = sum(function (x) { return x.s == s; }), own = A.length;
+    var sum = function (f) { var o = {}; (S.leaks || []).filter(function (x) { return !x.f && f(x); }).forEach(function (x) { if (LT[x.r]) o[x.r] = (o[x.r] || 0) + lkM(x); }); return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); }, A = sum(function (x) { return x.s == s; }), own = A.length;
     if (!own) { A = sum(function () { return true; }); own = A.length; } (EASY[s] || EASYX).forEach(function (r) { if (A.length < 3 && A.indexOf(r) < 0) A.push(r); });
     return { L: A.slice(0, 3), own: own };
   }
