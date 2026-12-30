@@ -24,7 +24,7 @@ def cards(p,ck):
 def before(p,ck,w,h,th):
     ph=w<700; n=f'before {w} {th}: '; b,g,er=ctx(p,w,h,OUT,th); start(g,{},ON); S=lambda:g.evaluate(STATE)
     g.evaluate(MAKE,['Physics','Force, Sound, Calorimetry','']); g.wait_for_timeout(700); s=S(); ck(n+'a new student’s very first paper opens straight away',not s['on'] and s['paper'] and s['made'],s)
-    g.evaluate(MAKE,['Physics','Force, Sound, Calorimetry','']); g.wait_for_timeout(700); s=S(); ck(n+'the next paper starts with 3 cards from its chapters',s['on'] and s['n']=='1 of 3' and s['c'] in ('Force','Sound','Calorimetry') and not s['paper'] and s['made'],s); look(g,ck,ph,1,n+'a card'); g.wait_for_timeout(2300); g.screenshot(path=f'{OUT}s5_before_{w}_{th}.png')
+    g.evaluate('tcUse()'); g.evaluate(MAKE,['Physics','Force, Sound, Calorimetry','']); g.wait_for_timeout(700); s=S(); ck(n+'the next paper starts with 3 cards from its chapters',s['on'] and s['n']=='1 of 3' and s['c'] in ('Force','Sound','Calorimetry') and not s['paper'] and s['made'],s); look(g,ck,ph,1,n+'a card'); g.wait_for_timeout(2300); g.screenshot(path=f'{OUT}s5_before_{w}_{th}.png')
     ck(n+'it starts at the top, with the title in focus',g.evaluate('scrollY==0&&document.activeElement==$("tcv").querySelector("h2")'))
     t=g.inner_text('#tcv'); ck(n+'a card says what goes wrong, what to do, a check and where it is from',all(x in t for x in ('What goes wrong','Do this instead','Quick check','Show the answer','examiners’ report on the 202')),t)
     ck(n+'the answer is hidden until it is asked for',not g.locator('.tcp details p').is_visible()); g.click('.tcp summary'); g.wait_for_timeout(150); ck(n+'then it shows',g.locator('.tcp details p').is_visible())

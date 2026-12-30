@@ -83,8 +83,10 @@ $("pr").onclick=function(){try{localStorage.setItem("icse_open",JSON.stringify({
 $("ag").onclick=$("nb").onclick=function(){start()};
 /* after midnight in India: a puzzle nobody has touched changes by itself, a finished one offers the new one, one in progress may be finished first */
 function newDay(){if(!P||number()==P.n)return;if(G.end){$("nw").hidden=false;$("wa").classList.remove("p");$("dp").textContent=""}else if(!G.x.length)start()}
-function tick(){if(!P||!G)return;var t=Date.now();if(run&&t-seen>6e3)run+=t-seen;/* the computer was asleep */seen=t;if(run){timer();if(secs()%10==0)store()}newDay()}
-setInterval(tick,500);document.addEventListener("visibilitychange",function(){if(!P||G.end)return newDay();if(document.hidden){stop();store()}else{run=seen=Date.now();newDay()}});addEventListener("pagehide",function(){if(P&&!G.end)store()});
+/* time while the computer was asleep does not count */
+function awake(){var t=Date.now();if(run&&t-seen>6e3)run+=t-seen;seen=t}
+function tick(){if(!P||!G)return;awake();if(run){timer();if(secs()%10==0)store()}newDay()}
+setInterval(tick,500);document.addEventListener("visibilitychange",function(){if(!P||G.end)return newDay();awake();if(document.hidden){stop();store()}else{run=seen=Date.now();newDay()}});addEventListener("pagehide",function(){if(P&&!G.end){awake();store()}});
 start();window.DAILY={plan:plan,puzzle:puzzle,number:number,list:LIST,tick:tick,msg:msg};
 })();
 </script></body></html>

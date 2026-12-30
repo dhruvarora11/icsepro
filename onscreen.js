@@ -21,7 +21,7 @@
     if (r.x && (t = cleanX(r.x))) o.x = t; if (r.sv >= 0 && r.sv <= 100) o.sv = Math.round(r.sv);
     P.qs.forEach(function (q, i) { q.parts.forEach(function (p, j) { k = i + "." + j; x = r.a && r.a[k]; if (!x) return; var y = {}; if (p.opts && x.c >= -1 && x.c < p.opts.length) y.c = Math.floor(x.c); if (x.s) y.s = 1; if (x.m >= 0 && x.m <= p.m) y.m = Math.floor(x.m); if (x.r >= 0 && x.r < LR.length) y.r = Math.floor(x.r); o.a[k] = y; }); });
     if (P.pick && Array.isArray(r.pk)) o.pk = r.pk.filter(function (i, n, a) { return P.qs[i] && P.qs[i].sec == "B" && a.indexOf(i) == n; }).slice(0, P.pick);
-    o.e = r.e ? 1 : 0; o.un = r.un ? 1 : 0; o.at = Math.max(0, Math.min(steps0(o).length - 1, Math.floor(r.at) || 0)); return o;
+    o.e = r.e ? 1 : 0; o.un = r.un ? 1 : 0; if (r.fx) o.fx = 1; o.at = Math.max(0, Math.min(steps0(o).length - 1, Math.floor(r.at) || 0)); return o;
   }
   /* the exam clock: s when reading began, r and w how long reading and writing last, k when writing was started early, e when it ended, o 1 if time ran out,
      c the question open now and since when, q the time spent on each question, f flagged, d done, p the Section B questions chosen, v 1 once marking has begun */
@@ -148,12 +148,14 @@
     else if (L.length) h += '<div class="osl"><p>These marks were added to <a href="#" id="osw">Where I lose marks</a>:</p><ul>' + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (c, i, a) { return i < 3 ? "<li>" + esc(c) + ": " + mk(by[c]) + "</li>" : i == 3 ? '<li class="mu">and ' + (a.length - 3) + (a.length == 4 ? " more chapter" : " more chapters") + "</li>" : ""; }).join("") + '</ul><div class="row"><button id="osu" data-ic="undo">Undo</button></div></div>';
     else h += '<div class="osl"><p>These mistakes are not in Where I lose marks.</p><div class="row"><button id="osz" data-ic="plus">Add them</button></div></div>';
     if (R.x && P.mode == "f") h += '<div class="row">' + (R.sv >= 0 ? '<span class="mu">Saved in My test marks as ' + R.sv + "%.</span>" : '<button id="osv2" data-ic="plus">Save ' + Math.round(t.got / t.of * 100) + "% in My test marks</button>") + "</div>";
-    h += '<div class="row osb"><button class="p" id="osn">' + (chs.length ? "Practise what I got wrong" : "Make another paper") + '</button><button id="oss" data-ic="share">Send to a friend</button></div></div>';
+    h += '<div class="row osb"><button class="p" id="osn">' + (chs.length ? "Practise what I got wrong" : "Back to my plan") + "</button>" + (chs.length && R.fx ? '<button id="osb2" data-ic="cal">Back to my plan</button>' : '<button id="oss" data-ic="share">Send to a friend</button>') + "</div></div>";
     box.innerHTML = h; var on = function (i, f) { var e = $(i); if (e) e.onclick = f; };
     on("osv2", function () { R.sv = saveMark(Math.round(t.got / t.of * 100)); keep(); draw(); });
     on("osx", close); on("osu", undo); on("osz", redo); on("osw", function (e) { e.preventDefault(); go("ml"); lkV("p"); }); on("osa", function () { R.at = 0; draw(1); });
     on("oss", function () { sendQ(); var e = $("qsm"); if (e && !part) e.value = t.got; });
-    on("osn", function () { close(); QS = SUBS.indexOf(P.sub) < 0 ? QS : SUBS.indexOf(P.sub); QT = "c"; QM = "q"; QSRC = "i"; $("qc").value = chs.slice(0, 3).join(", "); $("qk").value = chs.length == 1 ? 10 : 20; render(); qtUI(); instQ(); });
+    /* two next steps at most. After a paper made to fix a mistake, one of them leads back to the plan. */
+    var plan = function () { close(); PW = 0; PD = today(); go("plan"); }; on("osb2", plan);
+    on("osn", chs.length ? function () { var s = P.sub; close(); fixIt(s, chs.slice(0, 3), chs.length == 1 ? 10 : 20); } : plan);
     if (top) begin();
   }
 
@@ -247,7 +249,7 @@
     var sub = QGEN.linkSub(link), r; if (!sub || !(await QGEN.load(sub))) return false; r = QGEN.openLink(link); if (!r || !r.same || !r.qs) return false;
     P = { id: idOf(link), link: link, sub: sub, title: r.title, marks: r.marks, qs: r.qs, pick: r.pick, mode: r.mode };
     var q = $("qo"); if (q.dataset.link != link) { q.classList.remove("mu"); q.dataset.raw = r.paper; q.dataset.src = "qgen"; q.dataset.key = r.key; q.dataset.link = link; q.innerHTML = fmt(r.paper); $("qko").style.display = "none"; }
-    R = clean(all()[P.id], link); if (R.e) R.at = -1; VW = "q"; go("q"); $("p-q").classList.add("osn"); if (isMock() && !R.x && !R.pk && !Object.keys(R.a).length) { intro(1); return true; } keep(); draw(1); return true;
+    R = clean(all()[P.id], link); if (link == FXL) R.fx = 1; if (R.e) R.at = -1; VW = "q"; go("q"); $("p-q").classList.add("osn"); if (isMock() && !R.x && !R.pk && !Object.keys(R.a).length) { intro(1); return true; } keep(); draw(1); return true;
   }
   window.ONS = { open: open, close: close, steps: function () { return P && R ? steps() : []; }, state: function () { return { p: P, r: R, t: P && R ? sums() : null }; } };
 })();

@@ -151,7 +151,7 @@ window.TRAPS = (function () {
    Which cards were shown, and the choice to turn them off, stay on this device under icse_tc:<user>. */
 window.TC = (function () {
   "use strict";
-  var REST = 14, L = [], at = 0, ready = "", api = { mode: "" };
+  var REST = 14, L = [], at = 0, ready = "", fx = false, api = { mode: "" };
   var KEY = function () { return "icse_tc:" + (USER || "guest"); }, dayNo = function () { return Math.floor(Date.now() / 864e5); }, box = function () { return $("tcv"); };
   function mem() { var o; try { o = JSON.parse(localStorage.getItem(KEY()) || "{}"); } catch (e) { } o = o && typeof o == "object" && !Array.isArray(o) ? o : {}; var s = {}; TRAPS.forEach(function (x) { var v = o.s && o.s[x.id]; if (typeof v == "number" && v > 0) s[x.id] = v; }); return { s: s, off: o.off ? 1 : 0 }; }
   function put(o) { try { localStorage.setItem(KEY(), JSON.stringify(o)); } catch (e) { } }
@@ -174,16 +174,16 @@ window.TC = (function () {
   function top() { scrollTo(0, 0); var f = box().querySelector("[tabindex='-1']"); if (f) f.focus({ preventScroll: true }); }
 
   /* before a paper: one card at a time. Skip is always there, and the paper is already waiting underneath. */
-  function pre(s, chs, made) {
-    if (mem().off) return false; L = pick(s, chs, 3, true); if (!L.length) return false; at = 0; ready = made ? "Your paper is ready. First, " : ""; saw([L[0].id]); step(); return true;
+  function pre(s, chs, made, fix) {
+    if (mem().off && !fix) return false; L = pick(s, chs, fix ? 1 : 3, !fix); fx = !!fix; if (!L.length) return false; at = 0; ready = made ? (fx ? "First, " : "Your paper is ready. First, ") : ""; saw([L[0].id]); step(); return true;
   }
   function step() {
     var x = L[at], last = at == L.length - 1;
     show("p", '<div class="ph"><div><h2 tabindex="-1">Before you start</h2><p class="mu">' + ready + (L.length > 1 ? L.length + " mistakes" : ready ? "a mistake" : "A mistake") + ' that examiners often see.</p></div></div><div class="card tcp">' + (L.length > 1 ? '<div class="osp"><span>' + (at + 1) + " of " + L.length + '</span><div class="bar"><i style="width:' + Math.round((at + 1) / L.length * 100) + '%"></i></div></div>' : "") +
-      "<h3>" + esc(x.c) + "</h3>" + face(x) + '<div class="row"><button class="p" id="tcx" data-ic="' + (last ? "file" : "right") + '">' + (last ? "Show my paper" : "Next") + "</button>" + (last ? "" : '<button class="g" id="tck">Skip to my paper</button>') + "</div></div>");
+      "<h3>" + esc(x.c) + "</h3>" + face(x) + '<div class="row"><button class="p" id="tcx" data-ic="' + (last && !fx ? "file" : "right") + '">' + (last ? (fx ? "Start the questions" : "Show my paper") : "Next") + "</button>" + (last ? "" : '<button class="g" id="tck">Skip to my paper</button>') + "</div></div>");
     $("tcx").onclick = function () { if (last) done(); else { at++; saw([L[at].id]); step(); } }; if ($("tck")) $("tck").onclick = done; top();
   }
-  function done() { close(); qShow(); var b = $("qas"); if (b && b.offsetParent) b.focus({ preventScroll: true }); }
+  function done() { close(); if (fx) return osGo(); qShow(); var b = $("qas"); if (b && b.offsetParent) b.focus({ preventScroll: true }); }
 
   /* all the cards of a subject, a chapter at a time */
   function open(s, c) {
