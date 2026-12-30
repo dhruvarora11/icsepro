@@ -6,7 +6,8 @@ SITE=os.environ.get('ICSE_BASE','http://127.0.0.1:8766/'); BASE=SITE+'index.html
 USER={"id":"11111111-1111-1111-1111-111111111111","email":"kid@example.com","user_metadata":{"username":"student1234"}}
 SESS={"access_token":"AAA","refresh_token":"RRR","expires_in":3600,"token_type":"bearer","user":USER}
 CORS={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}
-LOCAL='''()=>{sessionStorage.setItem("booted",1);localStorage.setItem("icse_acc",JSON.stringify({tester:{s:"x",h:"y",e:"a@b.co"}}));localStorage.setItem("icse_cur","tester")}'''
+LOCAL='''()=>{sessionStorage.setItem("booted",1);localStorage.setItem("icse_acc",JSON.stringify({tester:{s:"x",h:"y",e:"a@b.co"}}));localStorage.setItem("icse_cur","tester");localStorage.setItem("icse_tc:tester",'{"off":1}')}'''
+# (the cards before a paper are switched off here, so that each test looks at one thing; s5_traps.py switches them on)
 # what a student who used the site before this change has on the device
 OLD={"ch":{"Physics":["Force","My own chapter"]},"cats":["Study","Notes","PYQs","Revision"],"ex":{"Physics":"2027-03-08"},"done":{"Physics|Force|Study":True},"tasks":[{"id":"t1","s":"Physics","c":"Force","k":"Study","m":30,"date":"2026-01-05","d":0}],
  "conf":{"Physics|Force":1},"log":{"2026-01-05":45},"hist":[],"leaks":[{"d":"2026-01-05","s":"Physics","c":"Force","m":3,"r":"Missing units","n":"old note"}],"mocks":[{"n":"Old pre-board","d":"2026-01-06","m":{"Physics":71}}],"marks":{"Physics":"77"},"bft":"90","subs":["Physics","Mathematics"]}

@@ -79,7 +79,7 @@ def screen(p,ck0,w,h,theme):
         ck(f'"{q}": no study tips, nothing sent, nothing kept','14416' in A.text() and not re.search(r'paper|chapter|study|practise',A.text(),re.I) and not sent and g.evaluate('JSON.stringify([S,Object.keys(localStorage)])')==before,A.text())
     g.screenshot(path=OUT+f's2_{nm.replace(" ","_")}_care.png'); g.evaluate('localStorage.removeItem(kk())')
     # no key: a study question still gets something useful
-    t=A.ask("What is Ohm's law?"); r=A.rows(); ck('a study question without a key: a practice paper first, then a small link for the key',r[0].startswith('Practise Current') and r[-1]=='Get a free AI key' and g.evaluate('b=>[...document.querySelectorAll(b+" button")].pop().classList.contains("sm")',A.box),r)
+    t=A.ask("What is Ohm's law?"); r=A.rows(); ck('a study question without a key: common mistakes, then a practice paper, then a small link for the key',r[0].startswith('See common mistakes in Current') and r[1].startswith('Practise Current') and r[-1]=='Get a free AI key' and g.evaluate('b=>[...document.querySelectorAll(b+" button")].pop().classList.contains("sm")',A.box),r)
     g.mouse.move(1,1); m=g.evaluate('b=>[...document.querySelectorAll(b+" button.p")].length',A.box); ck('one highlighted button in an answer',m==1,m); A.shut()
     g.context.set_offline(True); A.ask('make a chemistry paper'); A.tap('Open it in Practice'); ck('works with no internet',g.evaluate('[cur,SUBS[QS]].join()')=='q,Chemistry'); g.context.set_offline(False)
     ck('nothing typed was sent anywhere',not calls,calls[:3]); ck('no sideways scrolling',not g.evaluate(WIDE))

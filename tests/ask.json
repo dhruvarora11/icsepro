@@ -559,5 +559,15 @@
 ["maths chapter 5", ["subject", "name", "unsure"]],
  ["answer a paper on screen", "tool", {"t": "os"}],
  ["i want to give an online test", "tool", {"t": "os"}],
- ["how do i answer on the screen", "how", {"t": "os"}]
+ ["how do i answer on the screen", "how", {"t": "os"}],
+["common mistakes in Force", "tool", {"t": "tc", "c": "Force"}],
+["trap cards", "tool", {"t": "tc"}],
+["trap card dikhao", "tool", {"t": "tc"}],
+["what mistakes do students make in trigonometry", "tool", {"t": "tc", "c": "Trigonometry"}],
+["common mistakes in chemistry", "tool", {"t": "tc", "s": "Chemistry"}],
+["examiner report physics", "tool", {"t": "tc", "s": "Physics"}],
+["what do examiners say about organic chemistry", "tool", {"t": "tc", "c": "Organic"}],
+["common errors students make", "tool", {"t": "tc"}],
+["my common mistakes", "tool"],
+["where do i keep making mistakes", "tool"]
 ]
