@@ -74,7 +74,7 @@ with sync_playwright() as p:
 
     # ---- big rotated photo
     pg.set_input_files('#ckf',HERE+'/big_rot.jpg'); pg.wait_for_timeout(2500)
-    info=pg.evaluate('''async()=>{const f=$("ckf").files[0];const t0=performance.now();const o=await imgPrep(f);const ms=performance.now()-t0;
+    info=pg.evaluate('''async()=>{const f=ckF[0];const t0=performance.now();const o=await imgPrep(f);const ms=performance.now()-t0;
       const im=new Image();im.src="data:"+o.type+";base64,"+o.data;await im.decode();return{type:o.type,len:o.data.length,orig:f.size,w:im.naturalWidth,h:im.naturalHeight,ms:Math.round(ms)}}''')
     print('   prepared:',info)
     check('big photo is shrunk to JPEG, at least 8x smaller',info['type']=='image/jpeg' and info['len']*0.75*8<info['orig'],info)
@@ -97,13 +97,13 @@ with sync_playwright() as p:
     check('feedback is shown',('Marks: 2/3' in out) and ('Add the unit' in out),out[:120])
 
     # ---- plain big photo, no rotation
-    pg.set_input_files('#ckf',HERE+'/big.jpg'); pg.wait_for_timeout(2500)
-    i2=pg.evaluate('''async()=>{const f=$("ckf").files[0];const o=await imgPrep(f);const im=new Image();im.src="data:"+o.type+";base64,"+o.data;await im.decode();return{type:o.type,len:o.data.length,orig:f.size,w:im.naturalWidth,h:im.naturalHeight}}''')
+    pg.evaluate('ckRm()'); pg.set_input_files('#ckf',HERE+'/big.jpg'); pg.wait_for_timeout(2500)
+    i2=pg.evaluate('''async()=>{const f=ckF[0];const o=await imgPrep(f);const im=new Image();im.src="data:"+o.type+";base64,"+o.data;await im.decode();return{type:o.type,len:o.data.length,orig:f.size,w:im.naturalWidth,h:im.naturalHeight}}''')
     check('plain big photo: 2000 x 1500 JPEG',i2['type']=='image/jpeg' and i2['w']==2000 and i2['h']==1500,i2)
 
     # ---- small image is sent as it is
-    pg.set_input_files('#ckf',HERE+'/small.png'); pg.wait_for_timeout(700)
-    i3=pg.evaluate('''async()=>{const f=$("ckf").files[0];const o=await imgPrep(f);const raw=await b64(f);return{type:o.type,same:o.data===raw,orig:f.size}}''')
+    pg.evaluate('ckRm()'); pg.set_input_files('#ckf',HERE+'/small.png'); pg.wait_for_timeout(700)
+    i3=pg.evaluate('''async()=>{const f=ckF[0];const o=await imgPrep(f);const raw=await b64(f);return{type:o.type,same:o.data===raw,orig:f.size}}''')
     check('small image is left untouched',i3['type']=='image/png' and i3['same'],i3)
 
     # ---- an unsupported type falls back to the original bytes
@@ -113,7 +113,7 @@ with sync_playwright() as p:
     check('a file that cannot be decoded falls back instead of failing',i5['type']=='image/jpeg' and i5['same'],i5)
 
     # ---- text-only answer still works
-    pg.set_input_files('#ckf',[]); pg.fill('#cka','Force equals mass times acceleration, F = ma.')
+    pg.evaluate('ckRm()'); pg.fill('#cka','Force equals mass times acceleration, F = ma.')
     n0=len(reqs); pg.click('#p-ck button[onclick^=ckGo]'); pg.wait_for_timeout(1500)
     st=[r for r in reqs[n0:] if 'streamGenerateContent' in r['url']]
     ok=len(st)==1 and 'inline_data' not in st[0]['body']
