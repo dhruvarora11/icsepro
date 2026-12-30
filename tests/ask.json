@@ -569,5 +569,12 @@
 ["what do examiners say about organic chemistry", "tool", {"t": "tc", "c": "Organic"}],
 ["common errors students make", "tool", {"t": "tc"}],
 ["my common mistakes", "tool"],
-["where do i keep making mistakes", "tool"]
+["where do i keep making mistakes", "tool"],
+["night before sheet", "tool", {"t": "nb"}],
+["night before sheet for physics", "tool", {"t": "nb", "s": "Physics"}],
+["last minute revision for chemistry", "tool", {"t": "nb", "s": "Chemistry"}],
+["revision sheet for maths", "tool", {"t": "nb", "s": "Mathematics"}],
+["one page sheet for history", "tool", {"t": "nb", "s": "History & Civics"}],
+["how do i use the night before sheet", "how", {"t": "nb"}],
+["what is night blindness", "doubt"]
 ]
