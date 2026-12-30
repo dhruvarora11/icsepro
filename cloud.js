@@ -13,9 +13,9 @@ CL.save=function(s,remember){const t={access_token:s.access_token,refresh_token:
 CL.clear=function(){try{localStorage.removeItem(SK);sessionStorage.removeItem(SK)}catch(e){}};
 
 /* ---- low-level request ---- */
-async function req(path,o){o=o||{};const h={apikey:K,"Content-Type":"application/json"};if(o.token)h.Authorization="Bearer "+o.token;if(o.prefer)h.Prefer=o.prefer;
+async function req(path,o){o=o||{};const body=o.body===undefined?undefined:JSON.stringify(o.body);const h={apikey:K,"Content-Type":"application/json"};if(o.token)h.Authorization="Bearer "+o.token;if(o.prefer)h.Prefer=o.prefer;
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
- try{const r=await fetch(U+path,{method:o.method||"GET",headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body),signal:ac.signal});
+ try{const r=await fetch(U+path,{method:o.method||"GET",headers:h,body,signal:ac.signal,keepalive:document.hidden&&!!body&&body.length<20000});
   let d=null;const t=await r.text();try{d=t?JSON.parse(t):null}catch(e){}
   return{ok:r.ok,status:r.status,data:d}}
  catch(e){return{ok:false,status:0,data:null}}
@@ -90,9 +90,34 @@ CL.pull=async function(){const s=CL.sess();if(!s)return{error:"none"};
  const r=await authed("/rest/v1/user_data?select=json,ts&user_id=eq."+encodeURIComponent(s.user.id));
  if(r.expired)return{expired:true};if(!r.ok)return{error:CL.err(r)};
  return{row:r.data&&r.data[0]||null}};
-CL.put=async function(obj){const s=CL.sess();if(!s)return{error:"none"};
- const r=await authed("/rest/v1/user_data?on_conflict=user_id",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:{user_id:s.user.id,json:obj,ts:obj.ts||Date.now(),updated_at:new Date().toISOString()}});
- if(r.expired)return{expired:true};return r.ok?{ok:true}:{error:CL.err(r)}};
+/* Saves only if the copy online is still the one this device last read or wrote (seen = its ts, null = there was none).
+   {clash:true} means another device saved in between, so nothing was overwritten: read, join and try again. */
+CL.put=async function(obj,seen){const s=CL.sess();if(!s)return{error:"none"};const b={json:obj,ts:obj.ts,updated_at:new Date().toISOString()};
+ const r=seen==null?await authed("/rest/v1/user_data",{method:"POST",prefer:"return=minimal",body:{user_id:s.user.id,...b}})
+  :await authed("/rest/v1/user_data?select=ts&user_id=eq."+encodeURIComponent(s.user.id)+"&ts=eq."+(+seen),{method:"PATCH",prefer:"return=representation",body:b});
+ if(r.expired)return{expired:true};if(r.status===409||(r.ok&&seen!=null&&!(r.data&&r.data.length)))return{clash:true};return r.ok?{ok:true}:{error:CL.err(r)}};
+
+/* ---- joining two copies of one student's work ----
+   b = the last copy both devices had, l = this device, r = online. What only one side changed is taken from that side.
+   What both changed is joined piece by piece, and only a single value that both changed goes to the newer copy.
+   Without b records of work are added together and settings come from the newer copy. A device that never had this account before (l.nw)
+   counts as the older one, so an empty start here can never replace what is online. */
+const isO=x=>!!x&&typeof x=="object"&&!Array.isArray(x);
+const can=CL.can=x=>x===undefined?"":Array.isArray(x)?"["+x.map(can).join()+"]":isO(x)?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+can(x[k])).join()+"}":JSON.stringify(x);
+const RECS=["done","leaks","mocks","log","dc","conf","hist","ev","rv"];
+const who=(x,p)=>p=="hist"?String(x.l||x.n+"|"+String(x.o||"").length):!isO(x)?can(x):x.id!==undefined?"#"+x.id:/^ia\./.test(p)?x.t:can(x);
+function lists(b,l,r,p,ln){const map=a=>{const m=new Map(),n={};(Array.isArray(a)?a:[]).forEach(x=>{if(x==null)return;let k=who(x,p);n[k]=(n[k]||0)+1;if(n[k]>1)k+="~"+n[k];m.set(k,x)});return m};
+ const B=map(b),L=map(l),R=map(r),one=[...(ln?L:R).keys()],two=[...(ln?R:L).keys()],has=new Set(one);
+ two.forEach((k,i)=>{if(has.has(k))return;let j=i-1,n=i+1;while(j>=0&&!has.has(two[j]))j--;while(j<0&&n<two.length&&!has.has(two[n]))n++;one.splice(j>=0?one.indexOf(two[j])+1:n<two.length?one.indexOf(two[n]):one.length,0,k);has.add(k)});
+ return one.map(k=>{const x=L.get(k),y=R.get(k);if(x!==undefined&&y!==undefined)return join(B.get(k),x,y,p+".",ln);
+  const z=x===undefined?y:x;if(!B.has(k))return z;if(p=="hist")return x;return can(z)===can(B.get(k))?undefined:z}).filter(x=>x!==undefined)}
+function join(b,l,r,p,ln){const cl=can(l),cr=can(r),cb=can(b);if(cl===cr||cr===cb)return l;if(cl===cb)return r;
+ if(Array.isArray(l)&&Array.isArray(r))return lists(b,l,r,p,ln);
+ if(isO(l)&&isO(r)){const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=join(isO(b)?b[k]===undefined&&p=="log"?0:b[k]:undefined,l[k],r[k],p?p+"."+k:k,ln);if(v!==undefined)o[k]=v});return o}
+ if(/^log\./.test(p)&&typeof l=="number"&&typeof r=="number")return b===undefined?Math.max(l,r):Math.max(0,l+r-b);
+ return l===undefined?r:r===undefined?l:ln?l:r}
+CL.join=function(b,l,r){const nw=!!l.nw,ln=!nw&&(l.ts||0)>=(r.ts||0);let o;if(b)o=join(b,l,r,"",ln);else{const a=ln?l:r,z=ln?r:l;o={...z,...a};if(nw)o.ch={...l.ch,...r.ch};(nw?RECS.concat("tasks","marks","ia"):RECS).forEach(k=>{const v=join(undefined,l[k],r[k],k,ln);if(v!==undefined)o[k]=v})}
+ o.ts=Math.max(l.ts||0,r.ts||0);return o};
 
 
 /* ---- presence (when you were last active) and the owner-only dashboard ---- */

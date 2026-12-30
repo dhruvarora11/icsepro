@@ -79,7 +79,7 @@ $("ht").onclick=function(){var o=read();o.h=o.h?0:1;keep(o);timer()};
 function msg(){var ok=G.x[G.x.length-1]==P.r;return"ICSE Pro daily puzzle "+P.n+" ("+P.s+")\n"+G.x.map(function(i){return i==P.r?"\ud83d\udfe9":"\u2b1b"}).join("")+(ok?"":" not this time")+" in "+clock(G.a)+"\n"+location.origin+"/daily.html"}
 $("wa").onclick=function(){open("https://wa.me/?text="+encodeURIComponent(msg()),"_blank","noopener")};
 $("cl").onclick=function(){var t=msg();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("sy").textContent="Copied. Paste it anywhere."},function(){prompt("Copy this:",t)})};
-$("pr").onclick=function(){try{localStorage.setItem("icse_open",JSON.stringify({s:P.s,c:P.c,t:Date.now()}))}catch(e){}location.href="/#q"};
+$("pr").onclick=function(){try{localStorage.setItem("icse_dpo",JSON.stringify({s:P.s,c:P.c,t:Date.now()}))}catch(e){}location.href="/#q"};
 $("ag").onclick=$("nb").onclick=function(){start()};
 /* after midnight in India: a puzzle nobody has touched changes by itself, a finished one offers the new one, one in progress may be finished first */
 function newDay(){if(!P||number()==P.n)return;if(G.end){$("nw").hidden=false;$("wa").classList.remove("p");$("dp").textContent=""}else if(!G.x.length)start()}

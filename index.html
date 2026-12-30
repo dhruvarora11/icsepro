@@ -954,8 +954,8 @@ summary.mu{font-size:14px}summary{cursor:pointer}
   <div class="sr"><div><b>Email</b><p class="mu">Used only for signing in and resetting your password.</p></div><button data-ic="mail" onclick="myMail()">My email</button></div>
   <div class="sr" id="aik"><div><b>Free AI key</b><p class="mu" id="aist"></p></div><button data-ic="key" onclick="keyOpen()">My AI key</button></div>
   <div class="sr"><div><b>Delete my data</b><p class="mu">Removes everything you saved here. This can’t be undone.</p></div><button class="hold" id="wipeB" data-ic="trash">Hold to delete my data</button></div></div></section>
-<div id="adbox" class="noprint"></div></main><footer class="mu noprint" style="text-align:center;padding:16px 10px 30px;font-size:12px">Free study aid · not affiliated with CISCE · <a href="about.html">About</a> · <a href="guides/">Guides</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/icse.pro/" target="_blank" rel="noopener noreferrer">Instagram</a><span id="ct"></span></footer>
-<script src="cloud.js"></script><script src="md.js"></script><script src="figs.js"></script><script src="qgen.js?v=7"></script><script src="ask.js?v=8"></script>
+<div id="adbox" class="noprint"></div></main><footer class="mu noprint" style="text-align:center;padding:16px 10px 30px;font-size:12px">Free study aid · not affiliated with CISCE · <a href="about.html">About</a> · <a href="guides/">Guides</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/icse.pro/" target="_blank" rel="noopener noreferrer">Instagram</a><span id="cte"></span></footer>
+<script src="cloud.js?v=2"></script><script src="md.js"></script><script src="figs.js"></script><script src="qgen.js?v=7"></script><script src="ask.js?v=8"></script>
 <script>
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);
 const COL=["#e4572e","#17a398","#4c9a3e","#3a7ca5","#9b5de5","#d6409f","#0087c8","#a8693b","#d98324","#d62839","#2a9d8f","#8d6a9f","#b5838d"];
@@ -964,21 +964,39 @@ let S={ch:{},cats:["Study","Notes","PYQs","Revision"],ex:{},done:{},tasks:[],cur
 try{const r=localStorage.getItem("icse10");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(!S.only)S.only={Notes:["Biology"]};
 const CT=s=>S.catsBy&&S.catsBy[s]?S.catsBy[s]:S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(s));
-const save=()=>{S.ts=Date.now();try{localStorage.setItem(UK,JSON.stringify(S))}catch(e){if(!window.__sw){window.__sw=1;toast("Can’t save on this device (private mode or full storage). Export a backup.")}}clearTimeout(pt);pt=setTimeout(push,4000)};
+const save=()=>{S.ts=Math.max(Date.now(),(S.ts||0)+1);try{keepS()}catch(e){if(!window.__sw){window.__sw=1;toast("Can’t save on this device (private mode or full storage). Export a backup.")}}clearTimeout(pt);pt=setTimeout(push,4000)};
 let DB=null,pt=null,UK="icse10",USER=null;const sync=t=>{const e=$("syn");if(e){e.dataset.ic=t[0]=="⚠"?"alert":/^☁/.test(t)?"cloud":"device";t=t.replace(/^\S+ /,"");e.textContent=t=="local"?"On this device":t.charAt(0).toUpperCase()+t.slice(1)}};
-const pack=()=>{const c={...S,hist:(S.hist||[]).slice(0,3).map(h=>{const{k,...r}=h;return r})};let j=JSON.stringify(c);if(j.length>200000){c.hist=[];j=JSON.stringify(c)}return{c,j}};
+/* S.bs names the online copy that S grew from, so a base saved by another tab is never used for this one */
+const keepS=()=>{if(CLU)S.bs=SEEN;localStorage.setItem(UK,JSON.stringify(S))};
+const pack=()=>{const{bs,nw,...s}=S,c={...s,hist:(S.hist||[]).slice(0,3).map(h=>{const{k,...r}=h;return r})};let j=JSON.stringify(c);if(j.length>200000){c.hist=[];j=JSON.stringify(c)}return{c,j}};
 let CLU=null,DN=null,lastPull=0;const UN=()=>DN||USER;
 function cloudExpired(){CL.clear();CLU=null;sync("⚠ signed out");toast("Your session ended. Please sign in again.");setTimeout(()=>{try{localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload()},2200)}
-async function cloudPush(){sync("☁ saving…");const r=await CL.put(pack().c);if(r.expired)return cloudExpired();sync(r.ok?"☁ saved":"⚠ local only")}
-async function cloudInit(){if(!CLU)return;pingStart();sync("☁ syncing…");const r=await CL.pull();if(r.expired)return cloudExpired();if(r.error){sync("⚠ local only");return}lastPull=Date.now();
- const row=r.row;if(row&&row.json&&typeof row.json=="object"){const sv=row.json;if((sv.ts||0)>(S.ts||0)){S=Object.assign(DEF(),sv);try{localStorage.setItem(UK,JSON.stringify(S))}catch(e){}if(S.th)document.documentElement.dataset.theme=S.th;applySubs();render();sync("☁ synced");return}}
- await cloudPush()}
+/* Online saving. BASE is the last copy this device and the server both had, SEEN is its time. Reads and saves wait for each other in one line.
+   A save goes through only if the online copy is still BASE. If another device saved first, the two are joined (cloud.js) and it tries again, so neither is lost. */
+let BASE=null,SEEN=null,csP=null,csA=0,csR=0;const baseK=()=>"icse_base:"+UK;
+function setBase(j,t){BASE=j;SEEN=t;delete S.nw;try{localStorage.setItem(baseK(),JSON.stringify({t,j}))}catch(e){try{localStorage.removeItem(baseK())}catch(x){}}try{keepS()}catch(e){}}
+function getBase(){BASE=SEEN=null;try{const x=JSON.parse(localStorage.getItem(baseK()));if(x&&x.j&&x.t===S.bs){BASE=x.j;SEEN=x.t}}catch(e){}}
+/* brings in what is online: 0 could not read it, 1 nothing left to save, 2 this device has something to save */
+async function cloudTake(){const r=await CL.pull();if(r.expired){cloudExpired();return -1}if(r.error)return 0;lastPull=Date.now();const sv=r.row&&r.row.json;
+ if(!sv||typeof sv!="object"||Array.isArray(sv)){BASE=null;SEEN=r.row?+r.row.ts||0:null;return 2}
+ const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);const diff=not(m)!=was;
+ if(diff)S=Object.assign(DEF(),m);const mine=not(pack().c)!=not(sv);S.ts=mine?Math.max(S.ts||0,t+1):t;setBase(JSON.parse(JSON.stringify(sv)),t);
+ if(diff){if(S.th)document.documentElement.dataset.theme=S.th;applySubs();render()}return mine?2:1}
+async function cloudWork(){let ok=0,n=0;while((csA||csR)&&n++<8){if(csR){csR=0;const w=csA;csA=0;const t=await cloudTake();if(t<0)return;if(!t){ok=0;break}if(t==1&&!w){ok=1;continue}}
+  csA=0;S.ts=S.ts||Date.now();sync("☁ saving…");const c=JSON.parse(pack().j),r=await CL.put(c,SEEN);if(r.expired)return cloudExpired();if(r.clash){csR=csA=1;continue}ok=r.ok?1:0;if(!ok)break;setBase(c,c.ts)}
+ csA=csR=0;sync(ok?"☁ saved":"⚠ local only")}
+function cloudSync(read){if(read)csR=1;else csA=1;return csP=csP||cloudWork().finally(()=>{csP=null})}
+const cloudPush=()=>cloudSync(0);
+async function cloudInit(){if(!CLU)return;pingStart();sync("☁ syncing…");await cloudSync(1)}
+addEventListener("online",()=>{if(CLU)cloudSync(1)});
 async function push(){if(CLU)return cloudPush();if(!DB)return;try{const j=pack().j;await DB.set({json:j});sync("☁ saved")}catch(e){sync("⚠ local only")}}
 async function initDB(){if(CLU)return cloudInit();try{const db=await claude.use("db"),us=await claude.use("user");const id=us&&await us.id();if(!db||!id){sync("💾 local");return}DB=db.doc("data/users/"+id+"/save"+(USER?"-"+USER:""));const sn=await DB.get();if(sn.exists){const r=JSON.parse(sn.data().json);if((r.ts||0)>(S.ts||0)){S=Object.assign(S,r);try{localStorage.setItem(UK,JSON.stringify(S))}catch(e){}render();sync("☁ synced");return}}push()}catch(e){sync("💾 local")}}
 const $=i=>document.getElementById(i),key=(s,c,k)=>s+"|"+c+"|"+k,ld=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),pd=s=>new Date(s+"T00:00:00"),today=()=>ld(new Date());
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let QS=0,QD=1,QM="q",QT="c",QSRC="i",flt=-1,files=[];
 function toast(m){const t=document.createElement("div");m=String(m);t.className="toast"+(/[✓✨⚡🎉📋☕]/u.test(m)?" ok":"");t.setAttribute("role","status");t.textContent=m.replace(/\s*[✓✨⚡🎉📋☕]\s*/gu," ").trim();document.body.append(t);setTimeout(()=>t.remove(),2200)}
+/* a message with a way back. It stays while the button is in use */
+function undoT(m,f){const o=$("und");if(o)o.remove();const t=document.createElement("div"),b=document.createElement("button");t.id="und";t.className="toast";t.setAttribute("role","status");t.textContent=m;b.className="g";b.textContent="Undo";b.dataset.ic="undo";t.append(b);document.body.append(t);b.onclick=()=>{t.remove();f();toast("Put back ✓")};const end=()=>t.matches(":hover")||t.contains(document.activeElement)?setTimeout(end,2000):t.remove();setTimeout(end,7000)}
 function theme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}
 const PG=[["home","🏠 Home"],["list","✅ Checklist"],["plan","📅 Planner"],["q","🧪 Practice"],["more","⋯ More"],["ck","✍ Check my answer"],["a","🗝 Get answers for a paper"],["lk","🗂 My test marks"],["ml","📉 Where I lose marks"],["ia","📌 Projects and practicals"],["bf","🎯 Best of 5 percentage"],["timer","⏱ Study timer"],["ch","🔥 Boss challenge"],["acc","👤 My account and backup"],["adm","📊 Admin"]];
 /* The five tabs, the same on phones and computers. Every other page is listed under More with one line saying what it is for (the account page is in the Account menu). */
@@ -1038,7 +1056,9 @@ function openAll(v){document.querySelectorAll(".sub").forEach(d=>d.open=!!v)}
 function addCat(){const v=$("newCat").value.trim();if(v&&!S.cats.includes(v)){S.cats.push(v);$("newCat").value="";save();render()}}
 function delCat(i){S.cats.splice(i,1);save();render()}
 function addCh(){const s=$("mSub").value,v=$("mCh").value.trim();if(!v)return;(S.ch[s]=S.ch[s]||[]).push(v);$("mCh").value="";save();render();toast("Added to "+s)}
-function delCh(si,ci){S.ch[SUBS[si]].splice(ci,1);save();render()}
+function delCh(si,ci){const s=SUBS[si],c=S.ch[s].splice(ci,1)[0];save();render();undoT("Deleted “"+c+"”",()=>{(S.ch[s]=S.ch[s]||[]).splice(ci,0,c);save();render()})}
+/* a chapter with a new name keeps everything that belongs to it */
+function mvCh(s,a,b){[S.tasks,S.leaks].forEach(L=>(L||[]).forEach(x=>{if(x.s==s&&x.c==a)x.c=b}))}
 async function parseSyl(){const t=$("syl").value.trim();if(!t)return;$("sylMsg").textContent="Sorting…";
  try{const sm=await ask();const j=await sm.json(`Sort this ICSE Class 10 syllabus text into these subjects: ${SUBS.join(", ")}. Return ONLY JSON like {"Physics":["chapter",...]}. Use exactly those keys; skip unrelated text. Text:\n${t}`,{cache:false});
   let n=0;SUBS.forEach(s=>{if(Array.isArray(j[s])){const a=S.ch[s]=S.ch[s]||[];j[s].forEach(c=>{if(!a.includes(c)){a.push(c);n++}})}});save();render();$("sylMsg").textContent="";toast("Added "+n+" chapters ✓")}
@@ -1379,7 +1399,9 @@ async function genQ(){osOff();tcOff();const s=SUBS[QS],T=QT,FM=T=="a"||T=="b"||T
 function capH(L){let a=0,f=0;return L.filter(h=>h.f?f++<10:a++<10)}
 let HF=-1;function favH(i){const h=S.hist[i];if(!h)return;h.f=h.f?0:1;HF=i;save();$("hist").innerHTML="";render();HF=-1;toast(h.f?"Saved: this paper stays in Recent":"Removed from favourites")}
 function heart(h,i){return`<button class="g hrt${h.f?" on":""}${HF==i?" go":""}" aria-pressed="${!!h.f}" aria-label="Keep this paper" title="Keep this paper" onclick="favH(${i})"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><clipPath id="hc${i}"><path d="M12 20.5C5 15.5 3 12 3 8.8 3 6 5.2 4 7.7 4c1.8 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/></clipPath></defs><g clip-path="url(#hc${i})"><path class="lq" d="M-24 6q6-3 12 0t12 0 12 0 12 0 12 0 12 0V30H-24z"/></g><path class="ol" d="M12 20.5C5 15.5 3 12 3 8.800 3 6 5.200 4 7.700 4c1.800 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/></svg></button>`}
-function loadH(i){osOff();tcOff();const h=S.hist[i],q=$("qo");q.classList.remove("mu");q.dataset.raw=h.o;q.innerHTML=fmt(h.o);q.dataset.link=h.l||"";if(h.k){q.dataset.src="qgen";q.dataset.key=h.k}else{delete q.dataset.src;delete q.dataset.key}$("qko").style.display="none";qsync();qShow()}
+/* A paper made here can be made again from its link, so one that came from another device (or is old) still has its answers */
+async function hKey(h,i){let r=null;try{if(await QGEN.load(QGEN.linkSub(h.l)))r=QGEN.openLink(h.l)}catch(e){}h.kx=1;if(r&&r.same)h.k=r.key;if(S.hist[i]===h)loadH(i);delete h.kx}
+function loadH(i){const h=S.hist[i],q=$("qo");if(!h.k&&!h.kx&&h.l&&QGEN.linkSub(h.l)){hKey(h,i);return}osOff();tcOff();q.classList.remove("mu");q.dataset.raw=h.o;q.innerHTML=fmt(h.o);q.dataset.link=h.l||"";if(h.k){q.dataset.src="qgen";q.dataset.key=h.k}else{delete q.dataset.src;delete q.dataset.key}$("qko").style.display="none";qsync();qShow()}
 function cp(id){navigator.clipboard.writeText($(id).dataset.raw||$(id).innerText).then(()=>toast("Copied 📋"),()=>toast("Couldn’t copy"))}
 /* send an instant paper to a friend: the link opens paper.html, which needs no account. It holds no name and nothing personal. */
 function sendQ(){const q=$("qo"),l=q.dataset.link,sub=QGEN.linkSub(l);if(!sub)return;const raw=q.dataset.raw||"",mk=+(raw.match(/Maximum marks:\*\* (\d+)/)||[])[1]||0,ch=((raw.match(/Chapters: ([^\n]*?)\.(?: The marks|_)/)||[])[1]||"").split(", ").filter(Boolean),kind=/Full mock/.test(raw)?"full mock":/Mock · /.test(raw)?"mock section":"paper";
@@ -1422,7 +1444,7 @@ if(S.th)document.documentElement.dataset.theme=S.th;
 function bootInit(){let sk=0;try{sk=sessionStorage.getItem("booted")}catch(e){}if(sk)$("boot").remove();else $("bc").hidden=false}
 function bootEnd(m){const b=$("boot");if(!b)return;try{sessionStorage.setItem("booted",1)}catch(e){}b.classList.add("out");setTimeout(()=>b.remove(),700);render();if(m)toast(m);dpOpen()}
 /* "Practise this chapter" on the daily puzzle page leaves a note on this device, and it opens Practice filled in. The note is used once and lasts an hour. */
-function dpOpen(){let o=null;try{o=JSON.parse(localStorage.getItem("icse_open"));if(!o||!USER)return;localStorage.removeItem("icse_open")}catch(e){return}const s=String(o.s),c=String(o.c);if(!(Date.now()-o.t<36e5)||!SUBS.includes(s)||!instHas(s))return;
+function dpOpen(){let o=null;try{o=JSON.parse(localStorage.getItem("icse_dpo"));if(!o||!USER)return;localStorage.removeItem("icse_dpo")}catch(e){return}const s=String(o.s),c=String(o.c);if(!(Date.now()-o.t<36e5)||!SUBS.includes(s)||!instHas(s))return;
  QS=SUBS.indexOf(s);QT="c";QSRC="i";$("qc").value=(S.ch[s]||[]).includes(c)?c:"";render();qtUI();go("q")}
 addEventListener("keydown",e=>{if(!$("boot")||$("bc").hidden||/INPUT/.test(e.target.tagName))return;if(e.key=="1")authForm("in");else if(e.key=="2")authForm("up")});
 /* k holds other words that should find the same thing, such as what a tool used to be called */
@@ -1435,7 +1457,8 @@ const KK=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="k"){e.preventDefault();palette(true);return}const k=e.key.length==1?e.key.toLowerCase():e.key;kp=k==KK[kp]?kp+1:(k==KK[0]?1:0);if(kp==KK.length){kp=0;theme();toast("LEGACY PROTOCOL ACCEPTED")}});
 const DEF=()=>({ch:{},cats:["Study","Notes","PYQs","Revision"],ex:{},done:{},tasks:[],cur:null,conf:{},log:{},hist:[],only:{Notes:["Biology"]}});
 const AC=()=>{try{return JSON.parse(localStorage.getItem("icse_acc")||"{}")}catch(e){return{}}},RK="icse_cur",KEYK="icse_key",kk=()=>KEYK+":"+USER,getKey=()=>{try{return USER?localStorage.getItem(kk()):null}catch(e){return null}},BCH=$("bc").innerHTML;
-function loadUser(u){USER=u;UK="icse10:"+u;let r=null;try{r=localStorage.getItem(UK);if(!r&&Object.keys(AC()).length<=1)r=localStorage.getItem("icse10")}catch(e){}let o={};try{o=r?JSON.parse(r):{}}catch(e){}S=Object.assign(DEF(),o);if(S.th)document.documentElement.dataset.theme=S.th;applySubs()}
+/* Work done on this device before signing in moves into the first account that is opened, and only into that one (S.nw: this device has not seen the account before) */
+function loadUser(u){USER=u;UK="icse10:"+u;let r=null,nw=0,mv=0;try{r=localStorage.getItem(UK);if(!r){nw=1;if(Object.keys(AC()).length<=1){r=localStorage.getItem("icse10");mv=!!r}}}catch(e){}let o={};try{o=r?JSON.parse(r):{}}catch(e){}S=Object.assign(DEF(),o);if(nw)S.nw=1;if(mv)try{localStorage.setItem(UK,JSON.stringify(S));localStorage.removeItem("icse10")}catch(e){}getBase();if(S.th)document.documentElement.dataset.theme=S.th;applySubs()}
 async function hp(p,s){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(s),iterations:150000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function legacyForm(m){$("bc").innerHTML=`<div>${m=="up"?"Create account":"Sign in"}</div>${m=="in"?'<small style="opacity:.7">Accounts live on this device only.</small>':""}<input id="au" placeholder="username" maxlength="20" autocomplete="username">${m=="up"?'<input id="am" type="email" placeholder="email (to reset your password later)" autocomplete="email" maxlength="80"><small style="opacity:.7">Your email stays on this device only. Nothing is ever emailed or sent anywhere.</small>':""}<input id="ap" type="password" placeholder="password (6+ characters)" autocomplete="${m=="up"?"new-password":"current-password"}"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ar" checked style="width:auto;display:inline;margin:0"> remember me on this device</label>${m=="up"?'<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="ag" style="width:auto;display:inline;margin:0"> I’m 18+, or a parent/guardian is OK with me signing up. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ac3)">Privacy</a></label>':""}<div id="ae" style="color:var(--wa)"></div><button class="p" onclick="legacyAuth('${m}')">${AOK[m]}</button>${m=="in"?'<button onclick="lForgotForm()">Forgot password?</button>':""}<button class="bk" data-ic="left" onclick="$('bc').innerHTML=BCH">Back</button>`;$("au").focus();$("bc").onkeydown=e=>{if(e.key=="Enter")legacyAuth(m)}}
 async function legacyAuth(m){const u=$("au").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),p=$("ap").value,er=$("ae"),a=AC();
@@ -1627,7 +1650,7 @@ function editSyl(){let d=$("ed");if(d)d.remove();d=document.createElement("div")
  $("edkn").onkeydown=e=>{if(e.key=="Enter")$("edka").click()};
  $("edkd").onclick=()=>{K=S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(cur));rk();toast("Default categories (press Save)")};
  const sv=q=>{const s=cur,seen=new Set(),L=[];R.forEach(r=>{const c=r.c.trim();if(c&&!seen.has(c)){seen.add(c);L.push(c);r.n=c}else r.n=null});
-  const oldK=CT(s).concat(K);R.forEach(r=>{if(r.o&&r.n&&r.o!=r.n){oldK.forEach(k=>{const a=key(s,r.o,k);if(a in S.done){S.done[key(s,r.n,k)]=S.done[a];delete S.done[a]}});if(S.conf[s+"|"+r.o]!=null){S.conf[s+"|"+r.n]=S.conf[s+"|"+r.o];delete S.conf[s+"|"+r.o]}}});
+  const oldK=CT(s).concat(K);R.forEach(r=>{if(r.o&&r.n&&r.o!=r.n){oldK.forEach(k=>{const a=key(s,r.o,k);if(a in S.done){S.done[key(s,r.n,k)]=S.done[a];delete S.done[a]}});if(S.conf[s+"|"+r.o]!=null){S.conf[s+"|"+r.n]=S.conf[s+"|"+r.o];delete S.conf[s+"|"+r.o]}mvCh(s,r.o,r.n)}});
   S.ch[s]=L;if(!S.catsBy)S.catsBy={};const def=S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(s));if(K.join("|")==def.join("|"))delete S.catsBy[s];else S.catsBy[s]=K.slice();
   save();render();R=L.map(c=>({o:c,c}));if(!q){rl();toast("Saved ✓")}};
  $("edsv").onclick=()=>sv();
@@ -1914,14 +1937,14 @@ try{localStorage.removeItem(KEYK)}catch(e){}
 addEventListener("keydown",e=>{if(e.key!="Escape")return;["sd","ed","lg"].forEach(i=>{const d=$(i);if(d)d.remove()});const k=$("kd");if(k)k.style.display="none";palette(false)});
 const CONTACT_EMAIL="";
 function legal(i){window.open(i?"terms.html":"privacy.html","_blank","noopener")}
-if(CONTACT_EMAIL)$("ct").innerHTML=' · <a href="mailto:'+esc(CONTACT_EMAIL)+'">Contact</a>';
-const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg","dc"];
+if(CONTACT_EMAIL)$("cte").innerHTML=' · <a href="mailto:'+esc(CONTACT_EMAIL)+'">Contact</a>';
+const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg","dc","catsBy","xw"];
 function exportData(){const b=new Blob([JSON.stringify({v:1,user:UN(),data:S})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="icse-hub-backup-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup downloaded")}
 /* A backup file can come from anyone, so nothing in it is trusted: no HTML, no odd ids, no prototype keys. (Paper text "o"/"k" is escaped by the renderer.) */
 function cleanImp(v,k,d){if(d>12)return null;if(typeof v=="string"){if(k=="id")return v.replace(/[^\w:.-]/g,"").slice(0,40);v=v.slice(0,k=="o"||k=="k"?200000:5000);return k=="o"||k=="k"?v:v.replace(/</g,"‹").replace(/"/g,"”")}
  if(Array.isArray(v))return v.slice(0,5000).map(x=>cleanImp(x,k,d+1));if(v&&typeof v=="object"){const o={};Object.keys(v).forEach(q=>{if(q=="__proto__"||q=="constructor"||q=="prototype")return;o[q.slice(0,300).replace(/</g,"‹").replace(/"/g,"”")]=cleanImp(v[q],q,d+1)});return o}return v}
 function importData(){const i=document.createElement("input");i.type="file";i.accept="application/json";i.onchange=async()=>{try{const j=JSON.parse(i.files[0].size<5e6?await i.files[0].text():"0");if(!j||!j.data||typeof j.data.ch!="object"||j.data.ch===null)throw 0;const n={};KEEP.forEach(k=>{if(Object.prototype.hasOwnProperty.call(j.data,k))n[k]=cleanImp(j.data[k],k,0)});S=Object.assign(DEF(),n);save();applySubs();render();toast("Backup restored ✓")}catch(e){toast("That file isn’t a valid backup")}};i.click()}
-async function wipe(){if(CLU){if(!confirm("Delete your account “"+UN()+"” and ALL your data, in the cloud and on this device? This can’t be undone."))return;const r=await CL.del();if(!r.ok){alert(r.error);return}try{localStorage.removeItem(UK);localStorage.removeItem(kk());localStorage.removeItem("icse_ask:"+USER);localStorage.removeItem("icse_os:"+USER);localStorage.removeItem("icse_tc:"+USER);localStorage.removeItem("icse_daily");localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload();return}
+async function wipe(){if(CLU){if(!confirm("Delete your account “"+UN()+"” and ALL your data, in the cloud and on this device? This can’t be undone."))return;const r=await CL.del();if(!r.ok){alert(r.error);return}try{localStorage.removeItem(UK);localStorage.removeItem(baseK());localStorage.removeItem(kk());localStorage.removeItem("icse_ask:"+USER);localStorage.removeItem("icse_os:"+USER);localStorage.removeItem("icse_tc:"+USER);localStorage.removeItem("icse_daily");localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload();return}
 if(!confirm("Delete ALL your data on this device"+(USER?" and the account “"+USER+"”":"")+"? This can’t be undone."))return;try{if(USER){const a=AC();delete a[USER];localStorage.setItem("icse_acc",JSON.stringify(a));localStorage.removeItem(RK);localStorage.removeItem(kk());["ask","os","tc"].forEach(k=>localStorage.removeItem("icse_"+k+":"+USER))}localStorage.removeItem("icse_daily");localStorage.removeItem(UK);sessionStorage.removeItem("booted")}catch(e){}location.reload()}
 /* ---------- Home: one suggestion, chosen from today's plan, then weak chapters, then the next exam ---------- */
 /* chapters the no-AI papers do not cover well enough (tests/s0_simple.py checks this list against the question files) */

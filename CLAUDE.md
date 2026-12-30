@@ -1,0 +1,32 @@
+# ICSE Pro
+
+Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
+
+## How it is built
+
+- Plain HTML, CSS and JavaScript. No framework, no build step, no package.json. `index.html` is the whole app.
+- `cloud.js` talks to Supabase (accounts and saved work). Everything a student saves is one object, `S`, kept in localStorage and copied to one row per student.
+- `qgen.js` and `qgen-*.js` make practice papers on the device with no AI. `onscreen.js` lets a student answer one on screen.
+- `ask.js` is the search and Ask box. `traps.js`, `sheet.js`, `exams.js` and `format.js` load only when needed.
+- AI tools use the student's own key, straight from their browser. The site never holds a key.
+
+## Rules
+
+- Never add a secret to the code. The Supabase URL and publishable key are public by design. Every table needs row-level security.
+- Never replace the online copy blindly. Save through `cloudSync`, which joins two devices' work (`CL.join`).
+- A new field in `S` must also go in `KEEP` (backups). If it is a record of work, add it to `RECS` in `cloud.js` too.
+- Do not change question wording in `qgen-*.js`. Shared links rebuild a paper from its question ids and check that it is the same.
+- Never call our questions official or invent a CISCE marking scheme.
+- Write for a 15-year-old: short, plain sentences. No fake urgency, no guilt about streaks.
+- One highlighted button (`.p`) on each screen. No sideways scrolling, no text under 12 px, tap targets at least 44 px on phones.
+- After changing a script loaded with `?v=`, raise its number.
+
+## Tests
+
+`python tests/run.py` runs everything in real Chrome with a pretend server. `python tests/run.py s10_sync` runs one. See `tests/README.md`.
+
+Two checks failed before this work and are known: "confirm link: hash cleared" in `t.py` and "dialog closes smoothly" in `t13.py`.
+
+## Going live
+
+A push to GitHub does not publish anything. Going live is a separate step on Vercel and needs the owner's word.
