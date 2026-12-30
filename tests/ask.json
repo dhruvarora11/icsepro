@@ -584,5 +584,11 @@
 ["plan my days until my next paper", "tool", {"t": "xp"}],
 ["how do i use the exam plan", "how", {"t": "xp"}],
 ["plan my day", "plan"],
-["how many days until my next paper", "date"]
+["how many days until my next paper", "date"],
+["daily puzzle", "tool", {"t": "dp"}],
+["show me today's puzzle", "tool", {"t": "dp"}],
+["question of the day", "tool", {"t": "dp"}],
+["aaj ka puzzle", "tool", {"t": "dp"}],
+["todays quiz", "tool", {"t": "dp"}],
+["how does the daily puzzle work", "how", {"t": "dp"}]
 ]
