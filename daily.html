@@ -72,8 +72,10 @@ function show(){var o=read(),r=o.d[P.n],p=o.p&&o.p.n==P.n?o.p:null,x=p&&Array.is
   $("say").textContent=$("sy").textContent="";$("er").hidden=$("nw").hidden=true;$("pz").hidden=false;$("wa").classList.add("p");run=!G.end&&!document.hidden?Date.now():0;seen=Date.now();draw()}
 function start(){var n=number(),s=plan(n).s;QGEN.load(s).then(function(ok){P=ok?puzzle(n):null;if(P){show();return}$("pz").hidden=$("rs").hidden=$("nw").hidden=true;$("er").hidden=false;$("et").textContent="The puzzle couldn’t load. Check your internet and try again."})}
 $("fm").onsubmit=function(e){e.preventDefault();if(!G||G.end)return;var b=$("os").querySelector("input:checked"),i;if(!b){$("say").textContent="Pick an answer first.";return}i=+b.value;G.x.push(i);
-  if(i==P.r||G.x.length==TRIES){stop();store();G.end=true;var o=read();o.d[P.n]=[G.x.length,i==P.r?1:0,G.a];keep(o);draw();newDay();$("rh").focus({preventScroll:true});$("rs").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+  if(i==P.r||G.x.length==TRIES){stop();store();G.end=true;var o=read();o.d[P.n]=[G.x.length,i==P.r?1:0,G.a];keep(o);note(G.x.length==1&&i==P.r);draw();newDay();$("rh").focus({preventScroll:true});$("rs").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
   else{$("say").textContent=letter(i)+" is not right. Try again.";store();draw()}};
+/* the main page adds this to My progress the next time it opens on this device */
+function note(ok){try{var L=JSON.parse(localStorage.getItem("icse_dev")||"[]");if(!Array.isArray(L))L=[];L.push({n:P.n,d:new Date(Date.now()+198e5).toISOString().slice(0,10),s:P.s,c:P.c,g:ok?1:0});localStorage.setItem("icse_dev",JSON.stringify(L.slice(-20)))}catch(e){}}
 $("ht").onclick=function(){var o=read();o.h=o.h?0:1;keep(o);timer()};
 /* the result as squares: it never holds the question, the letters or the answer */
 function msg(){var ok=G.x[G.x.length-1]==P.r;return"ICSE Pro daily puzzle "+P.n+" ("+P.s+")\n"+G.x.map(function(i){return i==P.r?"\ud83d\udfe9":"\u2b1b"}).join("")+(ok?"":" not this time")+" in "+clock(G.a)+"\n"+location.origin+"/daily.html"}

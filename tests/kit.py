@@ -40,7 +40,7 @@ def start(g,data=None,extra=''):
     if data is not None: g.evaluate('d=>localStorage.setItem("icse10:tester",JSON.stringify(d))',data)
     if extra: g.evaluate(extra)
     g.goto(BASE); g.wait_for_timeout(1300)
-PAGES='home list plan q more ck a lk ml ia bf timer ch acc'.split()
+PAGES='home list plan q more ck a lk ml ia bf pr timer ch acc'.split()
 # buttons that look like the main one, counted by the colour the student sees
 MAIN='''()=>{const a=document.createElement("button");a.className="p";a.textContent="x";document.body.append(a);const c=getComputedStyle(a).backgroundColor;a.remove();const top=[...document.querySelectorAll(".pbox")].find(e=>e.getClientRects().length)||document.getElementById("boot")||document;
  return [...top.querySelectorAll("button,a")].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!="hidden"&&getComputedStyle(e).backgroundColor==c&&e.textContent.trim()).map(e=>e.textContent.trim())}'''

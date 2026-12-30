@@ -28,7 +28,7 @@ window.NB = (function () {
 
   /* chapters to look at: marked weak or with marks lost first, then the ones many students find tough */
   function weak(s, n) {
-    var L = (S.ch[s] || []).map(function (c, i) { var w = S.conf[s + "|" + c] == 1, k = pLeak(s, c); return { c: c, i: i, w: w, k: k, v: (w ? 5 : 0) + k, t: pTough(s, c), ok: S.conf[s + "|" + c] == 3 }; }), A = L.filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, n);
+    var L = (S.ch[s] || []).map(function (c, i) { var lv = LN.lv(s, c), w = lv == 1, k = pLeak(s, c); return { c: c, i: i, w: w, k: k, v: (w ? 5 : 0) + k, t: pTough(s, c), ok: lv == 3 }; }), A = L.filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, n);
     var own = A.length; if (own < 3) L.filter(function (x) { return !x.v && !x.ok; }).sort(function (a, b) { return b.t - a.t || a.i - b.i; }).slice(0, (own ? 3 : n) - own).forEach(function (x) { A.push(x); });
     return { L: A, own: own };
   }

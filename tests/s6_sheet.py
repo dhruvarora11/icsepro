@@ -51,9 +51,10 @@ def use(p,ck,w,h,th):
     g.select_option('#nbs','Hindi'); ck(n+'another paper can be picked','3 hours' in g.inner_text('#nbo') and '4 March 2027' in g.inner_text('#nbo')); g.click('#nbp'); ck(n+'the main button prints',g.evaluate('window.PRINTED')==1)
     g.click('#nbx'); g.wait_for_timeout(250); ck(n+'Back to Planner works',g.locator('#pcal').is_visible() and g.evaluate('$("nbv").innerHTML==""')); g.evaluate('nbGo("Physics")'); g.wait_for_timeout(300); g.evaluate('go("home")'); g.evaluate('go("plan")'); ck(n+'leaving it closes it',g.locator('#pcal').is_visible())
     g.evaluate('nbGo("Physics")'); g.wait_for_timeout(300); g.click(('#dock' if ph else '#nav')+' button:has-text("Planner")'); g.wait_for_timeout(300); ck(n+'tapping Planner again shows Planner',g.locator('#pcal').is_visible())
-    # Home shows it only near an exam
+    # Home shows it only near an exam (and no more once that paper is over, which happens at half past twelve)
+    over=g.evaluate('exNow().m>=TTX["English Language"][2]*60+15+615')
     g.evaluate('go("home")'); g.wait_for_timeout(300); f=lambda d:(g.evaluate('d=>{S.exM["English Language"]=1;S.ex["English Language"]=padd(today(),d);save();render()}',d),g.wait_for_timeout(300),g.locator('#nex button:has-text("Night-before sheet")').count())[2]
-    ck(n+'Home offers it from three days before a paper, not earlier',[f(4),f(3),f(0),f(1)]==[0,1,1,1]); look(g,ck,ph,1,n+'Home near an exam'); g.click('#nex button:has-text("Night-before")'); g.wait_for_selector('#nbo'); g.wait_for_timeout(500); ck(n+'and opens that paper',g.input_value('#nbs')=='English Language' and 'You typed a different date' in g.inner_text('#nbo'))
+    ck(n+'Home offers it from three days before a paper, not earlier',[f(4),f(3),f(0),f(1)]==[0,1,0 if over else 1,1]); look(g,ck,ph,1,n+'Home near an exam'); g.click('#nex button:has-text("Night-before")'); g.wait_for_selector('#nbo'); g.wait_for_timeout(500); ck(n+'and opens that paper',g.input_value('#nbs')=='English Language' and 'You typed a different date' in g.inner_text('#nbo'))
     search(g,ph,'night before sheet for physics'); g.wait_for_timeout(700); ck(n+'Ask opens it for the paper that was named',g.locator('#nbs').count()==1 and g.input_value('#nbs')=='Physics',g.evaluate('cur'))
     ck(n+'no errors',not er,er); b.close()
 

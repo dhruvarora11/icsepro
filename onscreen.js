@@ -57,6 +57,18 @@
     if (/decimal point|wrong way round|upside down|wrong sign|sign is wrong|miss a sign/.test(why)) return i("Silly");
     if (/given in the question/.test(why)) return i("Didn"); if (/^You get this if/.test(why)) return i("Wrong formula"); return i("Concept"); }
 
+  /* ---------- every marked question counts in My progress, chapter by chapter, once for each paper (learn.js) ---------- */
+  var TK = []; /* the practice tasks this paper ticked in the plan */
+  function count() {
+    TK = []; if (R.un || LN.has(P.id)) return; var by = {}, L = []; steps().forEach(function (s) { if (s.pick || !(ans(s).m >= 0)) return; var c = s.p.chap; if (!by[c]) L.push(by[c] = { s: P.sub, c: c, g: 0, o: 0 }); by[c].g += ans(s).m; by[c].o += s.p.m; });
+    if (L.length) { TK = LN.add(L, R.x ? "x" : "p", P.id); save(); }
+  }
+  /* what this paper shows next to the papers before it */
+  function versus() {
+    var by = {}, L = []; LN.all().forEach(function (x) { if (x.p === P.id && x.c) by[x.c] = x; }); Object.keys(by).forEach(function (c) { var b = LN.sum(P.sub, c, P.id), x = by[c]; if (b.o >= 4 && x.o >= 4) L.push({ c: c, x: x, b: b, w: x.o }); });
+    return L.sort(function (a, b) { return b.w - a.w; }).slice(0, 3).map(function (l) { var d = l.x.g / l.x.o - l.b.g / l.b.o; return "<li><b>" + esc(l.c) + "</b>: " + LN.num(l.x.g) + " of " + l.x.o + (d > .08 ? ", up from " : d < -.08 ? ", down from " : ", about the same as ") + LN.num(l.b.g) + " of " + l.b.o + " before.</li>"; }).join("");
+  }
+
   /* ---------- lost marks go to Where I lose marks, once for each paper ---------- */
   function logged() { return (S.leaks || []).filter(function (x) { return x.src == "p" && x.p == P.id; }); }
   function log() {
@@ -65,8 +77,8 @@
     var old = S.leaks.filter(function (x) { return x.src == "p"; }), cut = old.slice(0, Math.max(0, old.length - 200)); if (cut.length) S.leaks = S.leaks.filter(function (x) { return cut.indexOf(x) < 0; }); /* practice stays small: the newest 200 */
     save(); if (window.lkR) lkR();
   }
-  function undo() { S.leaks = (S.leaks || []).filter(function (x) { return !(x.src == "p" && x.p == P.id); }); R.un = 1; save(); keep(); if (window.lkR) lkR(); draw(); }
-  function redo() { R.un = 0; log(); keep(); draw(); }
+  function undo() { S.leaks = (S.leaks || []).filter(function (x) { return !(x.src == "p" && x.p == P.id); }); LN.drop(P.id); TK = []; R.un = 1; save(); render(); keep(); if (window.lkR) lkR(); draw(); }
+  function redo() { R.un = 0; count(); log(); keep(); render(); draw(); }
 
   /* ---------- drawing ---------- */
   function reasons(id, v, label) { return '<label class="osr" for="' + id + '"><span>' + label + '</span><select id="' + id + '">' + (v >= 0 ? "" : '<option value="">Choose a reason</option>') + LR.map(function (r, i) { return '<option value="' + i + '"' + (i === v ? " selected" : "") + ">" + esc(r) + "</option>"; }).join("") + "</select></label>"; }
@@ -139,19 +151,20 @@
     };
   }
 
-  function finish() { R.e = 1; R.at = -1; log(); keep(); draw(1); }
+  function finish() { R.e = 1; R.at = -1; count(); log(); keep(); render(); draw(1); }
   function result(top) {
     var t = sums(), L = logged(), by = {}, chs, part = !R.x && (t.n < t.total || left() || (P.pick && R.pk && R.pk.length < P.pick)); L.forEach(function (x) { by[x.c] = (by[x.c] || 0) + x.m; });
     chs = t.lost.reduce(function (o, x) { o[x.c] = (o[x.c] || 0) + x.m; return o; }, {}); chs = Object.keys(chs).sort(function (a, b) { return chs[b] - chs[a]; });
     var h = '<div class="osh"><button class="g" data-ic="left" id="osx">Back to the paper</button><button class="g" id="osa">See my answers</button></div><div class="card osc osd"><h2>Your marks</h2><p class="ost2"><b>' + t.got + "</b> out of " + t.of + "</p>" + '<p class="mu">' + (part ? "On the " + t.n + (t.n == 1 ? " question" : " questions") + " you did." : P.sub + ", " + P.title.toLowerCase() + ".") + "</p>" + (R.x ? timing() : "");
-    if (!t.lost.length) h += "<p>" + (t.n ? "You did not lose any marks. Well done." : "") + "</p>";
+    var on1 = LN.has(P.id), vs = on1 ? versus() : ""; if (vs) h += '<div class="osl osvs"><ul>' + vs + "</ul></div>"; if (on1) h += '<p class="mu">This paper counts in <a href="#pr" id="ospr">My progress</a>.' + (TK.length ? " Ticked in your plan: " + esc(TK.join(", ")) + "." : "") + "</p>";
+    if (!t.lost.length) h += "<p>" + (t.n ? "You did not lose any marks. Well done." : "") + "</p>" + (!t.n ? "" : on1 ? '<div class="row"><button class="g" id="osu" data-ic="undo">Do not count this paper</button></div>' : R.un ? '<div class="row"><button class="g" id="osz" data-ic="plus">Count it in My progress</button></div>' : "");
     else if (L.length) h += '<div class="osl"><p>These marks were added to <a href="#" id="osw">Where I lose marks</a>:</p><ul>' + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (c, i, a) { return i < 3 ? "<li>" + esc(c) + ": " + mk(by[c]) + "</li>" : i == 3 ? '<li class="mu">and ' + (a.length - 3) + (a.length == 4 ? " more chapter" : " more chapters") + "</li>" : ""; }).join("") + '</ul><div class="row"><button id="osu" data-ic="undo">Undo</button></div></div>';
-    else h += '<div class="osl"><p>These mistakes are not in Where I lose marks.</p><div class="row"><button id="osz" data-ic="plus">Add them</button></div></div>';
+    else h += '<div class="osl"><p>These mistakes are not in Where I lose marks' + (on1 ? "" : " or My progress") + '.</p><div class="row"><button id="osz" data-ic="plus">Add them</button></div></div>';
     if (R.x && P.mode == "f") h += '<div class="row">' + (R.sv >= 0 ? '<span class="mu">Saved in My test marks as ' + R.sv + "%.</span>" : '<button id="osv2" data-ic="plus">Save ' + Math.round(t.got / t.of * 100) + "% in My test marks</button>") + "</div>";
     h += '<div class="row osb"><button class="p" id="osn">' + (chs.length ? "Practise what I got wrong" : "Back to my plan") + "</button>" + (chs.length && R.fx ? '<button id="osb2" data-ic="cal">Back to my plan</button>' : '<button id="oss" data-ic="share">Send to a friend</button>') + "</div></div>";
     box.innerHTML = h; var on = function (i, f) { var e = $(i); if (e) e.onclick = f; };
     on("osv2", function () { R.sv = saveMark(Math.round(t.got / t.of * 100)); keep(); draw(); });
-    on("osx", close); on("osu", undo); on("osz", redo); on("osw", function (e) { e.preventDefault(); go("ml"); lkV("p"); }); on("osa", function () { R.at = 0; draw(1); });
+    on("osx", close); on("ospr", function (e) { e.preventDefault(); close(); go("pr"); }); on("osu", undo); on("osz", redo); on("osw", function (e) { e.preventDefault(); go("ml"); lkV("p"); }); on("osa", function () { R.at = 0; draw(1); });
     on("oss", function () { sendQ(); var e = $("qsm"); if (e && !part) e.value = t.got; });
     /* two next steps at most. After a paper made to fix a mistake, one of them leads back to the plan. */
     var plan = function () { close(); PW = 0; PD = today(); go("plan"); }; on("osb2", plan);
