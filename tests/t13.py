@@ -60,7 +60,7 @@ with sync_playwright() as p:
     m.evaluate('go("plan")'); m.wait_for_timeout(300); m.screenshot(path=OUT+'/f_phone_plan.png')
     m.evaluate('taskDlg()'); m.wait_for_timeout(700); g=m.evaluate('''()=>{const x=document.querySelector('#td>.pbox').getBoundingClientRect();return[x.left,x.width,Math.round(x.bottom),innerHeight]}''')
     m.screenshot(path=OUT+'/f_sheet.png'); check('phone: dialog is a bottom sheet',g[0]==0 and g[1]==390 and abs(g[2]-g[3])<=1,g)
-    y=m.evaluate('''async()=>{const w=()=>new Promise(r=>setTimeout(r,60));$("td").remove();await w();const g=document.querySelectorAll("[inert]>.pbox").length,i=document.querySelectorAll("#td").length;taskDlg();await w();const l=!!$("td");$("td").remove();await new Promise(r=>setTimeout(r,500));return[g,i,l,document.querySelectorAll("body>[inert]").length]}''')
+    y=m.evaluate('''async()=>{const w=()=>new Promise(r=>setTimeout(r,60));$("td").remove();await w();const g=document.querySelectorAll("[inert]>.pbox").length,i=document.querySelectorAll("#td").length;taskDlg();await w();const l=!!$("td");$("td").remove();await new Promise(r=>setTimeout(r,500));return[g,i,l,document.querySelectorAll("body>[inert]:not(#dwr)").length]}''')
     check('dialog closes smoothly and leaves nothing behind',y==[1,0,True,0],y)
     check('no page errors (phone)',not m.errs,m.errs)
     b.close()

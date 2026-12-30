@@ -84,7 +84,7 @@ with sync_playwright() as p:
     # 3 confirmation link -> auto sign in
     b,pg,log=make_ctx(p,{})
     pg.goto(BASE+'#access_token=AAA&refresh_token=RRR&expires_in=3600&token_type=bearer&type=signup'); pg.wait_for_timeout(1800)
-    check('confirm link: hash cleared',pg.evaluate('location.hash')=='')
+    check('confirm link: the secret is gone from the address',not any(x in pg.evaluate('location.href') for x in ('token','AAA','RRR')) and pg.evaluate('location.hash') in ('','#home'),pg.evaluate('location.href'))
     check('confirm link: session saved',bool(pg.evaluate('localStorage.getItem("icse_sb")')))
     check('confirm link: subject picker shown for new user',pg.locator('#sd').count()==1)
     check('confirm link: /auth/v1/user called',any('/auth/v1/user' in c for c in log['calls']),log['calls'][:8])

@@ -24,7 +24,7 @@ class Box:
     def rows(s): return [t.split('\n')[0] for t in s.g.locator(s.box+' button[data-i]').all_inner_texts()]
     def tap(s,label): s.g.locator(s.box+' button[data-i]',has_text=label).first.click(); s.g.wait_for_timeout(450)
     def shut(s):
-        if s.shown(): s.g.locator(s.inp).press('Escape'); s.g.wait_for_timeout(250)
+        if s.shown(): s.g.locator(s.inp).press('Escape'); s.g.wait_for_timeout(250); s.ph and s.g.wait_for_function('!document.getElementById("dock").classList.contains("so")')
 
 def rules(p,ck):
     b,g,er=ctx(p,1280,800,OUT); start(g); bad=g.evaluate(READ,REQ); n=len(REQ)

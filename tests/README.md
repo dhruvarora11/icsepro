@@ -12,6 +12,6 @@ Or let run.py start all of that and run the tests side by side (Windows, Mac or 
     python run.py               every test
     python run.py t2 s0_simple  only these
 
-Tests called s0, s1 and so on belong to the Stage 1 features. They share kit.py and need run.py.
+Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two devices (cloudkit.py is the pretend account server), s11 is My progress, s12 is opening without jumps, keyboard use and contrast, s13 is one student from sign-up to seeing an improvement.
 
 This folder is not deployed (see .vercelignore).

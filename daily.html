@@ -15,13 +15,13 @@ button:hover,.btn:hover{border-color:var(--ac)}.p{background:var(--ac);border-co
 .out{line-height:1.7;overflow-wrap:break-word}.md .ln{margin:2px 0}.md .sp{height:.55em}.md .mh{font-weight:700;margin:.7em 0 .2em}.md .h1{font-size:1.35em;text-align:center}.md .h2{font-size:1.2em}.md hr{border:0;border-top:1px solid var(--bd);margin:.7em 0}
 .md .mj.md-d{display:block;text-align:center;margin:.4em 0;overflow-x:auto;overflow-y:hidden}.md .katex{font-size:1.08em}.md code{background:var(--ac2);padding:0 4px;border-radius:4px}
 .md .tw{overflow-x:auto;margin:.5em 0}.md table{border-collapse:collapse;min-width:50%}.md th,.md td{border:1px solid var(--bd);padding:4px 10px;text-align:center}.md th{background:var(--ac2)}
-footer{color:var(--mu);font-size:14px;padding-top:6px;padding-bottom:36px}.say{min-height:24px;margin:10px 0 0}
+footer{color:var(--mu);font-size:14px;padding-top:6px;padding-bottom:36px}.ld footer{visibility:hidden}.say{min-height:24px;margin:10px 0 0}
 fieldset{border:0;margin:14px 0 4px;padding:0;min-width:0}.op{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;margin:0 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--s2);cursor:pointer}.op input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ac)}.op .t{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
 .op small{flex:none;font-size:14px;color:var(--mu)}.op:hover{border-color:var(--ac)}.op:has(input:checked){border-color:var(--ac);background:var(--ac2)}.op:has(:focus-visible){outline:2px solid var(--ac);outline-offset:2px}.op.no{opacity:.62;cursor:default;border-style:dashed;background:none}.op.yes{border:2px solid var(--ac);background:var(--ac2)}.op.yes small{color:var(--tx);font-weight:600}.done .op{cursor:default}
 #tm{font-variant-numeric:tabular-nums;font-weight:600}.q{background:none;border-color:transparent;color:var(--mu);font-weight:500;padding:9px 8px}ul{margin:0 0 12px;padding-left:20px}li{margin:6px 0}li .md,li .ln{display:inline}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};va("beforeSend",function(e){e.url=e.url.split("#")[0];return e})</script><script defer src="/_vercel/insights/script.js"></script></head>
-<body><header><a class="br" href="/"><img src="logo.svg" width="28" height="28" alt=""><span>ICSE Pro</span></a><a class="sm" href="/">Open ICSE Pro</a></header>
+<body><script>document.body.className="ld"</script><header><a class="br" href="/"><img src="logo.svg" width="28" height="28" alt=""><span>ICSE Pro</span></a><a class="sm" href="/">Open ICSE Pro</a></header>
 <main><h1>Daily puzzle</h1><p class="mu">One question a day, the same for everyone. You get three tries.</p><noscript><p class="warn">This page needs JavaScript to show the puzzle. Please turn it on.</p></noscript>
 <section class="card" id="er" hidden><p id="et"></p><button class="p" id="ag">Try again</button></section>
 <section class="card" id="pz" hidden><div class="row bar"><span class="mu" id="nm"></span><span id="tm" role="timer"></span><button class="q" id="ht"></button></div>
@@ -69,13 +69,13 @@ function show(){var o=read(),r=o.d[P.n],p=o.p&&o.p.n==P.n?o.p:null,x=p&&Array.is
   G={x:x,a:p&&p.a>0?Math.min(359999,+p.a||0):0,end:!!r||x.length==TRIES||x.indexOf(P.r)>=0};
   if(r&&!x.length)G.x=r[1]?[P.r]:[];$("qo").innerHTML=fmt(P.q);
   $("os").querySelectorAll(".op").forEach(function(e){e.remove()});P.o.forEach(function(t,i){var e=document.createElement("label");e.className="op";e.id="o"+i;e.innerHTML='<input type="radio" name="o" value="'+i+'"><span>'+letter(i)+'</span><div class="t">'+fmt(t)+"</div><small></small>";$("os").appendChild(e)});
-  $("say").textContent=$("sy").textContent="";$("er").hidden=$("nw").hidden=true;$("pz").hidden=false;$("wa").classList.add("p");run=!G.end&&!document.hidden?Date.now():0;seen=Date.now();draw()}
-function start(){var n=number(),s=plan(n).s;QGEN.load(s).then(function(ok){P=ok?puzzle(n):null;if(P){show();return}$("pz").hidden=$("rs").hidden=$("nw").hidden=true;$("er").hidden=false;$("et").textContent="The puzzle couldn’t load. Check your internet and try again."})}
+  $("say").textContent=$("sy").textContent="";document.body.classList.remove("ld");$("er").hidden=$("nw").hidden=true;$("pz").hidden=false;$("wa").classList.add("p");run=!G.end&&!document.hidden?Date.now():0;seen=Date.now();draw()}
+/* wait a moment for the maths letters, so the question does not jump while it is being read. After two seconds it is shown anyway. */
+function maths(f){var t=Date.now()+2e3;if([P.q].concat(P.o).map(fmt).join("").indexOf('class="mj')<0)return f();(function w(){if(Date.now()>t||!document.fonts)f();else if(!window.katex)setTimeout(w,40);else Promise.race([Promise.all(["1em KaTeX_Main","italic 1em KaTeX_Math"].map(function(x){return document.fonts.load(x)})),new Promise(function(r){setTimeout(r,Math.max(0,t-Date.now()))})]).then(f,f)})()}
+function start(){fmt("$x$");var n=number(),s=plan(n).s;QGEN.load(s).then(function(ok){P=ok?puzzle(n):null;if(P){maths(show);return}document.body.classList.remove("ld");$("pz").hidden=$("rs").hidden=$("nw").hidden=true;$("er").hidden=false;$("et").textContent="The puzzle couldn’t load. Check your internet and try again."})}
 $("fm").onsubmit=function(e){e.preventDefault();if(!G||G.end)return;var b=$("os").querySelector("input:checked"),i;if(!b){$("say").textContent="Pick an answer first.";return}i=+b.value;G.x.push(i);
-  if(i==P.r||G.x.length==TRIES){stop();store();G.end=true;var o=read();o.d[P.n]=[G.x.length,i==P.r?1:0,G.a];keep(o);note(G.x.length==1&&i==P.r);draw();newDay();$("rh").focus({preventScroll:true});$("rs").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+  if(i==P.r||G.x.length==TRIES){stop();store();G.end=true;var o=read();o.d[P.n]=[G.x.length,i==P.r?1:0,G.a];keep(o);draw();newDay();$("rh").focus({preventScroll:true});$("rs").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
   else{$("say").textContent=letter(i)+" is not right. Try again.";store();draw()}};
-/* the main page adds this to My progress the next time it opens on this device */
-function note(ok){try{var L=JSON.parse(localStorage.getItem("icse_dev")||"[]");if(!Array.isArray(L))L=[];L.push({n:P.n,d:new Date(Date.now()+198e5).toISOString().slice(0,10),s:P.s,c:P.c,g:ok?1:0});localStorage.setItem("icse_dev",JSON.stringify(L.slice(-20)))}catch(e){}}
 $("ht").onclick=function(){var o=read();o.h=o.h?0:1;keep(o);timer()};
 /* the result as squares: it never holds the question, the letters or the answer */
 function msg(){var ok=G.x[G.x.length-1]==P.r;return"ICSE Pro daily puzzle "+P.n+" ("+P.s+")\n"+G.x.map(function(i){return i==P.r?"\ud83d\udfe9":"\u2b1b"}).join("")+(ok?"":" not this time")+" in "+clock(G.a)+"\n"+location.origin+"/daily.html"}

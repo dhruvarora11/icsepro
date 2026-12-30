@@ -1,19 +1,19 @@
 /* ICSE Pro: what a student's own marks say about each chapter. Every tool asks here, so they can never disagree.
    S.ev  one line for each chapter in each marked paper or answer: {d day, s subject, c chapter ("" = the whole paper), g marks got, o out of, k kind, p paper id}
-         kinds: p practice on screen, x timed exam, c answer checker, b boss challenge, d daily puzzle
+         kinds: p practice on screen, x timed exam, c answer checker, b boss challenge. The daily puzzle is left out on purpose: its results stay on the device
    S.rv  the last day a chapter was studied: {"Physics|Force":"2027-01-05"}
    S.cd  how many results a chapter had when the student rated it. A rating counts until newer marks come in.
-   Nothing here is a guess: a level is the marks of the newest results, up to about 10 marks, and those marks are always shown next to it. */
+   Nothing here is a guess: a level is the marks of the newest results, going back until they cover at least 7 marks (the shortest practice paper), and those marks are always shown next to it. */
 (function () {
   "use strict";
-  var CAP = 500, FULL = 10, MIN = 5, NAME = ["No marks yet", "Needs work", "Getting there", "Strong"], IX = null, IA = null, IL = -1;
+  var CAP = 500, FULL = 7, MIN = 5, NAME = ["No marks yet", "Needs work", "Getting there", "Strong"], IX = null, IA = null, IL = -1;
   var key2 = function (s, c) { return s + "|" + c; }, ok = function (x) { return x && typeof x == "object" && x.o > 0 && x.g >= 0 && x.g <= x.o && typeof x.s == "string" && typeof x.d == "string"; };
   function all() { if (!Array.isArray(S.ev)) S.ev = []; return S.ev; }
   /* results by chapter, oldest first. Built again only when the list has changed */
   function index() { var A = all(); if (IA === A && IL === A.length) return IX; IX = {}; IA = A; IL = A.length; A.filter(ok).map(function (x, i) { return [x, i]; }).sort(function (a, b) { return a[0].d < b[0].d ? -1 : a[0].d > b[0].d ? 1 : a[1] - b[1]; }).forEach(function (a) { var k = key2(a[0].s, a[0].c || ""); (IX[k] = IX[k] || []).push(a[0]); }); return IX; }
   function fresh() { IA = null; }
   function level(g, o) { return o < MIN ? 0 : g / o < .5 ? 1 : g / o < .8 ? 2 : 3; }
-  /* the newest results of a chapter, up to about 10 marks. skip: leave this paper out */
+  /* the newest results of a chapter, going back until they cover at least 7 marks. skip: leave this paper out */
   function sum(s, c, skip) { var L = index()[key2(s, c)] || [], g = 0, o = 0, n = 0, kinds = "", last = "", i; for (i = L.length - 1; i >= 0 && o < FULL; i--) { if (skip && L[i].p === skip) continue; g += L[i].g; o += L[i].o; n++; kinds += L[i].k; if (!last) last = L[i].d; } return { g: g, o: o, n: n, all: L.length, last: last, kinds: kinds, lv: level(g, o) }; }
   /* 1 needs work, 2 getting there, 3 strong, 0 not known. by: who says so */
   function look(s, c) { var k = key2(s, c), r = (S.conf || {})[k] || 0, x = sum(s, c), mine = r && (S.cd || {})[k] >= x.all; return !x.lv || mine ? { lv: r, by: r ? "you" : "", x: x, r: r } : { lv: x.lv, by: "marks", x: x, r: r }; }
@@ -31,8 +31,6 @@
   function has(p) { return all().some(function (x) { return x.p === p; }); }
   function drop(p, quiet) { S.ev = all().filter(function (x) { return x.p !== p; }); if (!quiet) S.tasks.forEach(function (t) { if (t.ep === p) { t.d = false; delete t.ep; } }); fresh(); }
   function touch(s, c) { if (c && (S.ch[s] || []).indexOf(c) >= 0) (S.rv = S.rv || {})[key2(s, c)] = today(); }
-  /* the daily puzzle is another page, so it leaves its result on this device for the next visit here */
-  function daily() { var L, n = 0; try { L = JSON.parse(localStorage.getItem("icse_dev") || "[]"); localStorage.removeItem("icse_dev"); } catch (e) { return; } if (!Array.isArray(L)) return; L.slice(-20).forEach(function (x) { if (!x || !/^\d{4}-\d\d-\d\d$/.test(x.d) || (S.ch[x.s] || []).indexOf(x.c) < 0 || has("d" + x.n)) return; all().push({ d: x.d, s: x.s, c: x.c, g: x.g ? 1 : 0, o: 1, k: "d", p: "d" + (+x.n) }); n++; }); if (n) { fresh(); save(); } }
 
   /* ---------- when to revise ---------- */
   /* People remember most when they come back after about a tenth to a fifth of the time that is left (Cepeda and others, 2008). Weak chapters come back sooner. */
@@ -62,5 +60,5 @@
   function avg(s) { var g = 0, o = 0, A = all(), i; for (i = A.length - 1; i >= 0 && o < 60; i--) if (ok(A[i]) && A[i].s === s) { g += A[i].g; o += A[i].o; } return o >= 20 ? g / o * 100 : null; }
   /* one entry for each marked paper: its chapters added up, oldest first */
   function papers(sub) { var by = {}, L = []; all().forEach(function (x) { if (!ok(x) || (sub && x.s != sub) || SUBS.indexOf(x.s) < 0) return; var p = by[x.p]; if (!p) L.push(p = by[x.p] = { p: x.p, d: x.d, s: x.s, k: x.k, g: 0, o: 0, c: [] }); p.g += x.g; p.o += x.o; if (x.c) p.c.push(x.c); }); return L.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0].d < b[0].d ? -1 : a[0].d > b[0].d ? 1 : a[1] - b[1]; }).map(function (a) { return a[0]; }); }
-  window.LN = { papers: papers, NAME: NAME, all: all, ok: ok, index: index, fresh: fresh, sum: sum, look: look, lv: lv, rate: rate, num: num, say: say, add: add, has: has, drop: drop, touch: touch, daily: daily, gap: gap, last: last, due: due, dueL: dueL, ago: ago, plan: plan, need: need, weak: weak, avg: avg, open: open, level: level };
+  window.LN = { papers: papers, NAME: NAME, all: all, ok: ok, index: index, fresh: fresh, sum: sum, look: look, lv: lv, rate: rate, num: num, say: say, add: add, has: has, drop: drop, touch: touch, gap: gap, last: last, due: due, dueL: dueL, ago: ago, plan: plan, need: need, weak: weak, avg: avg, open: open, level: level };
 })();
