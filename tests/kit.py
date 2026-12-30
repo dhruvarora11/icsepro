@@ -17,7 +17,7 @@ def day(n):
     return f'''new Date(Date.now()+198e5+{n}*864e5).toISOString().slice(0,10)'''
 
 def ctx(p,w,h,out,theme=None,challenges=None):
-    b=p.chromium.launch(executable_path=CH,args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=CH,args=['--no-sandbox','--host-resolver-rules=MAP *.supabase.co ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND'])
     c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(12000); g.set_default_navigation_timeout(30000)
     g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append('console: '+m.text) if m.type=='error' else None)
     def handle(route,req):

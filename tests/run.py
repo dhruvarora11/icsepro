@@ -43,7 +43,9 @@ def serve(port):
 
 
 def fit(src, ports, out):
-    """The older tests name Linux paths and fixed ports. Swap them for the ones in use."""
+    """The older tests name Linux paths and fixed ports. Swap them for the ones in use.
+    Their browsers also must not find the real servers: a save sent while a page closes slips past page.route."""
+    src = src.replace("args=['--no-sandbox'", "args=['--no-sandbox','--host-resolver-rules=MAP *.supabase.co ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND'")
     for a, b in ports.items():
         src = src.replace(str(a), str(b))
     return src.replace('/usr/bin/google-chrome', chrome().replace('\\', '/')).replace('/tmp/', out.replace('\\', '/') + '/')
