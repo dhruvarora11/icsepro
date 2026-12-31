@@ -1,6 +1,6 @@
 # Improvement round, January 2027: report
 
-Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2026: commit `436407e`, deployment `dpl_G7Gv8Qos4hCMzXBiToqzpLq8HMxQ`. All 33 changed files on the live site were compared with that commit and are the same. Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
+Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2026: first commit `436407e`, where all 33 changed files were compared with the live site and were the same, then one more line in `index.html` (the two links under the sign-in buttons stay on one line with a wider font). Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
 
 ## What a student notices
 
@@ -39,7 +39,7 @@ Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2
 
 | | Before | After |
 |---|---|---|
-| Browser tests | 31 suites, 2,818 passed, 9 failed | @@TESTS@@ |
+| Browser tests | 31 suites, 2,818 passed, 9 failed | 40 suites, 3,907 passed, 0 failed |
 | Wrong answers to the pH question, in 2,000 | 1,643 | 0 |
 | Old links that open unchanged | 32 of 32 | 32 of 32, and 4,439 more made by the live version for this check |
 | Daily puzzles 1 to 400 | | all the same as before |

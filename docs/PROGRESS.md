@@ -58,4 +58,11 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 
 ## Test runs
 
-(filled in at the end of each phase)
+| When | Where | Result |
+|---|---|---|
+| Start, `e61f52a` | this laptop | 31 suites, 2,818 passed, 9 failed (faults of the tests) |
+| After phase 3 | this laptop | 36 suites, 3,684 passed, 0 failed |
+| Joined with the live version, `dbbc1ff` | fresh copy | 3 failed, all in `s19_loading`: one real fault (the site did not start without `md.js`), now repaired |
+| The site files that went live, `bd45ba3` | fresh copy | 40 suites, 3,907 passed, 0 failed |
+
+Runs in between failed one or two checks when the computer was too busy: a 7-second Undo that had gone, a test server that did not answer in time, a limit in milliseconds. Those tests no longer depend on the speed of the computer. The first run on GitHub found one real fault: with a wider font, the line under the sign-in buttons broke in two.
