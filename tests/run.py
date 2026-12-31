@@ -22,6 +22,16 @@ def chrome():
     sys.exit('Google Chrome was not found. Set CHROME to its full path.')
 
 
+def cpus():
+    """how many processors this run may use, which can be fewer than the computer has"""
+    if hasattr(os, 'sched_getaffinity'): return len(os.sched_getaffinity(0)) or 1
+    try:
+        import ctypes; k = ctypes.windll.kernel32; a, b = ctypes.c_size_t(), ctypes.c_size_t(); k.GetCurrentProcess.restype = ctypes.c_void_p
+        if k.GetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.byref(a), ctypes.byref(b)): return bin(a.value).count('1') or 1
+    except Exception: pass
+    return os.cpu_count() or 4
+
+
 def free():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); n = s.getsockname()[1]; s.close(); return n
 
@@ -72,7 +82,7 @@ def spawn(name):
     t = time.time()
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     try:
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--one', name], capture_output=True, timeout=900,
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--one', name], capture_output=True, timeout=1500,
                            env={**os.environ, 'PYTHONIOENCODING': 'utf8', 'PYTHONUTF8': '1'})
         txt, code = (r.stdout + r.stderr).decode('utf8', 'replace'), r.returncode
     except subprocess.TimeoutExpired as e:
@@ -94,7 +104,8 @@ if __name__ == '__main__':
     except Exception: took = {}
     names.sort(key=lambda x: -took.get(x, 999))
     import pics; pics.make(HERE)  # some tests hand in photos
-    bad = 0; n = int(os.environ.get('ICSE_JOBS') or max(2, min(6, (os.cpu_count() or 4) // 2)))
+    bad = 0; c = cpus(); n = int(os.environ.get('ICSE_JOBS') or max(1, min(6, c // 2)))
+    os.environ.setdefault('ICSE_MANY', '4' if c > 3 else '2')  # browsers open at once in one test: a small computer gets fewer, so that none has to wait too long
     with cf.ThreadPoolExecutor(n) as ex:
         for job in cf.as_completed([ex.submit(spawn, n) for n in names]):
             name, code, txt, sec = job.result(); took[name] = round(sec)

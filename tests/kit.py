@@ -101,6 +101,7 @@ def fakeai(g,answer):
 
 def main(jobs,many=4):
     """run each job in its own browser, a few at a time, and print what passed"""
+    many=min(many,int(os.environ.get('ICSE_MANY') or 4))
     def run(j):
         f,a=j; R=[]
         with sync_playwright() as p:

@@ -935,7 +935,7 @@ summary.mu{font-size:14px}summary{cursor:pointer}
  <span class="pill" id="mode">Focus</span>
  <div class="row" style="justify-content:center;margin-top:10px"><button class="g" data-ic="undo" onclick="tReset()">Reset</button><button class="p" id="sb" data-ic="play" onclick="tStart()">Start</button><button class="g" data-ic="skip" onclick="tSkip()">Skip</button></div>
  <div class="chips" style="justify-content:center;margin-bottom:8px"><span class="chip" tabindex="0" role="button" onclick="pre(15,3)">15 min</span><span class="chip" tabindex="0" role="button" onclick="pre(25,5)">25 min</span><span class="chip" tabindex="0" role="button" onclick="pre(45,10)">45 min</span><span class="chip" tabindex="0" role="button" onclick="pre(60,10)">60 min</span></div>
- <details class="tmo"><summary class="mu">More options</summary><div class="row" style="justify-content:center"><label>Study <input id="fm" type="number" value="25" min="1" style="width:62px"> min</label><label>Break <input id="bm" type="number" value="5" min="1" style="width:62px"> min</label></div></details>
+ <details class="tmo"><summary class="mu">More options</summary><div class="row" style="justify-content:center"><label>Study <input id="fm" type="number" inputmode="numeric" value="25" min="1" max="180" style="width:62px"> min</label><label>Break <input id="bm" type="number" inputmode="numeric" value="5" min="1" max="60" style="width:62px"> min</label></div></details>
  <div class="row" style="justify-content:center"><button id="doneBtn" onclick="tDone()" style="display:none" data-ic="check">Mark task done</button></div>
  <p class="mu" id="cnt"></p><p class="mu kh">Press <kbd>Space</kbd> to start or pause</p></div></section>
 <section class="pg" id="p-q"><div class="ph"><div><h2>Practice</h2><p class="mu">Pick a subject and chapters to get a fresh paper with answers.</p></div></div><div class="card noprint" id="qrs" style="display:none"></div><div class="card fm">
@@ -990,7 +990,8 @@ const save=()=>{S.ts=Math.max(Date.now(),(S.ts||0)+1);try{keepS()}catch(e){if(!w
 let DB=null,pt=null,UK="icse10",USER=null;const sync=t=>{const e=$("syn");if(e){e.dataset.ic=t[0]=="⚠"?"alert":/^☁/.test(t)?"cloud":"device";t=t.replace(/^\S+ /,"");e.textContent=t=="local"?"On this device":t.charAt(0).toUpperCase()+t.slice(1)}};
 /* S.bs names the online copy that S grew from, so a base saved by another tab is never used for this one */
 const keepS=()=>{if(CLU)S.bs=SEEN;localStorage.setItem(UK,JSON.stringify(S))};
-const pack=()=>{const{bs,nw,...s}=S,c={...s,hist:(S.hist||[]).slice(0,3).map(h=>{const{k,...r}=h;return r})};let j=JSON.stringify(c);if(j.length>200000){c.hist=[];j=JSON.stringify(c)}return{c,j}};
+/* the task in the timer (curId) belongs to this device, so it is not saved online */
+const pack=()=>{const{bs,nw,curId,...s}=S,c={...s,hist:(S.hist||[]).slice(0,3).map(h=>{const{k,...r}=h;return r})};let j=JSON.stringify(c);if(j.length>200000){c.hist=[];j=JSON.stringify(c)}return{c,j}};
 let CLU=null,DN=null,lastPull=0;const UN=()=>DN||USER;
 function cloudExpired(){CL.clear();CLU=null;sync("⚠ signed out");toast("Your session ended. Please sign in again.");setTimeout(()=>{try{localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload()},2200)}
 /* Online saving. BASE is the last copy this device and the server both had, SEEN is its time. Reads and saves wait for each other in one line.
@@ -1001,7 +1002,7 @@ function getBase(){BASE=SEEN=null;try{const x=JSON.parse(localStorage.getItem(ba
 /* brings in what is online: 0 could not read it, 1 nothing left to save, 2 this device has something to save */
 async function cloudTake(){const r=await CL.pull();if(r.expired){cloudExpired();return -1}if(r.error)return 0;lastPull=Date.now();const sv=r.row&&r.row.json;
  if(!sv||typeof sv!="object"||Array.isArray(sv)){BASE=null;SEEN=r.row?+r.row.ts||0:null;const a=newCh(1);if(a.length){applySubs();render();newSay(a)}return 2}
- const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);if(S.nw)delete S.syA;/* what a new device filled in by itself says nothing about the saved lists */S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);const diff=not(m)!=was;
+ const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);if(S.nw)delete S.syA;/* what a new device filled in by itself says nothing about the saved lists */S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);m.curId=S.curId;const diff=not(m)!=was;
  if(diff)S=Object.assign(DEF(),m);const nc=newCh(1);const mine=not(pack().c)!=not(sv);S.ts=mine?Math.max(S.ts||0,t+1):t;setBase(JSON.parse(JSON.stringify(sv)),t);
  if(diff||nc.length){if(S.th)document.documentElement.dataset.theme=S.th;applySubs();render();newSay(nc)}unSync();return mine?2:1}
 async function cloudWork(){let ok=0,n=0;while((csA||csR)&&n++<8){if(csR){csR=0;const w=csA;csA=0;const t=await cloudTake();if(t<0)return;if(!t){ok=0;break}if(t==1&&!w){ok=1;continue}}
@@ -1276,14 +1277,38 @@ function renderTasks(force){if(cur!="plan"&&force!==true)return;if(!S.pt)S.pt={h
  const h=$("hrs");if(h&&document.activeElement!==h)h.value=S.pt.h||4;const w=$("pwkb");if(w)w.checked=S.pt.wk!==0;
  pBanner();pDash(ds);pCal(ds);pDay();pSubj(ds);pReview(ds);pHint();xwDraw();if($("sj"))pSubjOpen($("sj").dataset.s,1)}
 const _goP=go;go=p=>{if(p!="plan")pkOff();if(p=="bf")bfR();_goP(p);if(p=="plan")renderTasks(true)};
-let T={mode:"Focus",end:0,left:1500,tot:1500,run:false,iv:null,n:0};
-function openTask(id){const t=tById(id);if(!t)return;const q=$("sj");if(q)q.remove();if(t.pr&&!t.d&&noAI(t.s,t.c)){qMake(t.s,t.c);return}S.curId=id;T.ch=null;$("fm").value=Math.min(t.m,60);$("tl").textContent=`${pName(t.s)} · ${tTitle(t)}`;$("doneBtn").style.display="";tReset();go("timer");if(!T.run)tStart()}
+/* ---------- the study timer ----------
+   Study time is added in one place, tCredit, and each session is added once: tClaim marks it as added first, so a second tab adds nothing.
+   The clock is kept on this device under icse_tm:<user>, so a refresh or a closed page does not lose it. In that record: m mode, e when it ends, l seconds left, t full length,
+   r running, id the task, ch the chapter, k the number of this session, x 1 once its time was added, n sessions done on the day d, f and b the lengths chosen */
+let T={mode:"Focus",end:0,left:1500,tot:1500,run:false,iv:null,n:0,k:0,x:0,mem:0};
+const tmK=()=>"icse_tm:"+USER,tmGet=()=>{try{const r=JSON.parse(localStorage.getItem(tmK()));return r&&typeof r=="object"?r:null}catch(e){return null}};
+function tmPut(){T.mem=0;if(USER)try{localStorage.setItem(tmK(),JSON.stringify({m:T.mode,e:T.end,l:T.left,t:T.tot,r:T.run?1:0,id:S.curId||null,ch:T.ch||null,k:T.k,x:T.x,n:T.n,d:today(),f:+$("fm").value,b:+$("bm").value}));T.mem=1}catch(e){}}
+/* a length in whole minutes, whatever was typed. The box shows what is used */
+function tMin(i,hi,d){const e=$(i),v=String(e.value).trim()===""||isNaN(e.value)?d:Math.min(hi,Math.max(1,Math.round(+e.value)));if(e.value!==String(v))e.value=v;return v}
+const tLeft=()=>T.run?Math.min(T.tot,Math.max(0,Math.round((T.end-Date.now())/1000))):T.left;
+function tNew(mode){T.mode=mode;T.k=Date.now()+Math.random();T.x=0;T.tot=T.left=(mode=="Focus"?tMin("fm",180,25):tMin("bm",60,5))*60;T.end=Date.now()+T.left*1e3}
+function tClaim(){if(T.x)return false;const r=T.mem?tmGet():null;if(r&&(r.k!==T.k||r.x))return false;T.x=1;tmPut();return true}
+function tCredit(m,day){day=day||today();S.log[day]=(S.log[day]||0)+m;const t=tById(S.curId),c=t||T.ch;if(t)t.sp=(t.sp||0)+m;if(c)LN.touch(c.s,c.c);save();render()}
+/* the whole minutes studied so far, when a session is left before its end */
+function tPart(){if(T.mode!="Focus")return 0;const m=Math.floor((T.tot-tLeft())/60);if(m<1||!tClaim())return 0;tCredit(m);return m}
+function tLab(){const t=tById(S.curId),c=T.ch;$("tl").textContent=t?`${pName(t.s)} · ${tTitle(t)}`:c?pName(c.s)+" · "+c.c:"Study session";$("doneBtn").style.display=t?"":"none"}
+function tOn(v){clearInterval(T.iv);T.run=v;if(v)T.iv=setInterval(tick,500);wl(v?1:0)}
+/* the clock as it was left on this device. A session that ended meanwhile is added once, and the next one waits for the student */
+function tLoad(){const r=tmGet(),ok=x=>typeof x=="number"&&isFinite(x);if(!r||!/^(Focus|Break)$/.test(r.m)||!ok(r.t)||r.t<60||r.t>10800||!ok(r.l)||r.l<0||r.l>r.t||!ok(r.k)||r.r&&!ok(r.e)){S.curId=null;return}
+ const t=tById(r.id),c=r.ch;S.curId=t&&!t.d?t.id:null;T.ch=!S.curId&&c&&SUBS.includes(c.s)&&typeof c.c=="string"?{s:c.s,c:c.c}:null;$("fm").value=ok(r.f)?r.f:25;$("bm").value=ok(r.b)?r.b:5;tMin("fm",180,25);tMin("bm",60,5);
+ T.mode=r.m;T.tot=r.t;T.left=r.l;T.end=r.e;T.k=r.k;T.x=r.x?1:0;T.mem=1;T.n=r.d===today()&&ok(r.n)?r.n:0;tOn(!!r.r);tLab();tqOff();
+ if(r.x||T.run&&T.end<=Date.now()){const m=Math.round(T.tot/60),day=ld(new Date(T.end)),won=T.run&&T.mode=="Focus"&&tClaim();tOn(false);if(won){if(day===today())T.n++;tCredit(m,day)}tNew("Focus");if(won||r.m=="Break")tmPut();if(won){toast(`Your last session finished. ${m} min added ✓`);tAsk()}}
+ show()}
+function openTask(id){const t=tById(id);if(!t)return;const q=$("sj");if(q)q.remove();if(t.pr&&!t.d&&noAI(t.s,t.c)){qMake(t.s,t.c);return}tPart();S.curId=id;T.ch=null;$("fm").value=Math.min(t.m,60);tReset();tLab();go("timer");tStart()}
 function pre(f,b){$("fm").value=f;$("bm").value=b;tReset()}
 function show(){const m=Math.floor(T.left/60),s=T.left%60,c=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("clock").textContent=c;$("mode").textContent=T.mode;$("mode").dataset.ic=T.mode=="Focus"?"target":"cup";$("sb").textContent=T.run?"Pause":"Start";$("sb").dataset.ic=T.run?"pause":"play";$("tcard").classList.toggle("run",T.run);$("arc").style.strokeDashoffset=678.6*(1-T.left/T.tot);$("arc").style.stroke=T.mode=="Focus"?"var(--ac)":"#d98324";$("cnt").textContent=T.n?T.n+" focus session"+(T.n>1?"s":"")+" done · "+(S.log[today()]||0)+" min today":"";document.title=T.run?c+" · "+T.mode:"ICSE Pro";mini()}
 function mini(){const m=$("mini");m.style.display=T.run&&cur!="timer"?"":"none";m.dataset.ic="clock";m.textContent=$("clock").textContent}
-function tick(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));show();if(T.left<=0){beep();if(T.mode=="Focus"){T.n++;S.log[today()]=(S.log[today()]||0)+Math.round(T.tot/60);{const _t=tById(S.curId);if(_t)_t.sp=(_t.sp||0)+Math.round(T.tot/60);const _c=_t||T.ch;if(_c)LN.touch(_c.s,_c.c)}save();render();toast("Focus session done! Take a break ☕");tAsk()}T.mode=T.mode=="Focus"?"Break":"Focus";T.tot=T.left=Math.max(1,T.mode=="Focus"?+$("fm").value||25:+$("bm").value||5)*60;T.end=Date.now()+T.left*1e3;show()}}
+function tick(){T.left=tLeft();show();if(T.left>0||document.hidden&&Date.now()<T.end+1500)return;/* the tab in front goes first */
+ if(T.mode=="Focus"&&!tClaim()){tLoad();return}beep();
+ if(T.mode=="Focus"){T.n++;tCredit(Math.round(T.tot/60),ld(new Date(Math.min(T.end,Date.now()))));toast("Focus session done! Take a break ☕");tAsk();tNew("Break")}else tNew("Focus");tmPut();show()}
 let WL=null;const wl=on=>{try{if(on&&navigator.wakeLock&&!WL)navigator.wakeLock.request("screen").then(l=>{WL=l;l.addEventListener("release",()=>{WL=null})}).catch(()=>{});else if(!on&&WL){WL.release();WL=null}}catch(e){}};
-function tStart(){if(T.run){clearInterval(T.iv);T.run=false;wl(0)}else{T.end=Date.now()+T.left*1e3;T.run=true;T.iv=setInterval(tick,500);wl(1)}show()}
+function tStart(){if(T.run){T.left=tLeft();tOn(false)}else{T.end=Date.now()+T.left*1e3;if(!T.k)T.k=Date.now()+Math.random();tOn(true)}tmPut();show()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&T.run){tick();wl(1)}});
 /* When a session ends: one question. The answer goes to the checklist and the plan. */
 function tqOff(){const e=$("tqs");e.hidden=true;e.innerHTML="";$("tcard").classList.remove("asks")}
@@ -1297,11 +1322,12 @@ function tAns(y){const t=tById(S.curId),h=T.ch,s=t?t.s:h&&h.s,c=t?t.c:h&&h.c,rea
  else{const x={id:pid(),s,c,k:CT(s).find(k=>!S.done[key(s,c,k)])||"Revision",m:25,d:false,date:padd(today(),1),pri:1,sp:0};S.tasks.push(x);save();renderTasks(cur=="plan");m="No problem. It is in your plan for tomorrow.";un=()=>{S.tasks=S.tasks.filter(z=>z.id!==x.id);save();renderTasks(cur=="plan");tqOff();toast("Taken out of your plan ✓")}}
  $("tcard").classList.remove("asks");const e=$("tqs");e.innerHTML=`<p tabindex="-1">${esc(m)}</p><div class="row">${y&&real&&noAI(s,c)?'<button data-ic="flask" id="tqp">Practise it</button>':""}${un?'<button data-ic="undo" id="tqu">Undo</button>':""}<button data-ic="cal" id="tqb">Back to my plan</button></div>`;
  const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on("tqp",()=>{tqOff();prC(s,c)});on("tqu",un);on("tqb",()=>{tqOff();PW=0;PD=today();go("plan")});e.querySelector("p").focus({preventScroll:true})}
-function tReset(){tqOff();clearInterval(T.iv);T.run=false;wl(0);T.mode="Focus";T.tot=T.left=(+$("fm").value||25)*60;show()}
-function tSkip(){T.left=1;T.end=Date.now()+1000;if(!T.run)tStart()}
+function tReset(){tPart();tqOff();tOn(false);tNew("Focus");tmPut();show()}
+/* Skip ends this part and starts the next one. A study session that was cut short adds only the whole minutes studied */
+function tSkip(){const m=tPart();tqOff();tNew(T.mode=="Focus"?"Break":"Focus");tOn(true);tmPut();show();if(m)toast(`${m} min added to your study time`)}
 function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(e){}}
-function tDone(){const t=tById(S.curId);if(!t)return;if(T.mode=="Focus"&&T.left<T.tot){const el=Math.round((T.tot-T.left)/60);if(el>0){t.sp=(t.sp||0)+el;S.log[today()]=(S.log[today()]||0)+el}}if(!t.d)fin({clientX:innerWidth/2,clientY:300},t.id);S.curId=null;tReset();$("doneBtn").style.display="none";$("tl").textContent="Study session";PW=pWOff(t.date);PD=t.date;go("plan")}
-$("fm").onchange=$("bm").onchange=()=>{if(!T.run)tReset()};
+function tDone(){const t=tById(S.curId);if(!t)return;tPart();if(!t.d)fin({clientX:innerWidth/2,clientY:300},t.id);S.curId=null;tReset();$("doneBtn").style.display="none";$("tl").textContent="Study session";PW=pWOff(t.date);PD=t.date;go("plan")}
+$("fm").onchange=$("bm").onchange=()=>{tMin("fm",180,25);tMin("bm",60,5);if(!T.run)tReset();else tmPut()};
 const fmt=t=>window.MD?MD.fmt(String(t==null?"":t).replace(/^_(.+)_$/gm,"*$1*")):esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 /* opts.view: another way to draw the answer than fmt */
 async function stream(el,prompt,opts={}){const{view:V=fmt,...op}=opts;el.classList.remove("mu");if(window.thinkHTML){el.innerHTML=thinkHTML(prompt);window.thinkInline=1}else el.textContent="⏳ Thinking…";let out="";
@@ -1385,7 +1411,7 @@ const fxC=(s,c)=>{const L=(S.ch[s]||[]).concat(SYL[s]?SYL[s].split("|"):[]),x=St
 /* p a card and a paper, c the cards, t the study timer */
 const fxK=(s,c)=>{const k=fxC(s,c);return c&&!k?"t":instHas(s)&&(!k||noAI(s,k))?"p":tcHas(s,k)?"c":"t"},fxT=(s,c)=>fxK(s,c)=="t"?"Study this":"Fix this";
 async function fixIt(s,cs,m){cs=[].concat(cs||[]).filter(Boolean);const c=cs[0]||"",many=cs.length>1;if(!SUBS.includes(s)){toast("Add "+s+" to your subjects first");return}
- if(!many&&fxK(s,c)=="c")return tcGo(s,fxC(s,c));if(!many&&fxK(s,c)=="t"){if(c)studyCh(s,fxC(s,c)||c,25);else{S.curId=null;go("timer");T.ch=null;$("tl").textContent=pName(s)}return}
+ if(!many&&fxK(s,c)=="c")return tcGo(s,fxC(s,c));if(!many&&fxK(s,c)=="t"){if(c)studyCh(s,fxC(s,c)||c,25);else{tPart();S.curId=null;T.ch=null;tReset();tLab();go("timer");$("tl").textContent=pName(s)}return}
  QS=SUBS.indexOf(s);QT="c";QM="q";QD=1;QSRC="i";$("qc").value=many?cs.join(", "):fxC(s,c);$("qk").value=m||10;render();qtUI();go("q");const was=$("qo").dataset.link;FXC=1;try{await instQ()}finally{FXC=0}
  const q=$("qo"),l=q.dataset.link;if(q.dataset.src=="qgen"&&l&&l!=was){FXL=l;if(!$("p-q").classList.contains("tcn"))osGo(l)}}
 function tcOff(){if($("p-q").classList.contains("tcn"))TC.close()}
@@ -1492,7 +1518,7 @@ async function genA(){const t=$("at").value.trim();if(!t&&!files.length){toast("
 function theme(){const r=document.documentElement;r.dataset.theme=r.dataset.theme=="amber"?"green":"amber";S.th=r.dataset.theme;save();toast("THEME: "+S.th.toUpperCase())}
 if(S.th)document.documentElement.dataset.theme=S.th;
 function bootInit(){let sk=0;document.documentElement.classList.remove("ld","in","wt");try{sk=sessionStorage.getItem("booted")}catch(e){}if(sk)$("boot").remove();else{$("bc").hidden=false;if(window.AF)authForm(AF)}}
-function bootEnd(m){const b=$("boot");if(!b)return;try{sessionStorage.setItem("booted",1)}catch(e){}b.classList.add("out");setTimeout(()=>b.remove(),700);render();if(m)toast(m);dpOpen()}
+function bootEnd(m){const b=$("boot");if(!b)return;try{sessionStorage.setItem("booted",1)}catch(e){}b.classList.add("out");setTimeout(()=>b.remove(),700);render();if(m)toast(m);dpOpen();if(USER)tLoad()}
 /* "Practise this chapter" on the daily puzzle page leaves a note on this device, and it opens Practice filled in. The note is used once and lasts an hour. */
 function dpOpen(){let o=null;try{o=JSON.parse(localStorage.getItem("icse_dpo"));if(!o||!USER)return;localStorage.removeItem("icse_dpo")}catch(e){return}const s=String(o.s),c=String(o.c);if(!(Date.now()-o.t<36e5)||!SUBS.includes(s)||!instHas(s))return;
  QS=SUBS.indexOf(s);QT="c";QSRC="i";$("qc").value=(S.ch[s]||[]).includes(c)?c:"";render();qtUI();go("q")}
@@ -1576,7 +1602,9 @@ function emailDlg(first){if(!USER){toast("Sign in first");return}let d=$("em");i
 /* ---------- a new username ----------
    Online it is only the name that is shown: signing in is by email, and the server checks the name and keeps it.
    On a device-only account it is also the sign-in name and a part of every key, so those move with it. Nothing is removed before the copies are safe. */
-const UKS=["icse10:","icse_base:icse10:",KEYK+":","icse_ask:","icse_os:","icse_tc:","icse_seen_v3_","icse_qfp_v1_"];
+const UKS=["icse10:","icse_base:icse10:",KEYK+":","icse_ask:","icse_os:","icse_tc:","icse_tm:","icse_seen_v3_","icse_qfp_v1_"];
+/* takes everything of one account, and the daily puzzle results, off this device */
+function forget(u){UKS.forEach(k=>localStorage.removeItem(k+u));localStorage.removeItem("icse_daily")}
 /* another tab or device may have changed the name: the session has the newest one */
 function unSync(){const s=CLU&&CL.sess(),u=s&&s.user.id==CLU.uid&&(s.user.user_metadata||{}).username;if(u&&u!=DN){DN=CLU.un=u;kbUpdate()}}
 function reLocal(n){const o=USER,a=AC(),L=localStorage,was=S.name;if(!a[o])return"Sign out, then sign in again first";if(a[n]||L.getItem("icse10:"+n)!==null)return"That username is already used on this device. Try another";
@@ -2064,8 +2092,8 @@ function exportData(){const b=new Blob([JSON.stringify({v:1,user:UN(),data:S})],
 function cleanImp(v,k,d){if(d>12)return null;if(typeof v=="string"){if(k=="id")return v.replace(/[^\w:.-]/g,"").slice(0,40);v=v.slice(0,k=="o"||k=="k"?200000:5000);return k=="o"||k=="k"?v:v.replace(/</g,"‹").replace(/"/g,"”")}
  if(Array.isArray(v))return v.slice(0,5000).map(x=>cleanImp(x,k,d+1));if(v&&typeof v=="object"){const o={};Object.keys(v).forEach(q=>{if(q=="__proto__"||q=="constructor"||q=="prototype")return;o[q.slice(0,300).replace(/</g,"‹").replace(/"/g,"”")]=cleanImp(v[q],q,d+1)});return o}return v}
 function importData(){const i=document.createElement("input");i.type="file";i.accept="application/json";i.onchange=async()=>{try{const j=JSON.parse(i.files[0].size<5e6?await i.files[0].text():"0");if(!j||!j.data||typeof j.data.ch!="object"||j.data.ch===null)throw 0;const n={};KEEP.forEach(k=>{if(Object.prototype.hasOwnProperty.call(j.data,k))n[k]=cleanImp(j.data[k],k,0)});S=Object.assign(DEF(),n);save();applySubs();render();toast("Backup restored ✓")}catch(e){toast("That file isn’t a valid backup")}};i.click()}
-async function wipe(){if(CLU){if(!confirm("Delete your account “"+UN()+"” and ALL your data, in the cloud and on this device? This can’t be undone."))return;const r=await CL.del();if(!r.ok){alert(r.error);return}try{localStorage.removeItem(UK);localStorage.removeItem(baseK());localStorage.removeItem(kk());localStorage.removeItem("icse_ask:"+USER);localStorage.removeItem("icse_os:"+USER);localStorage.removeItem("icse_tc:"+USER);localStorage.removeItem("icse_daily");localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload();return}
-if(!confirm("Delete ALL your data on this device"+(USER?" and the account “"+USER+"”":"")+"? This can’t be undone."))return;try{if(USER){const a=AC();delete a[USER];localStorage.setItem("icse_acc",JSON.stringify(a));localStorage.removeItem(RK);localStorage.removeItem(kk());["ask","os","tc"].forEach(k=>localStorage.removeItem("icse_"+k+":"+USER))}localStorage.removeItem("icse_daily");localStorage.removeItem(UK);sessionStorage.removeItem("booted")}catch(e){}location.reload()}
+async function wipe(){if(CLU){if(!confirm("Delete your account “"+UN()+"” and ALL your data, in the cloud and on this device? This can’t be undone."))return;const r=await CL.del();if(!r.ok){alert(r.error);return}try{forget(USER);localStorage.removeItem(RK);sessionStorage.removeItem("booted")}catch(e){}location.reload();return}
+if(!confirm("Delete ALL your data on this device"+(USER?" and the account “"+USER+"”":"")+"? This can’t be undone."))return;try{if(USER){const a=AC();delete a[USER];localStorage.setItem("icse_acc",JSON.stringify(a));localStorage.removeItem(RK);forget(USER)}localStorage.removeItem("icse_daily");localStorage.removeItem(UK);sessionStorage.removeItem("booted")}catch(e){}location.reload()}
 /* ---------- Home: one suggestion, chosen from today's plan, then weak chapters, then the next exam ---------- */
 /* chapters the no-AI papers do not cover well enough (tests/s0_simple.py checks this list against the question files) */
 const NOI={Physics:["Spectrum","Electro-magnetism"],Chemistry:["Analytical Chemistry","Electrolysis"],Mathematics:["Loci","Constructions"]};
@@ -2076,7 +2104,7 @@ function nxAdd(x){try{localStorage.setItem(NXK,JSON.stringify({d:today(),l:nxL()
 const nxDone=(s,c)=>nxAdd(s+"|"+c);
 const begun=()=>!!(S.tasks.length||S.hist.length||(S.leaks||[]).length||(S.mocks||[]).length||(S.ev||[]).length||Object.values(S.log).some(x=>x>0)||Object.values(S.done).some(Boolean)||Object.values(S.conf).some(Boolean));
 function qMake(s,c){QS=SUBS.indexOf(s);QT="c";QSRC="i";$("qc").value=c||"";if(c)nxDone(s,c);render();qtUI();go("q");instQ()}
-function studyCh(s,c,m){nxDone(s,c);S.curId=null;T.ch={s,c};$("fm").value=m||25;$("bm").value=5;tReset();$("tl").textContent=pName(s)+" · "+c;$("doneBtn").style.display="none";go("timer");if(!T.run)tStart()}
+function studyCh(s,c,m){nxDone(s,c);tPart();S.curId=null;T.ch={s,c};$("fm").value=m||25;$("bm").value=5;tReset();tLab();go("timer");tStart()}
 /* o: only these subjects */
 function nextUp(o){const xm=!o&&osOpen();if(xm&&xm.x)return{h:osPh(xm)=="m"?"Mark your exam":"Go back to your exam",p:xm.h+". "+osSay(xm),b:osPh(xm)=="m"?"Mark my exam":"Go back to the exam",i:"clock",f:()=>osGo(xm.l)};
  /* the evening before a paper, and the day of the paper */
@@ -2117,7 +2145,7 @@ function acMenu(){const m=$("acm");if(!m.hidden)return acShut();const L=ACI();m.
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#acm,#acb"))acShut()},true);
 document.addEventListener("keydown",e=>{const m=$("acm");if(m.hidden)return;if(e.key=="Escape"){e.stopPropagation();acShut(1)}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){const B=[...m.querySelectorAll("button")],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.key=="ArrowDown"?1:-1)+B.length)%B.length].focus()}else if(e.key=="Tab")acShut()},true);
 CM.push({l:"take a timed exam",k:"timer clock mock hall reading time simulation full paper",f:()=>{const s=SUBS[QS];go("q");if(!instHas(s)){const m=SUBS.findIndex(instHas);if(m<0){toast("Timed exams are for Physics, Chemistry and Mathematics");return}QS=m;$("qc").value=""}QSRC="i";render();qtUI();exGo()}});CM.push({l:"daily puzzle",k:"question of the day quiz game",f:()=>{location.href="daily.html"}});CM.push({l:"exam plan",k:"paper by paper gap days before exam window",f:()=>xwGo()});CM.push({l:"night-before sheet",k:"night before print one page last minute revision",f:()=>nbGo()});CM.push({l:"see common mistakes",k:"trap cards examiner report errors tips",f:()=>tcGo(SUBS[QS])});CM.push({l:"answer a paper on screen",k:"onscreen online quiz test mark my paper mcq",f:osAsk});CM.push({l:"save a backup",k:"export backup",f:exportData},{l:"open a backup",k:"import backup",f:importData},{l:"delete my data",f:wipe},{l:"privacy policy",f:()=>legal(0)},{l:"terms of use",f:()=>legal(1)});
-addEventListener("storage",e=>{if(e.key=="icse_sb")unSync();/* the username was changed in another tab, so the old one is gone */if(e.key=="icse_acc"&&USER&&!CLU&&!AC()[USER]){location.reload();return}if(e.key==UK&&e.newValue){try{S=Object.assign(DEF(),JSON.parse(e.newValue));getBase();applySubs();render()}catch(x){}}});
+addEventListener("storage",e=>{if(e.key=="icse_sb")unSync();/* the username was changed in another tab, so the old one is gone */if(e.key=="icse_acc"&&USER&&!CLU&&!AC()[USER]){location.reload();return}if(e.key==UK&&e.newValue){try{S=Object.assign(DEF(),JSON.parse(e.newValue));getBase();applySubs();render()}catch(x){}}/* the timer was changed in another tab */if(USER&&e.key==tmK()){const r=tmGet();if(r&&!r.x)tLoad()}});
 let __er=0;const oe=()=>{if(__er++<1)toast("Something went wrong. Your data is safe. Reload if a page looks stuck.")};addEventListener("error",oe);addEventListener("unhandledrejection",oe);
 const AL={mSub:"Subject",qk:"Total marks",af:"Upload question paper images",cks:"Subject",ckf:"Upload photos of your answer",lks:"Subject",lkr:"Reason for losing marks"};
 function aria(r=document){r.querySelectorAll("input,textarea,select").forEach(e=>{if(e.getAttribute("aria-label")||(e.labels&&e.labels.length))return;const v=AL[e.id]||(e.type=="date"?"Date":e.type=="checkbox"&&e.nextElementSibling?e.nextElementSibling.textContent:(e.placeholder||e.title));if(v)e.setAttribute("aria-label",v)})}
@@ -2126,7 +2154,7 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1
 let hn=0;const _go2=go;go=p=>{if(p=="adm"&&!ADM)p="home";if(p=="ml")MLP="m";_go2(p);if(location.hash.slice(1)!=p){hn=1;location.hash=p}};
 addEventListener("hashchange",()=>{if(hn){hn=0;return}const h=location.hash.slice(1);if(h=="adm"&&!ADM){history.replaceState(null,"","#home");_go2("home");return}if(PG.some(x=>x[0]==h))_go2(h)});
 const H0=location.hash.slice(1);
-applySubs();adInit();render();go("home");initDB();bootInit();aria();if(PG.some(x=>x[0]==H0))go(H0);if(!$("boot"))dpOpen();
+applySubs();adInit();render();go("home");initDB();bootInit();aria();if(PG.some(x=>x[0]==H0))go(H0);if(!$("boot")){dpOpen();if(USER)tLoad()}
 if(CL.rec)setTimeout(()=>{const b=$("boot");if(b)b.remove();recDlg()},300);else if(CL.conf)setTimeout(confirmEnter,300);else if(CL.recErr)setTimeout(()=>toast("That email link has expired or was already used. Try “Sign in”, or use “Forgot password?” to get a new link."),800);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CLU&&Date.now()-lastPull>60000)cloudInit()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&pt){clearTimeout(pt);pt=null;push()}});
 </script><script id="v3js">

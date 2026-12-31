@@ -145,7 +145,7 @@ def run(j):
         try: return f(p,OUT,*a)
         except Exception as e: return [(f'{f.__name__}{a} ran to the end',False,str(e)[:300])]
 bad=0
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(int(os.environ.get('ICSE_MANY') or 4)) as ex:
     for R in ex.map(run,JOBS):
         for n,ok,i in R: bad+=not ok; print(('PASS ' if ok else 'FAIL ')+n+('' if ok else ' | '+str(i)),flush=True)
 print('FAILED',bad)
