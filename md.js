@@ -7,14 +7,37 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 function num(v,d){v=+v;return isFinite(v)?v:d}
 function r2(v){return Math.round(v*100)/100}
 
+/* ---------- files that load only when they are needed: useJS(file) ---------- */
+/* A request can stay without any answer, and then a page would say "Loading..." for ever. So after 5 seconds without an answer this asks once more,
+   on a new connection ("omit" makes the browser open one, "no-store" keeps it from waiting for the first request). The first whole file wins and runs once.
+   No answer after 20 seconds: it gives up, and the page says so. A file that is coming in slowly gets a minute more. */
+var FILES={};
+window.useJS=function(f){
+  return FILES[f]||(FILES[f]=new Promise(function(ok,no){
+    var C=[],run=0,got=0,end=0,t1,t2;
+    function stop(){end=1;clearTimeout(t1);clearTimeout(t2);C.forEach(function(c){c.abort()})}
+    function fail(){if(end)return;stop();delete FILES[f];no(new Error("not loaded: "+f))}
+    function ask(){
+      if(end||C.length>1)return;
+      var c=new AbortController(),o={signal:c.signal},my=0;
+      if(C.length){o.credentials="omit";o.cache="no-store"}
+      C.push(c);run++;
+      fetch(f,o).then(function(r){if(!r.ok)throw new Error(r.status);my=1;got++;return r.text()}).then(function(t){
+        if(end)return;stop();
+        var s=document.createElement("script");s.textContent=t+"\n//# sourceURL="+f;document.head.appendChild(s);ok();
+      }).catch(function(){if(end)return;run--;got-=my;if(C.length<2)ask();else if(!run)fail()});
+    }
+    ask();
+    t1=setTimeout(function(){if(!got)ask()},5000);
+    t2=setTimeout(function(){if(!got)return fail();ask();t2=setTimeout(fail,60000)},20000);
+  }));
+};
+
 /* ---------- KaTeX lazy loader ---------- */
 function loadKatex(){
   if(KX||KXLOAD)return;KXLOAD=1;
   var l=document.createElement("link");l.rel="stylesheet";l.href="vendor/katex/katex.min.css";document.head.appendChild(l);
-  var s=document.createElement("script");s.src="vendor/katex/katex.min.js";
-  s.onload=function(){KX=window.katex;refresh()};
-  s.onerror=function(){KXLOAD=0;KX=null};
-  document.head.appendChild(s);
+  useJS("vendor/katex/katex.min.js").then(function(){KX=window.katex;refresh()},function(){KXLOAD=0;KX=null});
 }
 function texHTML(tex,disp){
   var k=(disp?"D":"I")+tex;if(mcache[k])return mcache[k];

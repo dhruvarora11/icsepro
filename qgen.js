@@ -364,7 +364,7 @@ function family(sub,chap,id,sp,dn){
 /* ---------- loading subject files on demand ---------- */
 function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
   if(LOADING[sub])return LOADING[sub];
-  LOADING[sub]=new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=7";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  LOADING[sub]=window.useJS?useJS(f+"?v=7").then(function(){return !!(DB[sub]&&Object.keys(DB[sub]).length)},function(){delete LOADING[sub];return false}):new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=7";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
   return LOADING[sub]}
 
 /* mark makers: fallback (only used when the careful choice runs dry) and groups (most per paper) */
