@@ -1000,7 +1000,7 @@ function getBase(){BASE=SEEN=null;try{const x=JSON.parse(localStorage.getItem(ba
 /* brings in what is online: 0 could not read it, 1 nothing left to save, 2 this device has something to save */
 async function cloudTake(){const r=await CL.pull();if(r.expired){cloudExpired();return -1}if(r.error)return 0;lastPull=Date.now();const sv=r.row&&r.row.json;
  if(!sv||typeof sv!="object"||Array.isArray(sv)){BASE=null;SEEN=r.row?+r.row.ts||0:null;const a=newCh(1);if(a.length){applySubs();render();newSay(a)}return 2}
- const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);const diff=not(m)!=was;
+ const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);if(S.nw)delete S.syA;/* what a new device filled in by itself says nothing about the saved lists */S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);const diff=not(m)!=was;
  if(diff)S=Object.assign(DEF(),m);const nc=newCh(1);const mine=not(pack().c)!=not(sv);S.ts=mine?Math.max(S.ts||0,t+1):t;setBase(JSON.parse(JSON.stringify(sv)),t);
  if(diff||nc.length){if(S.th)document.documentElement.dataset.theme=S.th;applySubs();render();newSay(nc)}unSync();return mine?2:1}
 async function cloudWork(){let ok=0,n=0;while((csA||csR)&&n++<8){if(csR){csR=0;const w=csA;csA=0;const t=await cloudTake();if(t<0)return;if(!t){ok=0;break}if(t==1&&!w){ok=1;continue}}
