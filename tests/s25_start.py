@@ -60,7 +60,15 @@ def tabs2(p,ck):
     C=Cloud(None); b,g,er=ctx(p,1100,800,OUT); C.attach(g); g.goto(BASE); g.evaluate(SIGNED); g.goto(BASE); g.wait_for_timeout(1200); g.evaluate(FILL); q=g.context.new_page(); C.attach(q); q.goto(BASE); q.wait_for_timeout(1300); q.evaluate('S.log["2026-01-07"]=5;save()'); g.wait_for_timeout(300)
     menu(g); g.click('#sor'); g.wait_for_selector('#boot #bc button',timeout=15000); q.wait_for_selector('#boot #bc button',timeout=15000); q.wait_for_timeout(5000); k=g.evaluate(KEYS); ck('two tabs: the other tab signs out too, and writes nothing back',not [x for x in k if UID in x or x=='icse_sb'],k); ck('two tabs: its last change is not lost',C.row['json']['log'].get('2026-01-07')==5,C.row['json']['log']); b.close()
 
+def late(p,ck,first):
+    """the work is taken off the device while a save of the other tab is still on its way. Its answer lands just before that tab hears of it, or just after"""
+    n='two tabs, a late save '+('before' if first else 'after')+': '; C=Cloud(None); b,g,er=ctx(p,1100,800,OUT); C.attach(g); g.goto(BASE); g.evaluate(SIGNED); g.goto(BASE); g.wait_for_timeout(1200); g.evaluate(FILL); q=g.context.new_page(); C.attach(q); q.goto(BASE); q.wait_for_timeout(1300)
+    # what cloudWork does when the server has answered: setBase(what was sent, its time)
+    q.evaluate('first=>addEventListener("storage",e=>{if(e.key==UK&&e.newValue===null){setBase(JSON.parse(pack().j),S.ts);sessionStorage.setItem("landed",1)}},first)',first)
+    menu(g); g.click('#sor'); g.wait_for_selector('#boot #bc button'); q.wait_for_selector('#boot #bc button'); q.wait_for_timeout(1000); k=g.evaluate(KEYS)
+    ck(n+'it did land',q.evaluate('sessionStorage.getItem("landed")')=='1'); ck(n+'the work stays off this device',not [x for x in k if UID in x or x=='icse_sb'],k); ck(n+'and is still in the account',C.row['json']['log'].get('2026-01-05')==45,C.row['json']['log']); b.close()
+
 def local(p,ck):
     b,g,er=ctx(p,390,844,OUT); g.goto(BASE); start(g,DATA); menu(g); t=g.inner_text('#so'); ck('device only: one way to sign out, and it says the work is only here','only on this device' in t and not g.locator('#sor').count(),t); g.click('#sog'); g.wait_for_selector('#boot #bc button'); g.wait_for_timeout(400); ck('device only: the work is still here',g.evaluate('JSON.parse(localStorage.getItem("icse10:tester")).log["2026-01-05"]')==45); ck('device only: no errors',not er,er); b.close()
 
-if __name__=='__main__': main([(blocked,(1,390,844,'dark')),(blocked,(0,390,844,'light')),(blocked,(1,1366,850,'light')),(blocked,(0,1366,850,'dark')),(slow,()),(cloud,(390,844)),(cloud,(1366,850)),(tabs2,()),(local,())])
+if __name__=='__main__': main([(blocked,(1,390,844,'dark')),(blocked,(0,390,844,'light')),(blocked,(1,1366,850,'light')),(blocked,(0,1366,850,'dark')),(slow,()),(cloud,(390,844)),(cloud,(1366,850)),(tabs2,()),(late,(True,)),(late,(False,)),(local,())])
