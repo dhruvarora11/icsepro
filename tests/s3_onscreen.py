@@ -1,15 +1,17 @@
 """Feature 3: a paper answered on the screen, why a wrong choice is wrong, and lost marks going to My mistakes.
-Also the saved-link check: every link in links.json must still open and give exactly the same paper and answers."""
+Also the saved-link check: every link in links.json must still open and give exactly the same paper and answers, except for the corrections in FIXED."""
 import json,os,re
 from kit import *
 LINKS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'links.json'),encoding='utf8'))
 ALL3='''async()=>{for(const s of ["Physics","Chemistry","Mathematics"])await QGEN.load(s)}'''
 
+# lines that may differ from links.json: the pH question whose letters were mixed up, a second right choice that the key now names, and the time of the Maths paper
+FIXED='/^(\\(i+\\) )?(Acidic: |The most strongly (acidic|basic) has )|\\. Also right: \\([a-d]\\)|^\\*\\*Suggested time:\\*\\* (1 hour 30 minutes|3 hours) /'
 def links(p,ck):
     b,g,er=ctx(p,1100,800,OUT); start(g); g.evaluate(ALL3); ck('links: about 30 saved, in all three subjects and all six kinds',len(LINKS)>=30 and len({x['link'][1] for x in LINKS})==3 and len({x['link'][2] for x in LINKS})==6,len(LINKS))
-    r=g.evaluate('''L=>L.map(x=>{const r=QGEN.openLink(x.link);if(!r)return"does not open";if(!r.same)return"not the same";if(r.paper!==x.paper)return"paper text changed";if(r.key!==x.key)return"answer text changed";
+    r=g.evaluate('''L=>L.map(x=>{const r=QGEN.openLink(x.link);if(!r)return"does not open";if(!r.same)return"not the same";const F=FIXED,ch=(a,b)=>{a=a.split("\\n");b=b.split("\\n");return a.length!=b.length||b.some((l,i)=>l!==a[i]&&!F.test(l))};if(ch(x.paper,r.paper))return"paper text changed";if(ch(x.key,r.key))return"answer text changed";
       const sum=a=>a.reduce((n,y)=>n+y,0),B=r.qs.filter(q=>q.sec=="B"),want=r.marks+(r.pick?(B.length-r.pick)*10:0);if(sum(r.qs.map(q=>q.m))!=want||sum(r.qs.map(q=>sum(q.parts.map(p=>p.m))))!=want)return"marks do not add up";
-      for(const q of r.qs)for(const p of q.parts){if(!r.paper.includes(p.q)||!r.key.includes(p.a))return"a question is not in the paper";if(p.opts&&(p.opts.length!=p.why.length||p.why[p.ai]||!p.a.endsWith(p.opts[p.ai])))return"choices do not match"}return""})''',LINKS)
+      for(const q of r.qs)for(const p of q.parts){if(!r.paper.includes(p.q)||!r.key.includes(p.a))return"a question is not in the paper";if(p.opts&&(p.opts.length!=p.why.length||p.why[p.ai]||!p.a.endsWith(p.opts[p.ai])))return"choices do not match"}return""})'''.replace('FIXED',FIXED),LINKS)
     bad=[(x['link'][:9],y) for x,y in zip(LINKS,r) if y]; ck(f'links: all {len(LINKS)} open and give the same words, and their questions match',not bad,bad)
     r=g.evaluate('''()=>{const o=[];for(const s of ["Physics","Chemistry","Mathematics"])for(const m of ["c","t","a","b","f"]){const n=m=="t"?QGEN.chapters(s)[0]:QGEN.chapters(s).map(x=>x.replace(/,/g,"")).join(", ");for(const qm of m=="c"?["q","p"]:["q"]){const r=QGEN.build({sub:s,mode:m,chaps:n,marks:20,diff:1,qm});if(!r.ok){if(m!="t")o.push(s+m+r.why);continue}const l=QGEN.openLink(r.link);if(!l||!l.same||JSON.stringify(l.qs)!=JSON.stringify(r.qs)||l.pick!=r.pick)o.push(s+m)}}return o}''')
     ck('links: a new paper and its link give the same questions',not r,r); ck('links: no errors',not er,er); b.close()

@@ -261,7 +261,7 @@
   async function open(link) {
     var sub = QGEN.linkSub(link), r; if (!sub || !(await QGEN.load(sub))) return false; r = QGEN.openLink(link); if (!r || !r.same || !r.qs) return false;
     P = { id: idOf(link), link: link, sub: sub, title: r.title, marks: r.marks, qs: r.qs, pick: r.pick, mode: r.mode };
-    var q = $("qo"); if (q.dataset.link != link) { q.classList.remove("mu"); q.dataset.raw = r.paper; q.dataset.src = "qgen"; q.dataset.key = r.key; q.dataset.link = link; q.innerHTML = fmt(r.paper); $("qko").style.display = "none"; }
+    var q = $("qo"); if (q.dataset.link != link) { q.classList.remove("mu"); qSh(""); q.dataset.raw = r.paper; q.dataset.src = "qgen"; q.dataset.key = r.key; q.dataset.link = link; q.innerHTML = fmt(r.paper); $("qko").style.display = "none"; }
     R = clean(all()[P.id], link); if (link == FXL) R.fx = 1; if (R.e) R.at = -1; VW = "q"; go("q"); $("p-q").classList.add("osn"); if (isMock() && !R.x && !R.pk && !Object.keys(R.a).length) { intro(1); return true; } keep(); draw(1); return true;
   }
   window.ONS = { open: open, close: close, steps: function () { return P && R ? steps() : []; }, state: function () { return { p: P, r: R, t: P && R ? sums() : null }; } };
