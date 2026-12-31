@@ -1118,7 +1118,9 @@ function delCat(i){const c=S.cats.splice(i,1)[0];save();render();undoT("Removed 
 function cleanCh(s,name,has){const f=x=>String(x).replace(/\s+/g," ").trim().toLowerCase(),c=String(name||"").replace(/\|/g,"/").replace(/\s+/g," ").trim().slice(0,120).trim();return c&&(has||S.ch[s]||[]).some(x=>f(x)==f(c))?null:c}
 const HAVE="You already have this chapter";
 function addCh(){const s=$("mSub").value,v=cleanCh(s,$("mCh").value);if(v===null){toast(HAVE);$("mCh").focus();return}if(!v)return;(S.ch[s]=S.ch[s]||[]).push(v);$("mCh").value="";save();render();toast("Added to "+s)}
-function delCh(si,ci){const s=SUBS[si],c=S.ch[s].splice(ci,1)[0];save();render();undoT("Deleted “"+c+"”",()=>{(S.ch[s]=S.ch[s]||[]).splice(ci,0,c);save();render()})}
+/* takes out the unfinished tasks the planner made for chapters that are gone, and gives back a way to return them. Finished tasks and the student's own stay */
+function outT(s,C){const X=S.tasks.map((t,i)=>[i,t]).filter(([,t])=>!t.d&&t.auto&&!t.custom&&t.s==s&&C.includes(t.c));if(X.length){S.tasks=S.tasks.filter(t=>!X.some(x=>x[1]===t));tLab()}return{n:X.length,back:()=>{X.forEach(([i,t])=>{if(!tById(t.id))S.tasks.splice(i,0,t)});if(X.length)tLab()}}}
+function delCh(si,ci){const s=SUBS[si],c=S.ch[s].splice(ci,1)[0],T=S.ch[s].includes(c)?{n:0,back(){}}:outT(s,[c]);save();render();undoT("Deleted “"+c+"”"+(T.n?" and "+(T.n==1?"its task":"its "+T.n+" tasks"):""),()=>{(S.ch[s]=S.ch[s]||[]).splice(ci,0,c);T.back();save();render()})}
 /* a chapter with a new name keeps everything that belongs to it */
 function mvCh(s,a,b){[S.tasks,S.leaks,S.ev].forEach(L=>(L||[]).forEach(x=>{if(x.s==s&&x.c==a)x.c=b}));[S.rv,S.cd].forEach(o=>{if(o&&s+"|"+a in o){o[s+"|"+b]=o[s+"|"+a];delete o[s+"|"+a]}});LN.fresh()}
 async function parseSyl(){const t=$("syl").value.trim();if(!t)return;$("sylMsg").textContent="Sorting…";
@@ -1829,10 +1831,10 @@ function editSyl(){let d=$("ed");if(d)d.remove();d=document.createElement("div")
  $("edkd").onclick=()=>{K=S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(cur));rk();toast("Default categories (press Save)")};
  const sv=q=>{const s=cur,L=[],same=R.filter(r=>r.o&&r.c===r.o).map(r=>r.o);let d=0;/* a new name that is taken: a new row is left out, a renamed one keeps its old name */R.forEach(r=>{let c=r.o&&r.c===r.o?r.o:cleanCh(s,r.c,same.concat(L));if(c===null){d++;c=r.o}if(c&&!L.includes(c)){L.push(c);r.n=c}else r.n=null});
   const oldK=CT(s).concat(K);R.forEach(r=>{if(r.o&&r.n&&r.o!=r.n){oldK.forEach(k=>{const a=key(s,r.o,k);if(a in S.done){S.done[key(s,r.n,k)]=S.done[a];delete S.done[a]}});if(S.conf[s+"|"+r.o]!=null){S.conf[s+"|"+r.n]=S.conf[s+"|"+r.o];delete S.conf[s+"|"+r.o]}mvCh(s,r.o,r.n)}});
-  S.ch[s]=L;if(!S.catsBy)S.catsBy={};const def=S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(s));if(K.join("|")==def.join("|"))delete S.catsBy[s];else S.catsBy[s]=K.slice();
+  const was=S.ch[s]||[];S.ch[s]=L;outT(s,was.filter(c=>!L.includes(c)));if(!S.catsBy)S.catsBy={};const def=S.cats.filter(k=>!(S.only&&S.only[k])||S.only[k].includes(s));if(K.join("|")==def.join("|"))delete S.catsBy[s];else S.catsBy[s]=K.slice();
   save();render();R=L.map(c=>({o:c,c}));if(!q)rl();if(d)toast(HAVE);else if(!q)toast("Saved ✓")};
  $("edsv").onclick=()=>sv();
- $("edr").onclick=()=>{if(!SYL[cur]){toast("No default list for this subject");return}if(!confirm("Replace this subject’s list with the standard CISCE one? Your own chapters for it will be removed."))return;S.ch[cur]=SYL[cur].split("|");if(S.catsBy)delete S.catsBy[cur];save();render();load();toast("Reset to CISCE list")};
+ $("edr").onclick=()=>{if(!SYL[cur]){toast("No default list for this subject");return}if(!confirm("Replace this subject’s list with the standard CISCE one? Your own chapters for it will be removed."))return;const was=S.ch[cur]||[];S.ch[cur]=SYL[cur].split("|");outT(cur,was.filter(c=>!S.ch[cur].includes(c)));if(S.catsBy)delete S.catsBy[cur];save();render();load();toast("Reset to CISCE list")};
  $("eds").innerHTML=SUBS.map(s=>`<option>${s}</option>`).join("");$("eds").value=SUBS[Math.max(0,flt)];load();
  let prev=$("eds").value;$("eds").onchange=()=>{const n=$("eds").value;$("eds").value=prev;sv(1);$("eds").value=n;prev=n;load()};
  $("edc").onclick=()=>closeDlg(d)}
