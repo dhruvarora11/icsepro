@@ -36,7 +36,7 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 | C-07 | Questions on trends name every element they offer. The two old makers stay for old links only | `s19_keys` |
 | C-09 | Two pairs of makers share a name. They stay, and a new pair makes the test fail | `s19_keys` |
 | G-03 | A best-of-5 calculator in the guide, with the same sum as the app | `s27_reach`: 84.40% in both, and 20 other sets of marks agree |
-| G-02 | Each guide has one next step and two or three other guides. Three papers to try without an account. The first screen links to the timetable and the puzzle | `s27_reach` |
+| G-02 | Each guide has one next step and two or three other guides. The practice papers guide names every chapter. The first screen links to the timetable and the puzzle | `s27_reach` |
 | G-01 | "Something wrong?" makes a message that holds enough to make the question again | `s27_reach`. The other way, a table, is in `question_reports.sql`: tried on a local database only |
 | I-04 | No connection to Google before a student with an AI key opens a page that uses it | `s26_small` |
 

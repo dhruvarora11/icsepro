@@ -43,14 +43,16 @@ It would never give a name or a row for one student, and would hide a total belo
 
 These question makers in Mole Concept and Stoichiometry use the two laws: `gl1` and `gl2` with their variants, and `mc7`.
 
-- Syllabus pages found on 31 December 2026 list Gay-Lussac's law and Avogadro's law under this chapter for Class 10, and "Study of Gas Laws" as a chapter of Class 9.
-- These were other websites, not CISCE's own 2027 syllabus, so this is **not confirmed**.
+Checked on 31 December 2026 in CISCE's own Chemistry syllabus, "ICSE Examination Year 2027" (cisce.org/wp-content/uploads/2025/03/11.-Chemistry.pdf):
 
-**What is needed:** the ICSE 2027 Chemistry syllabus from cisce.org, or a Chemistry teacher, to say whether a Class 10 paper can ask for these sums.
+- Class 10, unit 5, "Mole Concept and Stoichiometry", names only Gay-Lussac's law and Avogadro's law, with sums on the molar volume.
+- Boyle's law, Charles' law and the gas equation are in Class 9, unit 7, "Study of Gas Laws". No unit of Class 10 names them.
 
-**If they are out:** new papers stop using them and old links keep them. The code can already do this (`gone:1` in `qgen-chem.js`), so it is a change of a few lines.
+So **the suspicion is right**: these sums are not in the Class 10 syllabus. About 3 in 10 papers of 20 marks on this chapter hold one.
 
-**Advice:** ask a teacher this week. Until then they stay.
+**Advice:** stop using them in new papers. Old links keep them. The code can already do this (`gone:1` in `qgen-chem.js`), so it is a change of a few lines.
+
+**What is needed:** the owner's yes. Nothing was changed, because the specification says to wait for it. If in doubt, ask a Chemistry teacher whether the board still expects the gas equation in a mole concept sum.
 
 ## Who checks Chemistry and Physics
 

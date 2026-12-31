@@ -33,11 +33,10 @@ def guides(p,ck):
     for f in G:
         g.goto(SITE+f'guides/{f}.html'); r=g.evaluate('({go:[...document.querySelectorAll(".go .btn")].map(a=>a.getAttribute("href")),b:document.querySelectorAll("main .btn").length,m:[...document.querySelectorAll(".more a")].map(a=>a.getAttribute("href"))})')
         ok=len(r['go'])==1==r['b'] and len(set(r['m']))>=2 and all(m[:-5] in G and m[:-5]!=f for m in r['m']); ck(f'guides: {f} has one next step and at least two other guides',ok,r)
-    g.goto(SITE+'guides/practice-papers.html'); L=[(a.get_attribute('href'),a.inner_text().split(',')[0]) for a in g.locator('a.card').all()]; ck('guides: three papers to try',[x[1] for x in L]==['Physics','Chemistry','Mathematics'],L); words={h.inner_text():h.evaluate('e=>e.nextElementSibling.textContent') for h in g.locator('h3').all()}
-    for u,s in L:
-        g.goto('about:blank'); g.goto(SITE+'guides/'+u); g.wait_for_function('document.querySelector("#qo").textContent.length>200'); r=g.evaluate('({h:document.querySelector("#hd").textContent,s:document.querySelector("#sb").textContent,o:QGEN.openLink(location.hash.slice(1)).same,c:QGEN.chapters(QGEN.linkSub(location.hash.slice(1)))})')
-        ck(f'guides: the {s} paper opens as it was made, and does not name a friend',r['o'] and r['h']==f'ICSE {s} practice paper' and '20 marks' in r['s'] and 'friend' not in r['s'] and 'they got' not in r['s'],r); w=words[s].replace('Study of Compounds: Hydrogen Chloride, Ammonia, Nitric Acid and Sulphuric Acid','Study of Compounds: Hydrogen Chloride · Study of Compounds: Ammonia · Study of Compounds: Nitric Acid · Study of Compounds: Sulphuric Acid').split(' · '); ck(f'guides: the {s} chapters are the ones the app has',w==r['c'],[x for x in w if x not in r['c']]+[x for x in r['c'] if x not in w])
-    g.goto(SITE+'paper.html#'+L[0][0].split('#')[1]); g.wait_for_function('document.querySelector("#qo").textContent.length>200'); ck('guides: a paper from a friend still says so','Your friend sent you' in g.inner_text('#hd') and 'the same questions they got' in g.inner_text('#sb')); ck('guides: no errors',not er,er); b.close()
+    g.goto(SITE+'guides/practice-papers.html'); words={h.inner_text():h.evaluate('e=>e.nextElementSibling.textContent') for h in g.locator('h3').all()}; ck('guides: the chapters of three subjects',list(words)==['Physics','Chemistry','Mathematics'],list(words)); g.goto(BASE)
+    for s,w in words.items():
+        c=g.evaluate('async s=>{await QGEN.load(s);return QGEN.chapters(s)}',s); w=w.replace('Study of Compounds: Hydrogen Chloride, Ammonia, Nitric Acid and Sulphuric Acid','Study of Compounds: Hydrogen Chloride · Study of Compounds: Ammonia · Study of Compounds: Nitric Acid · Study of Compounds: Sulphuric Acid').split(' · '); ck(f'guides: the {s} chapters are the ones the app has',w==c,[x for x in w if x not in c]+[x for x in c if x not in w])
+    ck('guides: no errors',not er,er); b.close()
 
 def first(p,ck,w,h):
     """the first screen: the two pages that need no account"""
