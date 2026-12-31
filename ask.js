@@ -47,7 +47,7 @@
   /* words in chapter names that are too ordinary to point at a chapter on their own */
   var DULL = {}; "physics chemistry biology mathematics english hindi history study compounds light plane surfaces through first second third world national movement india indian public chemical system systems water resources elementary theory concept objects methods meaning functions types introduction revision class classes input library markets basics power music energy work structure sense organs plants human geometry equations deposit linear phase union growth major agencies civics history drama prose poetry geography natural mineral manufacturing industries waste management study map values data mathematical market money central banks role government business organisations trees girl last lesson great when with formal informal writing reading tenses verb forms sentences speech voice direct active passive notice email letter independence partition".split(" ").forEach(function (w) { DULL[w] = 1; });
 
-  function tidy(s) { return String(s).toLowerCase().replace(/[‘’`]/g, "'").replace(/&/g, " and ").replace(/([a-z])-(?=[a-z])/g, "$1 ").replace(/[^a-z0-9%./:' ]+/g, " ").replace(/\.(?!\d)/g, " ").replace(/\s+/g, " ").trim(); }
+  function tidy(s) { return String(s).toLowerCase().replace(/[‘’`]/g, "'").replace(/&/g, " and ").replace(/([a-z])-(?=[a-z])/g, "$1 ").replace(/[^a-z0-9%./:' ]+/g, " ").replace(/\.(?!\d)/g, " ").replace(/\s+/g, " ").replace(/\b(time table|date sheet)\b/g, "timetable").trim(); }
   /* how many letters are wrong, counting two swapped letters as one mistake */
   function off(a, b) {
     var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; } for (j = 0; j <= b.length; j++) d[0][j] = j;
@@ -67,7 +67,7 @@
   }
   /* the text in plain English words */
   function norm(text) {
-    var s = tidy(text).replace(/\bi'?m\b/g, "i am").replace(/\b(what|when|where|how|who|it|that)'?s\b/g, "$1 is").replace(/\bdon'?t\b/g, "do not").replace(/\bcan'?t\b/g, "can not").replace(/\bcannot\b/g, "can not").replace(/\b(\w+)n't\b/g, "$1 not").replace(/\bi'?ve\b/g, "i have").replace(/'/g, "").replace(/(\d)\s*(?=[a-z])(?!(?:st|nd|rd|th)\b)/g, "$1 ").replace(/\b(ho gaya|ho gya|ho gyi|ho gayi)\b/g, "finished").replace(/\b(am|is|are|very|so|i) week (in|at)\b/g, "$1 weak $2").replace(/\b(mere|kitne|kitna) numbers?\b/g, "$1 marks").replace(/\b(\d+) numbers? (ka|ke|ki|aaye|mile|aye)\b/g, "$1 marks $2").replace(/\bidk\b/g, "i do not know").replace(/\btime table\b/g, "timetable").replace(/\bdate sheet\b/g, "timetable");
+    var s = tidy(text).replace(/\bi'?m\b/g, "i am").replace(/\b(what|when|where|how|who|it|that)'?s\b/g, "$1 is").replace(/\bdon'?t\b/g, "do not").replace(/\bcan'?t\b/g, "can not").replace(/\bcannot\b/g, "can not").replace(/\b(\w+)n't\b/g, "$1 not").replace(/\bi'?ve\b/g, "i have").replace(/'/g, "").replace(/(\d)\s*(?=[a-z])(?!(?:st|nd|rd|th)\b)/g, "$1 ").replace(/\b(ho gaya|ho gya|ho gyi|ho gayi)\b/g, "finished").replace(/\b(am|is|are|very|so|i) week (in|at)\b/g, "$1 weak $2").replace(/\b(mere|kitne|kitna) numbers?\b/g, "$1 marks").replace(/\b(\d+) numbers? (ka|ke|ki|aaye|mile|aye)\b/g, "$1 marks $2").replace(/\bidk\b/g, "i do not know");
     return s.split(" ").map(function (w) { if (HM.hasOwnProperty(w)) return HM[w]; var p = spell(w); return HM.hasOwnProperty(p) ? HM[p] : p; }).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   }
 
