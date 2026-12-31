@@ -145,7 +145,7 @@ function draw(ctx,o){/* o: chaps[], types[], m */
   var cap,c,i,j,ch,list;
   for(cap=1;cap<=(ctx.cap||4);cap++){
     c=[];
-    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;
+    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(it.gone)continue;if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;
         if(it.fb&&(ctx.lvl==0||(o.chaps.length==1&&ctx.lvl<3)))continue;if(it.g&&ctx.gl&&ctx.gl[it.g]!=null&&(ctx.gn[it.g]||0)>=ctx.gl[it.g])continue;c.push(it)}}
     while(c.length){
       var ws=c.map(function(it){return wt(it,ctx)}),tot=ws.reduce(function(a,b){return a+b},0),x=ctx.r.f()*tot,k;
@@ -160,7 +160,7 @@ function draw(ctx,o){/* o: chaps[], types[], m */
       ctx.dead[pick.id]=1;c.splice(k,1)}
   }
   return null}
-function marksAvail(ctx,chaps,types){var out={};chaps.forEach(function(ch){((DB[ctx.sub]||{})[ch]||[]).forEach(function(it){if(types.indexOf(it.type)>=0)out[it.m]=(out[it.m]||0)+1})});return out}
+function marksAvail(ctx,chaps,types){var out={};chaps.forEach(function(ch){((DB[ctx.sub]||{})[ch]||[]).forEach(function(it){if(!it.gone&&types.indexOf(it.type)>=0)out[it.m]=(out[it.m]||0)+1})});return out}
 /* split a mark total into part sizes using only sizes we have questions for */
 function compose(total,allowed,r){var al=allowed.filter(function(x){return x<=total}).sort(function(a,b){return a-b});if(!al.length)return[total];
   var t,out,rem,tries,opts;for(tries=0;tries<60;tries++){rem=total;out=[];while(rem>0){opts=al.filter(function(x){return x<=rem&&(rem-x==0||rem-x>=al[0])});if(!opts.length){out=null;break}var m=r.pick(opts);out.push(m);rem-=m}if(out)return out}

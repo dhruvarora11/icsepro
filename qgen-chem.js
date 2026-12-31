@@ -421,19 +421,27 @@ G(MET,"rs4","mcq",1,1,function(u){var yes=u.shuf(RS.filter(function(x){return/^(
 
 /* ---- periodic trends: reasoned from the position in the table ---- */
 var G1=[["Li",3,2,1],["Na",11,3,1],["K",19,4,1]],G2=[["Be",4,2,2],["Mg",12,3,2],["Ca",20,4,2]],P3=[["Na",11,3,1],["Mg",12,3,2],["Al",13,3,3],["Si",14,3,4],["P",15,3,5],["S",16,3,6],["Cl",17,3,7]],P2=[["Li",3,2,1],["Be",4,2,2],["B",5,2,3],["C",6,2,4],["N",7,2,5],["O",8,2,6],["F",9,2,7]];
+function trendWhy(kind,prop){return kind=="g"?(prop=="atomic size"?"Atomic size increases down a group because an extra shell is added.":prop=="metallic character"?"Metallic character increases down a group.":prop=="electronegativity"?"Electronegativity decreases down a group.":"Ionisation potential decreases down a group, as the outer electron is farther from the nucleus."):(prop=="atomic size"?"Atomic size decreases across a period because the nuclear charge increases while the number of shells stays the same.":prop=="metallic character"?"Metallic character decreases across a period.":"Electronegativity increases across a period.")}
 function trendQ(u,kind){var prop=u.pick(["atomic size","metallic character","electronegativity","ionisation potential"]),grp=kind=="g"?u.pick([G1,G2]):u.pick([P2,P3]),els;
  if(kind=="g"){els=grp.slice();if(u.p(.4))els=els.slice(0,2)}else{need(prop!="ionisation potential");var i=u.int(0,grp.length-3);els=grp.slice(i,i+3);if(u.p(.3))els=[grp[0],grp[3],grp[6]]}
  var up=kind=="g"?(prop=="atomic size"||prop=="metallic character"):(prop=="electronegativity");/* the property is larger for the last element in the list when up is true */
  var big=up?els[els.length-1]:els[0],small=up?els[0]:els[els.length-1],ask=u.pick(["highest","lowest"]),cor=ask=="highest"?big:small;
  var lowWord=prop=="atomic size"?"smallest":prop=="metallic character"?"least":prop=="electronegativity"?"lowest":"lowest",hiWord=prop=="atomic size"?"largest":prop=="metallic character"?"greatest":"highest";
- var why=kind=="g"?(prop=="atomic size"?"Atomic size increases down a group because an extra shell is added.":prop=="metallic character"?"Metallic character increases down a group.":prop=="electronegativity"?"Electronegativity decreases down a group.":"Ionisation potential decreases down a group, as the outer electron is farther from the nucleus."):(prop=="atomic size"?"Atomic size decreases across a period because the nuclear charge increases while the number of shells stays the same.":prop=="metallic character"?"Metallic character decreases across a period.":"Electronegativity increases across a period.");
- return{els:els,prop:prop,ask:ask,hi:hiWord,lo:lowWord,cor:cor,why:why,kind:kind}}
+ return{els:els,prop:prop,ask:ask,hi:hiWord,lo:lowWord,cor:cor,why:trendWhy(kind,prop),kind:kind}}
 function trendMcq(kind){return function(u){var t=trendQ(u,kind),w=t.els.filter(function(x){return x!=t.cor}).map(function(x){return x[0]});
  var pool=(kind=="g"?[G1,G2,P3]:[P3,P2,G1]).reduce(function(a,b){return a.concat(b)},[]).map(function(x){return x[0]}).filter(function(s){return t.els.map(function(e){return e[0]}).indexOf(s)<0&&w.indexOf(s)<0&&s!=t.cor[0]});
  while(w.length<3)w.push(u.pick(pool.filter(function(x){return w.indexOf(x)<0})));
  return{q:"Among "+u.shuf(t.els).map(function(x){return x[0]}).join(", ")+", the element with the "+(t.ask=="highest"?(t.prop=="atomic size"?"largest atomic size":t.prop=="metallic character"?"greatest metallic character":"highest "+t.prop):(t.prop=="atomic size"?"smallest atomic size":t.prop=="metallic character"?"least metallic character":"lowest "+t.prop))+" is",a:t.cor[0],w:w.slice(0,3)}}}
 G(PER,"tr1","mcq",1,1,trendMcq("g"));
 G(PER,"tr2","mcq",1,1,trendMcq("p"));
+/* tr1 and tr2 name two or three elements but offer four, so they are only kept for links made before 2027. tr1b and tr2b name the four that are offered */
+B.tag(S,["tr1","tr2"],{gone:1});
+var G4=[[["Li",3,2,1],["Na",11,3,1],["K",19,4,1],["Cs",55,6,1]],[["Be",4,2,2],["Mg",12,3,2],["Ca",20,4,2],["Ba",56,6,2]],[["F",9,2,7],["Cl",17,3,7],["Br",35,4,7],["I",53,5,7]]];
+function trend4(kind){return function(u){var g=kind=="g",prop=u.pick(["atomic size","metallic character","electronegativity","ionisation potential"]),L=g?u.pick(G4):u.shuf(u.pick([P2,P3])).slice(0,4).sort(function(a,b){return a[3]-b[3]});need(g?L[0][0]!="F"||prop!="metallic character":prop!="ionisation potential");
+ var top=u.p(.5),up=g?prop=="atomic size"||prop=="metallic character":prop=="electronegativity",c=(up==top?L[3]:L[0])[0],w=L.map(function(x){return x[0]}).filter(function(x){return x!=c}),W=prop=="atomic size"?["largest","smallest"]:prop=="metallic character"?["greatest","least"]:["highest","lowest"];
+ return{q:"Among "+u.shuf(L).map(function(x){return x[0]}).join(", ")+", the element with the "+W[top?0:1]+" "+prop+" is",a:c,w:w,y:QGEN.why(String,w.map(function(x){return[x,trendWhy(kind,prop)]}),c)}}}
+G(PER,"tr1b","mcq",1,1,trend4("g"));
+G(PER,"tr2b","mcq",1,1,trend4("p"));
 G(PER,"tr3","s",2,1,function(u){var kind=u.pick(["g","p"]),t=trendQ(u,kind),names=t.els.map(function(x){return x[0]}),
  asc=t.els.slice().sort(function(a,b){var up=(kind=="g")?(t.prop=="atomic size"||t.prop=="metallic character"):(t.prop=="electronegativity");var pa=kind=="g"?a[2]:a[3],pb=kind=="g"?b[2]:b[3];return up?pa-pb:pb-pa});
  return{q:"Arrange "+u.shuf(names).join(", ")+" in the order of increasing "+t.prop+". Give a reason for the trend.",a:asc.map(function(x){return x[0]}).join(" < ")+"\n"+t.why}});
@@ -544,7 +552,7 @@ B.gcap(S,{stoich:2,mole:3,comb:1,ore:1,gas:1,formula:2,balance:2,trend:2,phg:2,r
 B.tagRe(S,/^(mc5|mc5b|mc5s|ab1|ab2|ab3s|hc[123]s?|am[123]s?|ni[123]s?|su[123]s?)$/,{g:"stoich"});
 B.tagRe(S,/^(mc1|mc2|mc8|mc9|mc1[0-5]|mc1[6-9]|mc2\d)$/,{g:"mole"});
 B.tagRe(S,/^(or3|or6|or7)$/,{g:"comb"});B.tagRe(S,/^(me[1-5])$/,{g:"ore"});B.tagRe(S,/^(mc6|mc7|gl\d|gl\dp)$/,{g:"gas"});
-B.tagRe(S,/^fn\d$/,{g:"formula"});B.tagRe(S,/^bl\d$/,{g:"balance"});B.tagRe(S,/^tr\d$/,{g:"trend"});B.tagRe(S,/^ph\d$/,{g:"phg"});B.tagRe(S,/^rs\d$/,{g:"rsg"});
+B.tagRe(S,/^fn\d$/,{g:"formula"});B.tagRe(S,/^bl\d$/,{g:"balance"});B.tagRe(S,/^tr\d[a-z]?$/,{g:"trend"});B.tagRe(S,/^ph\d$/,{g:"phg"});B.tagRe(S,/^rs\d$/,{g:"rsg"});
 B.tagRe(S,/^(og\d|or[1245]|or8)$/,{g:"orgc"});B.tagRe(S,/^pt\d$/,{g:"atoms"});B.tagRe(S,/^(cb\d|sp\d)$/,{g:"bond"});
 B.cw(S,{"Periodic Table and Periodicity":8,"Chemical Bonding":7,"Acids, Bases and Salts":8,"Mole Concept and Stoichiometry":10,"Metallurgy":6,"Study of Compounds: Hydrogen Chloride":4,"Study of Compounds: Ammonia":4,"Study of Compounds: Nitric Acid":4,"Study of Compounds: Sulphuric Acid":4,"Organic Chemistry":9});
 })();

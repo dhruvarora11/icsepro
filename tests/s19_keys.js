@@ -76,9 +76,11 @@ function hc(n,h){return "C"+(n>1?n:"")+"H"+h}
 function burn(F){var c=count(F);return[c.C+c.H/4,c.C]}
 var ACT="potassium sodium calcium magnesium aluminium zinc iron lead hydrogen copper mercury silver gold".split(" ");
 function act(x){return -ACT.indexOf(x)}
-var IE={H:1312,Li:520,Be:900,B:801,C:1086,N:1402,O:1314,F:1681,Na:496,Mg:738,Al:578,Si:786,P:1012,S:1000,Cl:1251,K:419,Ca:590},EN={H:2.2,Li:.98,Be:1.57,B:2.04,C:2.55,N:3.04,O:3.44,F:3.98,Na:.93,Mg:1.31,Al:1.61,Si:1.9,P:2.19,S:2.58,Cl:3.16,K:.82,Ca:1};
+var IE={H:1312,Li:520,Be:900,B:801,C:1086,N:1402,O:1314,F:1681,Na:496,Mg:738,Al:578,Si:786,P:1012,S:1000,Cl:1251,K:419,Ca:590},EN={H:2.2,Li:.98,Be:1.57,B:2.04,C:2.55,N:3.04,O:3.44,F:3.98,Na:.93,Mg:1.31,Al:1.61,Si:1.9,P:2.19,S:2.58,Cl:3.16,K:.82,Ca:1};IE.Cs=376;IE.Ba=503;IE.Br=1140;IE.I=1008;EN.Cs=.79;EN.Ba=.89;EN.Br=2.96;EN.I=2.66;
+/* heavier elements: [shells, group] */
+var HEAVY={Cs:[6,1],Ba:[6,2],Br:[4,17],I:[5,17]};
 /* how large a property is: size and metallic character grow down a group and to the left */
-function prop(what){if(/ionisation/.test(what))return function(s){return IE[s]};if(/electroneg/.test(what))return function(s){return EN[s]};return function(s){return conf(Z(s)).length*100-group(Z(s))}}
+function prop(what){if(/ionisation/.test(what))return function(s){return IE[s]};if(/electroneg/.test(what))return function(s){return EN[s]};return function(s){var h=HEAVY[s];return h?h[0]*100-h[1]:conf(Z(s)).length*100-group(Z(s))}}
 function pickBy(l,f,top){return l.slice().sort(function(a,b){return top?f(b)-f(a):f(a)-f(b)})[0]}
 /* molecules: [shared pairs, lone pairs on the middle atom] */
 var MOL={H2:[1],Cl2:[1],HCl:[1,3],H2O:[2,2],NH3:[3,1],CH4:[4,0],CO2:[4,0],O2:[2],N2:[3]};
@@ -206,7 +208,7 @@ function lens(o){o=squash(o);var T={"between F and 2F":["beyond 2F on the other 
 var C={
  pt1:function(n){var z=n[0];return[conf(z).join(", "),"period "+conf(z).length,"group "+group(z),new RegExp("\\(iii\\)[^\\n]*(is|=) ?"+val(z)+"\\b")]},pt2:function(n){var z=n.reduce(function(a,b){return a+b},0);return[z,"the period is "+conf(z).length,"the group is "+group(z)]},pt3:function(n,q){var z=/atomic number/.test(q)?n[0]:n.reduce(function(a,b){return a+b},0);return[/period$/.test(q)?conf(z).length:/group$/.test(q)?group(z):/valence electrons/.test(q)?conf(z).pop():/valency/.test(q)?val(z):NaN]},
  pt4:function(n,q){return parts(q).map(function(w){return/configuration/.test(w)?conf(n[0]).join(", "):/mass number/.test(w)?n[0]+n[1]:/valence/.test(w)?conf(n[0]).pop():/electrons/.test(w)?n[0]:NaN})},pt5:function(n,q){return[/of neutrons/.test(q)?n[1]-n[0]:n[0]]},pt6:function(n,q){if(/charge on the ion/.test(q))return[(/losing/.test(q)?"+":"-")+n[1]];var c=/\^\{(\d?)([+-])\}/.exec(q),k=(+c[1]||1)*(c[2]=="+"?-1:1);return[N(q.replace(/\$[^$]*\$/,""))[0]+k]},
- tr1:trend,tr2:trend,tr3:function(n,q){var l=/Arrange (.*?) in the order of increasing (.*?)\. /.exec(q),f=prop(l[2]);return[l[1].split(", ").sort(function(a,b){return f(a)-f(b)}).join(" < ")]},
+ tr1:trend,tr2:trend,tr1b:trend,tr2b:trend,tr3:function(n,q){var l=/Arrange (.*?) in the order of increasing (.*?)\. /.exec(q),f=prop(l[2]);return[l[1].split(", ").sort(function(a,b){return f(a)-f(b)}).join(" < ")]},
  tr4:function(n){var z=n.reduce(function(a,b){return a+b},0);return[z==2||n[n.length-1]==8?"noble gas":metal(z)?"metal":"non-metal"]},
  pt7:function(n,q){var z=n[0],s=/symbol (\w+) for/.exec(q)[1],v=val(z);if(SY[z-1]!=s)throw new Error("symbol");return metal(z)?[conf(z).join(", "),"valency is "+v,{f:ionic(s,v,"O",2)},{f:ionic(s,v,"Cl",1)}]:[conf(z).join(", "),"valency is "+v,{f:hydride(s,v)},"covalent"]},
  cb1:function(n){var a=n[0],b=n[1];return[conf(a).join(", "),conf(b).join(", "),"ionic (electrovalent)",{f2:ionic("A",val(a),"B",val(b)),f:ionic(SY[a-1],val(a),SY[b-1],val(b))}]},
