@@ -7,6 +7,8 @@ ROOT=os.environ.get('ICSE_ROOT') or os.path.dirname(os.path.dirname(os.path.absp
 try: CSP=next(h['value'] for h in json.load(open(os.path.join(ROOT,'vercel.json'),encoding='utf8'))['headers'][0]['headers'] if h['key']=='Content-Security-Policy')
 except OSError: CSP=''
 MORE='go("more");document.querySelectorAll("#mol .mr").forEach(e=>/^\\s*Mistakes/.test(e.textContent)&&e.click())'
+# the page itself notes what it shows and when: a question from outside can wait for seconds while a request is open
+SEEN='''()=>{const t=performance.now();window.mlLog=[];setInterval(()=>{const e=document.querySelector("#mlc"),x=e?e.innerText.slice(0,12):"";if(x&&(!mlLog.length||mlLog[mlLog.length-1][1]!=x))mlLog.push([(performance.now()-t)/1000,x])},20)}'''
 SUBS={"subs":["Physics","Biology","Hindi"]}
 
 def serve(plan):
@@ -54,8 +56,8 @@ def without(p,ck):
     g,er,A,u,end=site(p,{'/md.js':['404','404'],'traps.js':[]}); ck('md.js did not come: the app still starts',g.is_visible('#p-home') and not g.evaluate('!!window.MD'),A); g.evaluate(MORE); ck('md.js did not come: Mistakes still opens',took(g,'#tcq5',5000)<4,A); end()
 
 def silent(p,ck):
-    g,er,A,u,end=site(p,{'traps.js':['hang']}); g.evaluate('document.cookie="a=1";window.N=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName=="SCRIPT"&&/sourceURL=traps/.test(n.textContent))N++}))).observe(document.head,{childList:true})'); g.evaluate(MORE); g.wait_for_timeout(2500)
-    ck('no answer: it says that it is loading','Loading' in g.inner_text('#mlc')); t=took(g,'#tcq5',7000); ck('no answer: it asks again by itself and opens after about 5 seconds',2<t<4.5 and len(A)==2,[t,A]); ck('no answer: the second request goes without cookies, so on a new connection','a=1' in A[0][2] and not A[1][2],A)
+    g,er,A,u,end=site(p,{'traps.js':['hang']}); g.evaluate('document.cookie="a=1";window.N=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName=="SCRIPT"&&/sourceURL=traps/.test(n.textContent))N++}))).observe(document.head,{childList:true})'); g.evaluate(SEEN); g.evaluate(MORE); took(g,'#tcq5',12000); g.wait_for_timeout(200); s=g.evaluate("mlLog")
+    ck('no answer: it says that it is loading','Loading' in s[0][1] and s[0][0]<1,s); ck('no answer: it asks again by itself and opens after about 5 seconds',len(s)==2 and 4.5<s[1][0]<7 and len(A)==2,[s,A]); ck('no answer: the second request goes without cookies, so on a new connection','a=1' in A[0][2] and not A[1][2],A)
     g.wait_for_timeout(1500); ck('no answer: the file ran once',g.evaluate('N')==1,g.evaluate('N')); g.evaluate('go("home")'); g.evaluate(MORE); ck('no answer: opening the page again asks for nothing',took(g,'#tcq5',3000)<1.5 and len(A)==2,A); ck('no answer: no errors',not er,er); end()
 
 def never(p,ck):

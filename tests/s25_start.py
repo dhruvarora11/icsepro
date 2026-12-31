@@ -2,7 +2,7 @@
 from kit import *
 from cloudkit import Cloud,SIGNED
 ROOT=os.environ.get("ICSE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NEED=['cloud.js','md.js','figs.js','learn.js','qgen.js']; CARD='#nst'
+NEED=['cloud.js','figs.js','learn.js','bf5.js','qgen.js']; CARD='#nst'
 DATA={'subs':['Physics','Chemistry'],'log':{'2026-01-05':45},'conf':{'Physics|Force':1}}
 def opened(g): return g.evaluate('(()=>{const b=document.getElementById("boot");return !!(b&&b.getClientRects().length&&document.querySelector("#bc button"))||!!(typeof S!="undefined"&&document.querySelector("#nxt")&&document.querySelector("#nxt").textContent.trim())})()')
 def sess(g,on): g.evaluate('localStorage.clear();sessionStorage.clear()'); on and (g.evaluate(LOCAL),g.evaluate('d=>localStorage.setItem("icse10:tester",JSON.stringify(d))',DATA))
@@ -20,11 +20,12 @@ def blocked(p,ck,on,w,h,theme):
         for how[0] in ('abort','404','half'):
             stop[0]=f; g.goto(BASE); g.wait_for_timeout(500); c=g.query_selector(CARD); t=c.inner_text() if c else ''; ck(f'{n}without {f} ({how[0]}) a message says so','did not load fully' in t and 'Check your internet, then try again' in t and g.is_visible(CARD+' button'),t or g.inner_text('body')[:80])
         ck(n+f+': the button is ready, and Tab stays on it',g.evaluate('document.activeElement.id')=='nsb'); g.keyboard.press('Tab'); ck(n+f+': still on it',g.evaluate('document.activeElement.id')=='nsb')
-        if f=='md.js': m=g.evaluate(MAIN); ck(n+'one highlighted button, nothing under 12 px, no sideways scrolling',m==['Try again'] and not g.evaluate(WIDE) and g.evaluate('getComputedStyle(document.getElementById("nsp")).fontSize>="12px"'),m); g.screenshot(path=f'{OUT}s25_{"in" if on else "out"}_{w}.png')
+        if f=='figs.js': m=g.evaluate(MAIN); ck(n+'one highlighted button, nothing under 12 px, no sideways scrolling',m==['Try again'] and not g.evaluate(WIDE) and g.evaluate('getComputedStyle(document.getElementById("nsp")).fontSize>="12px"'),m); g.screenshot(path=f'{OUT}s25_{"in" if on else "out"}_{w}.png')
         stop[0]=None; g.click(CARD+' button'); g.wait_for_timeout(900); ck(n+f+': Try again opens the site once the file is back',not g.query_selector(CARD) and opened(g))
         if on: ck(n+f+': the saved work is as it was',g.evaluate('S.log["2026-01-05"]==45&&S.conf["Physics|Force"]==1'))
     er.clear()
     for how[0] in ('abort','half'):
+        stop[0]='md.js'; g.goto(BASE); g.wait_for_timeout(900); ck(f'{n}without md.js ({how[0]}) the site still opens, with plain text',not g.query_selector(CARD) and opened(g) and not g.evaluate('!!window.MD'))
         stop[0]='ask.js'; g.goto(BASE); g.wait_for_timeout(900); ck(f'{n}without ask.js ({how[0]}) the site still opens',not g.query_selector(CARD) and opened(g))
         if on:
             for q in PAGES: g.evaluate('p=>go(p)',q)

@@ -120,7 +120,8 @@
       for (var i = 0; i <= p.m; i++) h += '<button class="' + (a.m === i ? "on" : "") + '" aria-pressed="' + (a.m === i) + '" data-m="' + i + '"' + (R.e ? " disabled" : "") + ">" + i + "</button>";
       h += "</div>" + (a.m >= 0 && a.m < p.m && !R.e ? reasons("osr", a.r, "Why did you lose marks?") : "") + "</div>" + foot(next, back());
     }
-    box.innerHTML = h + "</div>";
+    if (did || a.s) h += '<p class="osw"><button class="g" id="osw" aria-expanded="false">Something wrong?</button></p>';
+    box.innerHTML = h + "</div>"; if ($("osw")) $("osw").onclick = function () { rpt(this, P.link, [s.i, s.j]); };
     box.querySelectorAll('input[name="oso"]').forEach(function (e) { e.onchange = function () { sel = +e.value; say(""); }; });
     var r = $("osr"); if (r) r.onchange = function () { if (r.value !== "") { R.a[s.k].r = +r.value; say(""); keep(); } };
     box.querySelectorAll(".osg button").forEach(function (b) { b.onclick = function () { var m = +b.dataset.m, x = R.a[s.k]; x.m = m; if (m == p.m) delete x.r; keep(); draw(); var e = box.querySelector('.osg button[data-m="' + m + '"]'); if (e) e.focus({ preventScroll: true }); $("osn").scrollIntoView({ block: "nearest" }); }; });
