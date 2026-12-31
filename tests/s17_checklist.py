@@ -21,7 +21,11 @@ def tick(p,ck,w,h,th):
     g.locator(R+'0').focus(); g.keyboard.press('Enter'); g.wait_for_timeout(250); ck(n+'it works from the keyboard',g.evaluate(N,'Study')==L); g.reload(); g.wait_for_timeout(1200); ck(n+'and is still there after opening the site again',g.evaluate(N,'Study')==L); g.evaluate(f'flt={i};go("list");render()'); g.wait_for_timeout(300)
     g.click(R+'0'); g.wait_for_timeout(250); ck(n+'a second tap takes them off',g.evaluate(N,'Study')==0 and st('Study')=='false' and f'Study unticked for {L} chapters' in g.inner_text('#und'),g.inner_text('#und')); g.click('#und button'); g.wait_for_timeout(250); ck(n+'with Undo as well',g.evaluate(N,'Study')==L)
     for k in range(1,len(K)): g.click(R+str(k)); g.wait_for_timeout(120)
-    ck(n+'all kinds ticked: the whole subject is done',g.evaluate('prog("Geography").join()')==f'{L*len(K)},{L*len(K)}' and g.locator('.sub[open] .chx small:has-text("Done")').count()==L); g.fill('#find','climate'); g.wait_for_timeout(300); ck(n+'while searching the row is not shown, so nobody ticks what they cannot see',g.locator('.cta').count()==0 and g.locator('.ch:visible').count()==1); g.fill('#find',''); g.wait_for_timeout(200); ck(n+'no errors',not er,er); b.close()
+    ck(n+'all kinds ticked: the whole subject is done',g.evaluate('prog("Geography").join()')==f'{L*len(K)},{L*len(K)}' and g.locator('.sub[open] .chx small:has-text("Done")').count()==L); g.fill('#find','climate'); hid=lambda:g.locator('.cta').count()==0 and g.locator('.ch:visible').count()==1
+    for _ in range(60):  # the search redraws after a short pause, and later still on a busy computer
+        if hid(): break
+        g.wait_for_timeout(50)
+    ck(n+'while searching the row is not shown, so nobody ticks what they cannot see',hid(),[g.locator('.cta').count(),g.locator('.ch:visible').count()]); g.fill('#find',''); g.wait_for_timeout(200); ck(n+'no errors',not er,er); b.close()
 
 def odd(p,ck):
     b,g,er=ctx(p,390,844,OUT); start(g,{'hist':[{'n':'o','t':'Q','o':'p'}],'subs':['Physics','Biology'],'catsBy':{'Physics':['My <b>sums</b>','Notes']},'ch':{'Physics':['One "quoted" chapter','Two|bar','Three'],'Biology':['Only one']}}); g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300)
