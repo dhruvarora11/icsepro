@@ -14,7 +14,7 @@ def again(g,home=0):
     g.reload(); g.wait_for_timeout(1300)
     if home: g.evaluate('go("home")'); g.wait_for_timeout(150)
 def tick(g,m): g.evaluate(PASS,m); g.wait_for_timeout(1250)
-PARTS='''()=>ONS.state().p.qs.map(q=>({n:q.n,sec:q.sec,m:q.m,parts:q.parts.map(p=>({m:p.m,ai:p.opts?p.ai:-1,no:p.opts?p.opts.length:0,c:p.chap}))}))'''
+PARTS='''()=>ONS.state().p.qs.map(q=>({n:q.n,sec:q.sec,m:q.m,parts:q.parts.map(p=>({m:p.m,ai:p.opts?p.ai:-1,no:p.opts?p.opts.length:0,f:p.fair||[],c:p.chap}))}))'''
 
 def mark(g,Q,chosen,answered):
     """mark every written part: full marks for even ones, one less for odd ones. Returns marks by section, worked out here and not by the site"""
@@ -22,7 +22,7 @@ def mark(g,Q,chosen,answered):
     for i,q in enumerate(Q):
         if q['sec']=='B' and i not in chosen: continue
         for j,p in enumerate(q['parts']):
-            if p['ai']>=0: got[q['sec']]+=p['m'] if answered.get((i,j))==p['ai'] else 0
+            if p['ai']>=0: got[q['sec']]+=p['m'] if answered.get((i,j)) in [p['ai'],*p['f']] else 0  # f: a second choice that is right too (the charge of alpha particles)
     seen=0
     while g.evaluate('ONS.state().r.e')==0 and seen<90:
         seen+=1; s=g.evaluate('(()=>{const s=ONS.steps()[ONS.state().r.at];return{m:s.p.m,mcq:!!s.p.opts,sec:s.q.sec,first:document.querySelector(".osc h2").textContent}})()')
