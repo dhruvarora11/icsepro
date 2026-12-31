@@ -1072,7 +1072,7 @@ function render(){
  const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(S.name?", "+S.name:"");$("his").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+". Here is what to do next.";
  const bg=SUBS.map((s,i)=>[s,i]).filter(([s,i])=>all[i][0]>0);
  $("rings").innerHTML=bg.map(([s,i])=>{const[d,t]=all[i];return`<div class="rg" tabindex="0" role="button" onclick="flt=${i};go('list');render()">${ring(t?d/t:0,COL[i],48)}<b>${s}</b><span class="mu">${d} of ${t} ticks</span></div>`}).join("");$("sbc").hidden=!bg.length;
- $("cats").innerHTML=S.cats.map((c,i)=>`<span class="pill">${esc(c)} <button class="g" aria-label="Remove category" onclick="delCat(${i})">×</button></span>`).join("");
+ $("cats").innerHTML=S.cats.map((c,i)=>`<span class="pill">${esc(c)} <button class="g" aria-label="Remove ${esc(c)}" onclick="delCat(${i})">×</button></span>`).join("");
  $("exams").innerHTML=SUBS.map(s=>{const o=TTX[s]&&TTX[s][0],v=S.ex[s]||"";return`<div class="row"><span style="flex:1">${s}${o?(v===o?' <span class="pill">CISCE official</span>':' <button data-ic="undo" onclick="exReset(\''+s.replace(/'/g,"")+'\')">Use official '+ttFmt(o)+'</button>'):""}</span><input type="date" value="${v}" onchange="exSet('${s}',this.value)"></div>`}).join("");
  $("flt").innerHTML=`<span class="chip ${flt<0?"on":""}" tabindex="0" role="button" onclick="flt=-1;render()">All</span>`+SUBS.map((s,i)=>`<span class="chip ${flt==i?"on":""}" tabindex="0" role="button" style="--c:${COL[i]}" onclick="flt=${i};render()">${s}</span>`).join("");
  const q=$("find").value.toLowerCase(),op=document.querySelectorAll(".sub[open]").length;
@@ -1110,7 +1110,7 @@ function allK(si,ki){const s=SUBS[si],k=CT(s)[ki],L=S.ch[s]||[],on=!L.every(c=>S
 function conf(si,ci,v){const s=SUBS[si],c=S.ch[s][ci],k=s+"|"+c;LN.rate(s,c,v||((S.conf[k]||0)+1)%4);save();render();chF("chr"+si+"-"+ci)}
 function openAll(v){document.querySelectorAll(".sub").forEach(d=>d.open=!!v)}
 function addCat(){const v=$("newCat").value.trim();if(v&&!S.cats.includes(v)){S.cats.push(v);$("newCat").value="";save();render()}}
-function delCat(i){S.cats.splice(i,1);save();render()}
+function delCat(i){const c=S.cats.splice(i,1)[0];save();render();undoT("Removed the “"+c+"” box",()=>{if(!S.cats.includes(c))S.cats.splice(i,0,c);save();render()})}
 /* a chapter name that is safe to save: "" when nothing was typed, null when the subject has it already, whatever the capitals. | separates the parts of every saved key.
    has: the names it may not repeat, if not the saved ones. Names saved long ago stay as they are */
 function cleanCh(s,name,has){const f=x=>String(x).replace(/\s+/g," ").trim().toLowerCase(),c=String(name||"").replace(/\|/g,"/").replace(/\s+/g," ").trim().slice(0,120).trim();return c&&(has||S.ch[s]||[]).some(x=>f(x)==f(c))?null:c}
@@ -1815,7 +1815,7 @@ function editSyl(){let d=$("ed");if(d)d.remove();d=document.createElement("div")
  let R=[],K=null,cur="";
  const load=()=>{cur=$("eds").value;R=(S.ch[cur]||[]).map(c=>({o:c,c}));K=S.catsBy&&S.catsBy[cur]?S.catsBy[cur].slice():CT(cur).slice();rl();rk()};
  const rl=()=>{$("edl").innerHTML=R.map((r,i)=>`<div class="row" style="flex-wrap:nowrap;margin:3px 0"><input data-i="${i}" aria-label="Chapter ${i+1}" value="${esc(r.c)}" style="flex:1;min-width:0"><button class="g ib" data-ic="up" data-u="${i}" aria-label="Move up"></button><button class="g ib" data-ic="down" data-w="${i}" aria-label="Move down"></button><button class="g ib" data-ic="x" data-x="${i}" aria-label="Delete"></button></div>`).join("")||'<p class="mu">No chapters yet. Add one below.</p>'};
- const rk=()=>{$("edk").innerHTML=K.map((c,i)=>`<span class="pill">${esc(c)} <button class="g" data-kx="${i}" aria-label="Remove category">×</button></span>`).join("")||'<span class="mu">None</span>'};
+ const rk=()=>{$("edk").innerHTML=K.map((c,i)=>`<span class="pill">${esc(c)} <button class="g" data-kx="${i}" aria-label="Remove ${esc(c)}">×</button></span>`).join("")||'<span class="mu">None</span>'};
  $("edl").oninput=e=>{const i=e.target.dataset.i;if(i!=null)R[+i].c=e.target.value};
  $("edl").onclick=e=>{const t=e.target,g=n=>t.dataset[n];if(g("x")!=null)R.splice(+g("x"),1);else if(g("u")!=null&&+g("u")>0){const i=+g("u");[R[i-1],R[i]]=[R[i],R[i-1]]}else if(g("w")!=null&&+g("w")<R.length-1){const i=+g("w");[R[i+1],R[i]]=[R[i],R[i+1]]}else return;rl()};
  $("eda").onclick=()=>{R.push({o:"",c:""});rl();const x=$("edl").querySelectorAll("input");if(x.length)x[x.length-1].focus()};
