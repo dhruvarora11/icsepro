@@ -1,6 +1,6 @@
 # Improvement round, January 2027: report
 
-Started from `e61f52a`, joined with the live `21946b2`. Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
+Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2026: commit `436407e`, deployment `dpl_G7Gv8Qos4hCMzXBiToqzpLq8HMxQ`. All 33 changed files on the live site were compared with that commit and are the same. Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
 
 ## What a student notices
 
@@ -40,7 +40,7 @@ Started from `e61f52a`, joined with the live `21946b2`. Nothing was run on the l
 | | Before | After |
 |---|---|---|
 | Browser tests | 31 suites, 2,818 passed, 9 failed | @@TESTS@@ |
-| Wrong keys for the pH question, 2,000 seeds | most | 0 |
+| Wrong answers to the pH question, in 2,000 | 1,643 | 0 |
 | Old links that open unchanged | 32 of 32 | 32 of 32, and 4,439 more made by the live version for this check |
 | Daily puzzles 1 to 400 | | all the same as before |
 | Accessibility problems (axe) | 209 in the app | 0 on 56 app screens and 30 page screens |
@@ -63,7 +63,7 @@ A full redraw with much saved work takes about as long as before. That is P-01, 
 - **Everything at once:** on Vercel, open the deployment of `21946b2` (`dpl_J9rnitcTXKHrLab1wujLitQrmwLq`) and choose Promote to Production. Ticks, minutes, marks, mistakes and saved papers made in the new version were all there when the old one opened them. One thing is lost: about 3 in 10 mixed Chemistry papers made in the new version, and a few in Maths and Physics, cannot be opened again as they were in the old one, because they hold a new or corrected question. So repair forwards if you can.
 - **One item:** `git revert` its commit. The version numbers after `?v=` must then go up again, not down.
 - **Answers:** a corrected question must keep `old`. Without it, old links stop matching.
-- **Not tested here:** a real iPhone, a real slow network, and the tests on GitHub's own computers until the first push.
+- **Not tested:** a real phone and a real slow network.
 
 ## What only the owner can do
 

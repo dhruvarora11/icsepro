@@ -104,7 +104,7 @@ if __name__ == '__main__':
     except Exception: took = {}
     names.sort(key=lambda x: -took.get(x, 999))
     import pics; pics.make(HERE)  # some tests hand in photos
-    bad = 0; c = cpus(); n = int(os.environ.get('ICSE_JOBS') or max(1, min(6, c // 2)))
+    bad = 0; said = []; c = cpus(); n = int(os.environ.get('ICSE_JOBS') or max(1, min(6, c // 2)))
     os.environ.setdefault('ICSE_MANY', '4' if c > 3 else '2')  # browsers open at once in one test: a small computer gets fewer, so that none has to wait too long
     with cf.ThreadPoolExecutor(n) as ex:
         for job in cf.as_completed([ex.submit(spawn, n) for n in names]):
@@ -112,8 +112,9 @@ if __name__ == '__main__':
             ok = len(re.findall(r'^PASS ', txt, re.M)); fails = re.findall(r'^FAIL .*', txt, re.M); crash = code != 0 or 'TIMED OUT' in txt
             bad += len(fails) + crash
             print(f'{name:14} {ok:3} passed  {len(fails):2} failed  {"CRASHED  " if crash else ""}{sec:.0f}s', flush=True)
-            for f in fails: print('    ' + f[:400])
-            if crash: print('    ' + '\n    '.join(txt.strip().splitlines()[-6:]))
+            for f in fails: print('    ' + f[:400]); said.append(name + ': ' + f[:300])
+            if crash: print('    ' + '\n    '.join(txt.strip().splitlines()[-6:])); said.append(name + ' crashed: ' + ' | '.join(txt.strip().splitlines()[-6:])[:600])
             if not ok and not fails and not crash: print('    (no checks; output) ' + txt.strip()[-600:].replace('\n', '\n    '))
     json.dump(took, open(os.path.join(OUT, 'times.json'), 'w'))
+    if said and os.environ.get('GITHUB_ACTIONS'): print('::error title=Failed checks::' + '%0A'.join(said).replace('\r', ' ').replace('\n', '%0A'))  # shown on the page of the run
     print('ALL GOOD' if not bad else f'{bad} PROBLEM(S)'); sys.exit(1 if bad else 0)
