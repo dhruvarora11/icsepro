@@ -93,13 +93,14 @@ if __name__ == '__main__':
     try: took = json.load(open(os.path.join(OUT, 'times.json')))
     except Exception: took = {}
     names.sort(key=lambda x: -took.get(x, 999))
+    import pics; pics.make(HERE)  # some tests hand in photos
     bad = 0; n = int(os.environ.get('ICSE_JOBS') or max(2, min(6, (os.cpu_count() or 4) // 2)))
     with cf.ThreadPoolExecutor(n) as ex:
         for job in cf.as_completed([ex.submit(spawn, n) for n in names]):
             name, code, txt, sec = job.result(); took[name] = round(sec)
             ok = len(re.findall(r'^PASS ', txt, re.M)); fails = re.findall(r'^FAIL .*', txt, re.M); crash = code != 0 or 'TIMED OUT' in txt
             bad += len(fails) + crash
-            print(f'{name:14} {ok:3} passed  {len(fails):2} failed  {"CRASHED  " if crash else ""}{sec:.0f}s')
+            print(f'{name:14} {ok:3} passed  {len(fails):2} failed  {"CRASHED  " if crash else ""}{sec:.0f}s', flush=True)
             for f in fails: print('    ' + f[:400])
             if crash: print('    ' + '\n    '.join(txt.strip().splitlines()[-6:]))
             if not ok and not fails and not crash: print('    (no checks; output) ' + txt.strip()[-600:].replace('\n', '\n    '))

@@ -1,38 +1,13 @@
 import os as _os
 HERE=_os.path.dirname(_os.path.abspath(__file__)); ROOT=_os.path.dirname(HERE)
 import json, time, io, base64
-import numpy as np
-from PIL import Image
 from playwright.sync_api import sync_playwright
 BASE='http://127.0.0.1:8766/index.html'
 res=[]
 def check(n,ok,info=''):
     res.append((n,ok)); print(('PASS ' if ok else 'FAIL ')+n+((' | '+str(info)[:260]) if info else ''),flush=True)
 
-rng=np.random.default_rng(1)
-from PIL import ImageDraw, ImageFilter
-def noisy(w,h):
-    """a photo-like page: paper gradient, ruled lines, handwriting-like scribbles, light sensor noise"""
-    yy,xx=np.mgrid[0:h,0:w]
-    base=(225+20*np.sin(xx/900.0)+15*np.cos(yy/700.0)).clip(0,255)
-    a=np.stack([base,base*0.98,base*0.94],axis=-1).astype(np.uint8)
-    im=Image.fromarray(a); d=ImageDraw.Draw(im)
-    for y in range(120,h,110): d.line([(80,y),(w-80,y)],fill=(150,170,210),width=3)
-    for y in range(160,h-100,110):
-        x=120
-        while x<w-200:
-            seg=int(rng.integers(30,160)); d.line([(x,y),(x+seg//2,y-int(rng.integers(20,60))),(x+seg,y)],fill=(20,20,70),width=int(rng.integers(4,8)))
-            x+=seg+int(rng.integers(15,50))
-    im=im.filter(ImageFilter.GaussianBlur(1.2))
-    n=rng.normal(0,4,(h,w,3))
-    return Image.fromarray((np.asarray(im).astype(np.float32)+n).clip(0,255).astype(np.uint8))
-# 1: big landscape phone-style photo with EXIF orientation 6 (needs a 90-degree turn)
-im=noisy(4000,3000); ex=im.getexif(); ex[0x0112]=6
-im.save(HERE+'/big_rot.jpg',quality=95,exif=ex)
-# 2: big plain photo
-noisy(4000,3000).save(HERE+'/big.jpg',quality=95)
-# 3: small image (kept as is)
-Image.new('RGB',(600,400),(250,250,250)).save(HERE+'/small.png')
+import pics; pics.make(HERE)  # big_rot.jpg: a phone photo that needs a quarter turn. big.jpg: a big plain photo. small.png: sent as it is
 import os
 print('sizes MB:',{f:round(os.path.getsize(HERE+'/'+f)/1e6,2) for f in ['big_rot.jpg','big.jpg','small.png']})
 

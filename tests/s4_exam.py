@@ -1,5 +1,5 @@
 """Feature 4: a mock paper as a timed exam. The computer's clock is moved forward, so hours pass in a moment."""
-import json,os,re
+import json,os,re,time
 from kit import *
 LINKS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'links.json'),encoding='utf8'))
 CLOCK='''(()=>{const d=Date.now.bind(Date);Date.now=()=>d()+(+localStorage.getItem("t_off")||0)})()'''
@@ -39,10 +39,10 @@ def mark(g,Q,chosen,answered):
 def whole(p,ck,w,h,theme):
     ph=w<700; n=f"{'phone' if ph else 'computer'} {theme}: "; b,g,er,D=begin(p,w,h,theme); g.evaluate('go("q")'); g.wait_for_timeout(600); look(g,ck,ph,1,n+'Practice')
     g.click('#sg >> text=Physics') if g.locator('#sg >> text=Physics').count() else g.evaluate('QS=SUBS.indexOf("Physics");render()'); g.wait_for_timeout(200); g.click('#qex'); g.wait_for_selector('.oxd',timeout=15000); t=g.inner_text('.osc'); ck(n+'one tap makes a full mock and shows what will happen','Physics, full mock paper' in t and '15 minutes to read, then 2 hours to write' in t and 'answer any 4 of 6' in t and re.search(r'Marks\s*80',t),t); look(g,ck,ph,1,n+'the start screen'); ck(n+'the chosen test type is left as it was',g.evaluate('QT')=='c')
-    g.click('#osn'); g.wait_for_selector('#oxt'); Q=g.evaluate(PARTS); ck(n+'reading time comes first, 15 minutes','Reading time' in g.inner_text('.oxh') and near(secs(g),900)); ck(n+'answers are locked while reading',g.evaluate('[...document.querySelectorAll(".oxq input")].length>0&&[...document.querySelectorAll(".oxq input")].every(e=>e.disabled)')); look(g,ck,ph,1,n+'reading time')
+    g.click('#osn'); g.wait_for_selector('#oxt'); T0=time.time(); left=lambda:900-600-(time.time()-T0); Q=g.evaluate(PARTS); ck(n+'reading time comes first, 15 minutes','Reading time' in g.inner_text('.oxh') and near(secs(g),900)); ck(n+'answers are locked while reading',g.evaluate('[...document.querySelectorAll(".oxq input")].length>0&&[...document.querySelectorAll(".oxq input")].every(e=>e.disabled)')); look(g,ck,ph,1,n+'reading time')
     for _ in range(3): g.click('#osn'); g.wait_for_timeout(40)
     ck(n+'while reading, every question can be opened and Section B planned',g.inner_text('.osc h2').startswith('Question 4')); g.check('#oxb'); g.wait_for_timeout(80); ck(n+'the count of chosen questions goes up',g.inner_text('#oxn')=='1')
-    tick(g,10); ck(n+'the clock follows real time',near(secs(g),300)); g.evaluate('go("home")'); t=g.inner_text('#nxt'); ck(n+'Home offers the way back','Go back to your exam' in t and 'reading time' in t,t); again(g); t=g.inner_text('#nxt'); ck(n+'also after a refresh','Go back to your exam' in t,t); g.click('#nxt button'); g.wait_for_selector('#oxt'); ck(n+'the time is still right after a refresh',near(secs(g),285,20),secs(g)); ck(n+'and the choice is kept',g.is_checked('#oxb'))
+    tick(g,10); ck(n+'the clock follows real time',near(secs(g),left()),(secs(g),left())); g.evaluate('go("home")'); t=g.inner_text('#nxt'); ck(n+'Home offers the way back','Go back to your exam' in t and 'reading time' in t,t); again(g); t=g.inner_text('#nxt'); ck(n+'also after a refresh','Go back to your exam' in t,t); g.click('#nxt button'); g.wait_for_selector('#oxt'); ck(n+'the time is still right after a refresh',near(secs(g),left()),(secs(g),left())); ck(n+'and the choice is kept',g.is_checked('#oxb'))
     tick(g,6); ck(n+'writing starts by itself','Time left' in g.inner_text('.oxh') and near(secs(g),7200-75,30),secs(g)); g.click('#oxl'); g.wait_for_timeout(100); look(g,ck,ph,1,n+'the list'); t=g.inner_text('.oxl'); ck(n+'the list shows both sections','Section A' in t and 'answer any 4 (1 chosen)' in t and t.count('Not done')==3,t); g.click('.oxl button >> nth=0'); g.wait_for_timeout(100)
     ans={}
     for j,x in enumerate(Q[0]['parts']):

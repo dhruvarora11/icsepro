@@ -1,11 +1,17 @@
 # Browser tests
 
-Run from this folder with Python, Playwright and Google Chrome:
+You need Google Chrome and Python:
+
+    pip install -r requirements.txt
+
+Then run from this folder:
 
     python3 server.py &   # serves the site on 127.0.0.1:8766
     python3 gem.py &      # fake AI (needed by t3)
     python3 gem2.py &     # fake AI (needed by t10, t12)
     python3 t12.py
+
+The three photos some tests hand in are drawn by pics.py when they are missing, so a fresh copy of the project can run everything. Each push to GitHub runs every test too (.github/workflows/tests.yml).
 
 Or let run.py start all of that and run the tests side by side (Windows, Mac or Linux):
 
@@ -13,5 +19,11 @@ Or let run.py start all of that and run the tests side by side (Windows, Mac or 
     python run.py t2 s0_simple  only these
 
 Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two devices (cloudkit.py is the pretend account server), s11 is My progress, s12 is opening without jumps, keyboard use and contrast, s13 is one student from sign-up to seeing an improvement. s14 is several photos, and English and Hindi essays, in Check my answer. s15 is the Mistakes page. s16 is changing the username, and keeping the common mistakes a student knows the same on every device. s17 is ticking one box for every chapter of a subject, and the names of the Hindi poems and stories (old work moves to the full names). s18 is a chapter that joins the lists later: students who already have a list get it once, and a deleted one stays deleted.
+
+s19 works out every question's answer from its own text, with formulas written separately from qgen-*.js (s19_keys.js), and compares it with the printed key, 300 times for each question maker. A new maker needs a solver there. s20 opens papers and half-finished answers saved before the answers were corrected (links_old.json, half_old.json).
+
+## Waiting
+
+Do not write a test that is only right on a fast computer. In kit.py, `g.wait_for_timeout(n)` waits until the page itself is at rest: its own clock has passed n, no file is on its way, nothing that ends is still moving, and two frames have been drawn. For anything that takes longer, wait for the thing itself (`wait_for_selector`, `wait_for_function`). Never compare a time with a fixed number of milliseconds without room to spare.
 
 This folder is not deployed (see .vercelignore).
