@@ -39,6 +39,7 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 | G-02 | Each guide has one next step and two or three other guides. The practice papers guide names every chapter. The first screen links to the timetable and the puzzle | `s27_reach` |
 | G-01 | "Something wrong?" makes a message that holds enough to make the question again | `s27_reach`. The other way, a table, is in `question_reports.sql`: tried on a local database only |
 | I-04 | No connection to Google before a student with an AI key opens a page that uses it | `s26_small` |
+| X-01 | Boyle's law, Charles' law and the gas equation (Class 9) are in no new paper. Old links keep them | `s19_keys` |
 
 ### Not built
 

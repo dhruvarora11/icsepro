@@ -32,7 +32,8 @@ Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2
 | G-01, G-02, G-03 | done; G-01 through Instagram until the owner chooses | `9e8a84b` | `s27_reach` |
 | I-04 | done | `f56b1e2` | `s26_small` |
 | G-04 | not built: the owner decided against offline before the exams | | `DECISIONS.md` |
-| G-05, X-01 | note only, as asked. X-01 was checked in CISCE's 2027 syllabus and is right | | `DECISIONS.md` |
+| X-01 | done: gas laws are Class 9 work, so they are out of new papers | `b05704e` | `s19_keys` |
+| G-05 | note only, as asked | | `DECISIONS.md` |
 | Phase 7, I-01, I-02, I-03, I-05, I-06 | not started: they need the owner | | |
 
 ## Before and after
@@ -68,7 +69,7 @@ A full redraw with much saved work takes about as long as before. That is P-01, 
 ## What only the owner can do
 
 1. Choose how reports arrive, and whether to show an email address (`DECISIONS.md`, G-01).
-2. Say yes to leaving Boyle's and Charles' law out of new papers: CISCE's 2027 syllabus has them in Class 9 only (X-01). Ask a teacher about the alpha particle question (C-05).
+2. Ask a teacher about the alpha particle question (C-05).
 3. Say yes or no to totals on the Admin page (G-05).
 4. Say yes or no to an icon, and to offline use after the exams (G-04).
 5. In Supabase, turn on the leaked-password check if the plan allows it (I-05).
