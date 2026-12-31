@@ -1,6 +1,6 @@
 """Files that load only when they are needed (useJS in md.js): no answer, a slow answer, a broken one, none at all.
 This test has a server of its own that can stay silent. It sends the real safety header of vercel.json, because a file is run from its text."""
-import http.server, threading, time, urllib.error, urllib.request
+import http.server, mimetypes, threading, time
 from kit import *
 import kit
 ROOT=os.environ.get('ICSE_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,10 +20,9 @@ def serve(plan):
             k=next((k for k in plan if k in s.path),None); w='ok'
             if k: n=sum(1 for a in asked if a[0]==k); w=plan[k][n] if n<len(plan[k]) else 'ok'; asked.append((k,w,s.headers.get('Cookie') or ''))
             if w=='hang': quit.wait(90); return
-            for i in range(4): # the real test server can be too busy for a moment
-                try: r=urllib.request.urlopen(kit.SITE+s.path.lstrip('/'),timeout=10); b=r.read(); c=200; t=r.headers['Content-Type']; break
-                except urllib.error.HTTPError: b=b'no'; c=404; t='text/html'; break
-                except Exception: b=b'busy'; c=503; t='text/html'; time.sleep(.3)
+            f=os.path.join(ROOT,*s.path.split('?')[0].strip('/').split('/')) # straight from the folder: another server in between was too busy now and then
+            try: b=open(f,'rb').read(); c=200; t=mimetypes.guess_type(f)[0] or 'text/html'; t='text/javascript' if f.endswith('.js') else t
+            except OSError: b=b'no'; c=404; t='text/html'
             if w=='404': b=b'<h1>no</h1>'; c=404
             s.send_response(c); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b))); s.send_header('Cache-Control','no-store'); s.send_header('Content-Security-Policy',CSP); s.end_headers()
             try:
@@ -32,7 +31,7 @@ def serve(plan):
                 elif w=='stall': s.wfile.write(b[:len(b)//2]); s.wfile.flush(); quit.wait(90)
                 else: s.wfile.write(b)
             except OSError: pass
-    class S(http.server.ThreadingHTTPServer): daemon_threads=True; handle_error=lambda *a:None
+    class S(http.server.ThreadingHTTPServer): daemon_threads=True; request_queue_size=64; handle_error=lambda *a:None
     v=S(('127.0.0.1',0),H); threading.Thread(target=v.serve_forever,daemon=True).start()
     return f'http://127.0.0.1:{v.server_port}/',asked,quit,v
 
