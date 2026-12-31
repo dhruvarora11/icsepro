@@ -983,7 +983,7 @@ summary.mu{font-size:14px}summary{cursor:pointer}
  var b=d.querySelector("button");b.onclick=function(){location.reload()};d.onkeydown=function(e){if(e.key=="Tab"){e.preventDefault();b.focus()}};document.body.appendChild(d);b.focus()}
  window.noStart=function(){bad=1;say()};window.started=function(){if(bad)return;ok=1;if(d)d.remove();d=null};window.canStart=function(){if(!bad&&!(window.CL&&window.MD&&window.MDF&&window.LN&&window.QGEN))noStart();return !bad};
  setTimeout(function(){if(!ok)say()},12000);addEventListener("load",function(){if(!ok)say()})})()</script>
-<script src="cloud.js?v=4" onerror="noStart()"></script><script src="md.js?v=2" onerror="noStart()"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=9" onerror="noStart()"></script><script src="ask.js?v=14"></script>
+<script src="cloud.js?v=5" onerror="noStart()"></script><script src="md.js?v=2" onerror="noStart()"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="qgen.js?v=9" onerror="noStart()"></script><script src="ask.js?v=14"></script>
 <script>
 if(!canStart())throw new Error("ICSE Pro: a file did not load");
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);
@@ -1062,7 +1062,9 @@ function boom(e){const x=e.clientX,y=e.clientY;for(let i=0;i<12;i++){const d=doc
 function ring(p,c,sz=84){const r=sz/2-7,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" style="transform:rotate(-90deg)"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--bd)" stroke-width="7"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" style="transition:stroke-dashoffset .8s"/></svg>`}
 function prog(s){const cs=S.ch[s]||[];let t=cs.length*CT(s).length,d=0;cs.forEach(c=>CT(s).forEach(k=>{if(S.done[key(s,c,k)])d++}));return[d,t]}
 function days(s){if(!S.ex[s])return 60;return Math.max(0,Math.ceil((pd(S.ex[s])-new Date().setHours(0,0,0,0))/864e5))}
-function streak(){let n=0,d=new Date();if(!S.log[today()])d.setDate(d.getDate()-1);while(S.log[ld(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+/* a day counts when there was study time, a marked paper or answer, or a chapter studied. S.dy lists the days of the last kind, because S.rv keeps only the newest day of each chapter */
+function dayset(){const D=new Set(Object.keys(S.dy||{}));Object.keys(S.log).forEach(d=>{if(S.log[d]>0)D.add(d)});(S.ev||[]).forEach(x=>x&&D.add(x.d));Object.values(S.rv||{}).forEach(d=>D.add(d));return D}
+function streak(){const D=dayset(),d=new Date();let n=0;if(!D.has(today()))d.setDate(d.getDate()-1);while(D.has(ld(d))){n++;d.setDate(d.getDate()-1)}return n}
 function render(){
  $("stk").textContent=streak();
  const all=SUBS.map(prog),D=all.reduce((a,x)=>a+x[0],0),T=all.reduce((a,x)=>a+x[1],0);
@@ -1317,7 +1319,7 @@ function tMin(i,hi,d){const e=$(i),v=String(e.value).trim()===""||isNaN(e.value)
 const tLeft=()=>T.run?Math.min(T.tot,Math.max(0,Math.round((T.end-Date.now())/1000))):T.left;
 function tNew(mode){T.mode=mode;T.k=Date.now()+Math.random();T.x=0;T.tot=T.left=(mode=="Focus"?tMin("fm",180,25):tMin("bm",60,5))*60;T.end=Date.now()+T.left*1e3}
 function tClaim(){if(T.x)return false;const r=T.mem?tmGet():null;if(r&&(r.k!==T.k||r.x))return false;T.x=1;tmPut();return true}
-function tCredit(m,day){day=day||today();S.log[day]=(S.log[day]||0)+m;const t=tById(S.curId),c=t||T.ch;if(t)t.sp=(t.sp||0)+m;if(c)LN.touch(c.s,c.c);save();render()}
+function tCredit(m,day){day=day||today();S.log[day]=(S.log[day]||0)+m;const t=tById(S.curId),c=t||T.ch;if(t)t.sp=(t.sp||0)+m;if(c)LN.touch(c.s,c.c,day);save();render()}
 /* the whole minutes studied so far, when a session is left before its end */
 function tPart(){if(T.mode!="Focus")return 0;const m=Math.floor((T.tot-tLeft())/60);if(m<1||!tClaim())return 0;tCredit(m);return m}
 function tLab(){const t=tById(S.curId),c=T.ch;$("tl").textContent=t?`${pName(t.s)} · ${tTitle(t)}`:c?pName(c.s)+" · "+c.c:"Study session";$("doneBtn").style.display=t?"":"none"}
@@ -2133,7 +2135,7 @@ addEventListener("keydown",e=>{if(e.key=="Escape")palette(false)});
 const CONTACT_EMAIL="";
 function legal(i){window.open(i?"terms.html":"privacy.html","_blank","noopener")}
 if(CONTACT_EMAIL)$("cte").innerHTML=' · <a href="mailto:'+esc(CONTACT_EMAIL)+'">Contact</a>';
-const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg","dc","catsBy","xw","ev","rv","cd","tk"];
+const KEEP=["ch","cats","ex","done","tasks","conf","log","hist","only","subs","name","th","ia","leaks","mocks","marks","bfc","bft","ts","exM","ttv","syA","pt","tg","dc","catsBy","xw","ev","rv","cd","tk","dy"];
 function exportData(){const b=new Blob([JSON.stringify({v:1,user:UN(),data:S})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="icse-hub-backup-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup downloaded")}
 /* A backup file can come from anyone, so nothing in it is trusted: no HTML, no odd ids, no prototype keys. (Paper text "o"/"k" is escaped by the renderer.) */
 function cleanImp(v,k,d){if(d>12)return null;if(typeof v=="string"){if(k=="id")return v.replace(/[^\w:.-]/g,"").slice(0,40);v=v.slice(0,k=="o"||k=="k"?200000:5000);return k=="o"||k=="k"?v:v.replace(/</g,"‹").replace(/"/g,"”")}

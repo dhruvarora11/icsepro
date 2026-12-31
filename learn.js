@@ -2,6 +2,7 @@
    S.ev  one line for each chapter in each marked paper or answer: {d day, s subject, c chapter ("" = the whole paper), g marks got, o out of, k kind, p paper id}
          kinds: p practice on screen, x timed exam, c answer checker, b boss challenge. The daily puzzle is left out on purpose: its results stay on the device
    S.rv  the last day a chapter was studied: {"Physics|Force":"2027-01-05"}
+   S.dy  every day on which some chapter was studied, for the days in a row: {"2027-01-05":1}
    S.cd  how many results a chapter had when the student rated it. A rating counts until newer marks come in.
    Nothing here is a guess: a level is the marks of the newest results, going back until they cover at least 7 marks (the shortest practice paper), and those marks are always shown next to it. */
 (function () {
@@ -30,7 +31,7 @@
   }
   function has(p) { return all().some(function (x) { return x.p === p; }); }
   function drop(p, quiet) { S.ev = all().filter(function (x) { return x.p !== p; }); if (!quiet) S.tasks.forEach(function (t) { if (t.ep === p) { t.d = false; delete t.ep; } }); fresh(); }
-  function touch(s, c) { if (c && (S.ch[s] || []).indexOf(c) >= 0) (S.rv = S.rv || {})[key2(s, c)] = today(); }
+  function touch(s, c, day) { day = day || today(); if (!c || (S.ch[s] || []).indexOf(c) < 0) return; var R = S.rv = S.rv || {}, k = key2(s, c); if (!(R[k] > day)) R[k] = day; (S.dy = S.dy || {})[day] = 1; }
 
   /* ---------- when to revise ---------- */
   /* People remember most when they come back after about a tenth to a fifth of the time that is left (Cepeda and others, 2008). Weak chapters come back sooner. */
