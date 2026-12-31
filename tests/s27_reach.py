@@ -42,7 +42,8 @@ def first(p,ck,w,h):
     """the first screen: the two pages that need no account"""
     b,g,er=ctx(p,w,h,OUT); g.goto(BASE); g.wait_for_selector('#bc button.p'); g.wait_for_timeout(900); r=g.evaluate('[...document.querySelectorAll(".bfn a")].map(a=>[a.getAttribute("href"),a.getBoundingClientRect().height,a.getBoundingClientRect().top])'); n=f'first {w}: '
     ck(n+'the timetable and the puzzle, in one line',[x[0] for x in r]==['guides/icse-2027-timetable.html','daily.html'] and r[0][2]==r[1][2] and all(x[1]>=44 for x in r),r); r=g.evaluate('(()=>{const e=$("boot");return[e.scrollHeight,innerHeight,Math.round(document.querySelector(".bft").getBoundingClientRect().bottom)]})()'); ck(n+'everything fits without scrolling',r[2]<=r[1],r) if h>=800 else None
-    g.screenshot(path=f'{OUT}s27_first_{w}.png'); ck(n+'one highlighted button, nothing too wide',g.locator('#boot button.p:visible').count()==1 and not g.evaluate(WIDE)); g.click('.bfn a >> nth=1'); g.wait_for_url('**/daily.html'); g.go_back(); g.wait_for_selector('.bfn a'); g.click('.bfn a >> nth=0'); g.wait_for_url('**/guides/icse-2027-timetable.html'); ck(n+'both open',True); ck(n+'no errors',not er,er); b.close()
+    g.screenshot(path=f'{OUT}s27_first_{w}.png'); ck(n+'still one line with a font one fifth wider',g.evaluate('()=>{const e=document.querySelector(".bfn");e.style.fontSize="16.8px";const t=[...e.querySelectorAll("a")].map(a=>Math.round(a.getBoundingClientRect().top));e.style.fontSize="";return t[0]==t[1]}'))
+    ck(n+'one highlighted button, nothing too wide',g.locator('#boot button.p:visible').count()==1 and not g.evaluate(WIDE)); g.click('.bfn a >> nth=1'); g.wait_for_url('**/daily.html'); g.go_back(); g.wait_for_selector('.bfn a'); g.click('.bfn a >> nth=0'); g.wait_for_url('**/guides/icse-2027-timetable.html'); ck(n+'both open',True); ck(n+'no errors',not er,er); b.close()
 
 def report(p,ck,w,h):
     """Something wrong? next to an answer"""

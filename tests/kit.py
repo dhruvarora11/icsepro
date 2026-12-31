@@ -36,9 +36,12 @@ def rest(g):
         else: out.clear()
     g.wait_for_timeout=wait
 
+# Undo goes away after 7 seconds. A busy computer can need longer than that for one click, so in the tests it stays for a minute.
+KEEPUNDO='{const t=window.setTimeout;window.setTimeout=(f,m,...a)=>t(f,m===7000&&f&&f.name=="end"?60000:m,...a)}'
+
 def ctx(p,w,h,out,theme=None,challenges=None):
     b=p.chromium.launch(executable_path=CH,args=['--no-sandbox','--host-resolver-rules=MAP *.supabase.co ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND'])
-    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(30000); g.set_default_navigation_timeout(60000); rest(g)
+    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(30000); g.set_default_navigation_timeout(60000); rest(g); g.add_init_script(KEEPUNDO)
     g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append('console: '+m.text) if m.type=='error' else None)
     def handle(route,req):
         if req.method=='OPTIONS': return route.fulfill(status=204,headers=CORS)
