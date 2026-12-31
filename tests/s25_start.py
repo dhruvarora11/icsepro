@@ -37,4 +37,29 @@ def slow(p,ck):
     w(8000); ck('slow: after 8 seconds nothing is said yet',not g.query_selector(CARD)); w(5500); ck('slow: after 12 seconds the message is there',bool(g.query_selector(CARD)) and 'did not load fully' in g.inner_text(CARD)); held[0].fallback(); w(1800)
     ck('slow: when the file does arrive, the message goes and the site opens',not g.query_selector(CARD) and opened(g)); ck('slow: no errors',not er,er); b.close()
 
-if __name__=='__main__': main([(blocked,(1,390,844,'dark')),(blocked,(0,390,844,'light')),(blocked,(1,1366,850,'light')),(blocked,(0,1366,850,'dark')),(slow,())])
+UID='11111111-1111-1111-1111-111111111111'
+KEYS='()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)]'
+FILL='''()=>{const u=USER,L=localStorage;S.subs=["Physics","Chemistry"];S.log["2026-01-05"]=45;S.conf["Physics|Force"]=1;S.tasks=[{id:"a",s:"Physics",c:"Force",k:"Study",m:25,d:true,date:today(),pri:1,sp:0}];S.mk=S.mk||[];save();applySubs();render();
+ L.setItem("icse_key:"+u,"AQ.test");L.setItem("icse_ask:"+u,"[]");L.setItem("icse_seen_v3_"+u,"[]");L.setItem("icse_qfp_v1_"+u,"[]");L.setItem("icse_daily","{}");L.setItem("icse_os:"+u,JSON.stringify({x:{l:"x"}}))}'''
+def menu(g): g.click('#acb'); g.click('#acm button:has-text("Sign out")'); g.wait_for_timeout(450)
+def cloud(p,ck,w,h):
+    """an online account: sign out, and sign out with nothing left behind"""
+    n=f'sign out {w}: '; C=Cloud(None); b,g,er=ctx(p,w,h,OUT); C.attach(g); asked=[]; g.on('dialog',lambda d:(asked.append(d.message),d.accept())); g.goto(BASE); g.evaluate(SIGNED); g.goto(BASE); g.wait_for_timeout(1300); g.evaluate(FILL); g.wait_for_timeout(300)
+    menu(g); t=g.inner_text('#so'); ck(n+'there are two ways to sign out',g.is_visible('#sog') and g.is_visible('#sor') and 'Sign out and remove my work from this device' in t); ck(n+'it says what cannot come back','your AI key, your daily puzzle results and papers you have not finished' in t,t); ck(n+'one highlighted button, no sideways scrolling, big enough to tap',g.evaluate(MAIN)==['Sign out'] and not g.evaluate(WIDE) and g.evaluate('[...document.querySelectorAll("#so button")].every(b=>b.getBoundingClientRect().height>=44)'),g.evaluate(MAIN)); g.screenshot(path=f'{OUT}s25_so_{w}.png')
+    g.keyboard.press('Escape'); g.wait_for_timeout(400); ck(n+'Escape changes nothing',g.evaluate('!!USER&&!$("so")'))
+    # no internet: nothing goes
+    C.down=True; g.evaluate('S.log["2026-01-06"]=30;save()'); was=sorted(g.evaluate(KEYS)); puts=C.puts; menu(g); g.click('#sor'); g.wait_for_function('$("soe").textContent!=""',timeout=30000); ck(n+'without internet it says so','nothing was removed' in g.inner_text('#soe'),g.inner_text('#soe')); ck(n+'and removes nothing',sorted(g.evaluate(KEYS))==was and g.evaluate('!!USER&&S.log["2026-01-06"]==30') and C.puts==puts,g.evaluate(KEYS)); ck(n+'and the buttons work again',g.is_enabled('#sor') and g.is_enabled('#sog') and 'remove my work' in g.inner_text('#sor'))
+    # back online: the newest work is saved first, and a running timer too
+    C.down=False; g.evaluate('T.mode="Focus";T.x=0;T.tot=1500;T.left=1500-7*60;T.run=true;T.end=Date.now()+T.left*1e3;S.curId="a";tmPut()'); g.click('#sor'); g.wait_for_selector('#boot #bc button',timeout=15000); g.wait_for_timeout(500); k=g.evaluate(KEYS); ck(n+'nothing of this student is left',not [x for x in k if UID in x or x in('icse_sb','icse_daily','icse_cur')],k); J=C.row['json']; ck(n+'the newest work was saved before',J['log'].get('2026-01-06')==30 and J['log'].get('2026-01-05')==45 and 7 in J['log'].values(),J['log'])
+    g.click('#bc button:has-text("Sign in")'); g.fill('#am','kid@example.com'); g.fill('#ap','longpassword1'); g.keyboard.press('Enter'); g.wait_for_function('typeof USER!="undefined"&&!!USER&&!$("boot")'); g.wait_for_timeout(1200); ck(n+'signing in again brings the work back',g.evaluate('S.log["2026-01-05"]==45&&S.log["2026-01-06"]==30&&S.conf["Physics|Force"]==1&&S.tasks.length==1&&S.tasks[0].d&&S.tasks[0].sp==7&&S.subs.length==2'),g.evaluate('[S.log,S.tasks,S.subs]'))
+    menu(g); g.click('#sog'); g.wait_for_selector('#boot #bc button'); g.wait_for_timeout(400); k=g.evaluate(KEYS); ck(n+'the plain way leaves the work here',any(UID in x for x in k) and 'icse_sb' not in k,k); ck(n+'no other question was asked',not asked,asked); ck(n+'no errors',not [e for e in er if 'ERR_FAILED' not in e and 'Failed to load' not in e],er); b.close()
+
+def tabs2(p,ck):
+    """the site is open in a second tab: that tab must not write the work back"""
+    C=Cloud(None); b,g,er=ctx(p,1100,800,OUT); C.attach(g); g.goto(BASE); g.evaluate(SIGNED); g.goto(BASE); g.wait_for_timeout(1200); g.evaluate(FILL); q=g.context.new_page(); C.attach(q); q.goto(BASE); q.wait_for_timeout(1300); q.evaluate('S.log["2026-01-07"]=5;save()'); g.wait_for_timeout(300)
+    menu(g); g.click('#sor'); g.wait_for_selector('#boot #bc button',timeout=15000); q.wait_for_selector('#boot #bc button',timeout=15000); q.wait_for_timeout(5000); k=g.evaluate(KEYS); ck('two tabs: the other tab signs out too, and writes nothing back',not [x for x in k if UID in x or x=='icse_sb'],k); ck('two tabs: its last change is not lost',C.row['json']['log'].get('2026-01-07')==5,C.row['json']['log']); b.close()
+
+def local(p,ck):
+    b,g,er=ctx(p,390,844,OUT); g.goto(BASE); start(g,DATA); menu(g); t=g.inner_text('#so'); ck('device only: one way to sign out, and it says the work is only here','only on this device' in t and not g.locator('#sor').count(),t); g.click('#sog'); g.wait_for_selector('#boot #bc button'); g.wait_for_timeout(400); ck('device only: the work is still here',g.evaluate('JSON.parse(localStorage.getItem("icse10:tester")).log["2026-01-05"]')==45); ck('device only: no errors',not er,er); b.close()
+
+if __name__=='__main__': main([(blocked,(1,390,844,'dark')),(blocked,(0,390,844,'light')),(blocked,(1,1366,850,'light')),(blocked,(0,1366,850,'dark')),(slow,()),(cloud,(390,844)),(cloud,(1366,850)),(tabs2,()),(local,())])
