@@ -3,6 +3,7 @@
    A card is [id, chapter as in SYL, report, question in that report, what goes wrong, what to do instead, quick check, its answer].
    A report of a sister subject has its name as a third value, and the card then says so (Commercial Studies for Commercial Applications).
    "own" is for a chapter that no report we read says anything about: we wrote the card ourselves, and it says that too.
+   Question 0 is for what a report says about the whole paper, so the card names no question.
    Ids are saved with the student's work, so never reuse one or change what it stands for. */
 window.TRAPS = (function () {
   "use strict";
@@ -11,7 +12,7 @@ window.TRAPS = (function () {
     c25: ["2025", U + "2025/11/9.-ICSE-Chemistry.pdf"], c24: ["2024", U + "2025/11/9.-Chemistry.pdf"],
     m25: ["2025", U + "2025/11/3.-ICSE-Mathematics.pdf"], m24: ["2024", U + "2025/12/3.-Mathematics.pdf"],
     e25: ["2025", U + "2025/11/1.-ICSE-English-Language.pdf"], e24: ["2024", U + "2025/11/1.-English-Language-1.pdf"],
-    b26: ["2026", U + "2026/11/10.-ICSE-Biology.pdf"], l26: ["2026", U + "2026/11/2.-ICSE-Literature-in-English.pdf"],
+    b26: ["2026", U + "2026/11/10.-ICSE-Biology.pdf"], b25: ["2025", U + "2025/11/10.-ICSE-Biology.pdf"], l26: ["2026", U + "2026/11/2.-ICSE-Literature-in-English.pdf"],
     j26: ["2026", U + "2026/11/12.-ICSE-Computer-Applications.pdf"], h26: ["2026", U + "2026/11/5.-ICSE-History-Civics.pdf"],
     g26: ["2026", U + "2026/11/6.-ICSE-Geography.pdf"], n26: ["2026", U + "2026/11/7.-ICSE-Hindi.pdf"],
     k26: ["2026", U + "2026/11/11.-ICSE-Economics.pdf"], q26: ["2026", U + "2026/11/13.-ICSE-Economic-Applications.pdf"],
@@ -196,7 +197,13 @@ window.TRAPS = (function () {
       ["b39", "Human Population", "b26", 2, "Mixing up tubectomy and vasectomy.", "Tubectomy is for women: the oviducts are cut and tied. Vasectomy is for men: the sperm ducts are cut and tied.", "In which operation are the sperm ducts cut and tied?", "Vasectomy."],
       ["b40", "Human Population", "b26", 6, "Writing “per unit area” when you define population density.", "Say it is the number of people living in one square kilometre.", "A town of 20 square kilometres has 60,000 people. What is its population density?", "3,000 people per square kilometre."],
       ["b41", "Pollution", "b26", 2, "Writing “biodegradable waste” for the waste from hospitals.", "Waste from hospitals and laboratories is biomedical waste. Biodegradable only means that it can rot.", "What kind of waste are used syringes from a clinic?", "Biomedical waste."],
-      ["b42", "Pollution", "b26", 8, "Calling plastic bottles biodegradable.", "Ask if microbes can break it down. Paper and fruit peel can rot. Plastic and metal cannot.", "Which of these can rot: a newspaper, a plastic bottle or a tin can?", "The newspaper."]
+      ["b42", "Pollution", "b26", 8, "Calling plastic bottles biodegradable.", "Ask if microbes can break it down. Paper and fruit peel can rot. Plastic and metal cannot.", "Which of these can rot: a newspaper, a plastic bottle or a tin can?", "The newspaper."],
+      ["b43", "Human Evolution", "b25", 8, "Writing “used tools” or “was intelligent” as features of Cro-Magnon man.", "Write features of the body: a well developed chin, a broad forehead, small canines, little body hair, and a brain of about 1600 cc.", "Which one is a feature of the body: painting in caves or a well developed chin?", "A well developed chin."],
+      ["b44", "Human Evolution", "b25", 6, "Calling vestigial organs “useless” or “not essential”.", "Say that they have lost their function and are left in a reduced form.", "Name two vestigial organs in the human body.", "Any two of these: wisdom teeth, the appendix and the pinna."],
+      ["b45", "Human Evolution", "b25", 6, "Giving the appendix when the question asks for a vestigial organ in the mouth, or writing only “teeth”.", "Read where you have to look. In the mouth it is the wisdom teeth, also called the third molars.", "Which of these is in the mouth: the appendix, the pinna or the wisdom teeth?", "The wisdom teeth."],
+      ["b46", "Human Evolution", "b25", 2, "Writing “paper moth” or “black moth” for the example of natural selection.", "Write peppered moth, or its scientific name, Biston betularia.", "Soot turned the trees near factories black. Which peppered moths then became more common, light or dark?", "Dark ones. Birds could not see them easily on the black trees."],
+      ["b47", "Human Evolution", "b26", 4, "Naming Lamarck for the theory of natural selection.", "Natural selection is Darwin’s theory. Lamarck’s theory is about the use and disuse of organs.", "Whose theory says that the giraffe’s neck grew long because it was used so much?", "Lamarck’s."],
+      ["b48", "Human Evolution", "b26", 1, "Writing “evolution” for the process by which new species arise from old ones.", "Write speciation. Evolution is slow change over many generations, and it does not always make a new species.", "True or false: evolution always leads to a new species.", "False."]
     ],
     "English Literature": [
       ["l01", "Drama: Julius Caesar, Act III", "l26", 1, "Calling Antony’s feeling “regret” when he sees Caesar’s body.", "Regret is for something you did yourself. Antony has lost a friend, so he feels grief.", "Which word fits Antony when he first speaks over Caesar’s body: grief or remorse?", "Grief."],
@@ -453,7 +460,19 @@ window.TRAPS = (function () {
       ["n50", "साहित्य सागर: कहानी 5 (दो कलाकार)", "n25", 6, "In दो कलाकार, saying that both are artists without showing it.", "Give an example for each: चित्रा draws the beggar woman and her children. अरुणा gives those children a new life.", "Which of them is an artist with colours?", "चित्रा."],
       ["n51", "व्याकरण: संधि और समास", "own", 0, "Mixing up संधि and समास.", "संधि joins two sounds. समास joins two words and leaves out the small words between them.", "राजपुत्र comes from राजा का पुत्र. Is it संधि or समास?", "समास."],
       ["n52", "व्याकरण: संधि और समास", "own", 0, "Splitting सूर्योदय as सूर्यो + दय.", "Both parts must be real words: सूर्य + उदय. Here अ + उ becomes ओ.", "Split महोत्सव.", "महा + उत्सव."],
-      ["n53", "व्याकरण: संधि और समास", "own", 0, "Mixing up द्वंद्व and द्विगु समास.", "द्वंद्व has a hidden “and”, as in माता-पिता. द्विगु starts with a number, as in नवरत्न.", "Which one is चौराहा?", "द्विगु. चौ means four."]
+      ["n53", "व्याकरण: संधि और समास", "own", 0, "Mixing up द्वंद्व and द्विगु समास.", "द्वंद्व has a hidden “and”, as in माता-पिता. द्विगु starts with a number, as in नवरत्न.", "Which one is चौराहा?", "द्विगु. चौ means four."],
+      ["n54", "नया रास्ता", "n25", 14, "Not naming the city Meenu goes to, or not saying why she goes there.", "She goes to Meerut to study law. She has wanted to be a lawyer since she was a child.", "Where does Meenu live while she studies in Meerut?", "In a hostel."],
+      ["n55", "नया रास्ता", "n25", 14, "Saying why Meenu gives up the idea of marriage, but not what it shows about her.", "Add what she is like: she respects herself, and she wants to earn and stand on her own feet.", "Why did Amit’s parents choose another girl for him?", "They were greedy for money, and that girl’s family was rich."],
+      ["n56", "नया रास्ता", "n25", 15, "Mixing up whose wedding it is, where it is, or whom she marries.", "Asha is Meenu’s younger sister. She marries Alok, a young man from Delhi.", "What is Alok’s job?", "He is an engineer."],
+      ["n57", "नया रास्ता", "n25", 15, "Not explaining what “पराया धन” means.", "Explain the saying: parents bring up a daughter with love, but one day she has to leave for her husband’s home.", "What does Meenu decide when she sees her mother cry after the wedding?", "That she will never marry and will always stay with her mother."],
+      ["n58", "नया रास्ता", "n25", 16, "Not saying who धनीमल is, or why he comes to Amit’s house.", "He is a rich man from Meerut. He wants his daughter Sarita to marry Amit, the son of Mayaram.", "What does धनीमल bring with him?", "A box of apples."],
+      ["n59", "नया रास्ता", "n25", 16, "Writing that Amit is angry, but not why.", "He feels that धनीमल wants to win everyone with money. Amit likes Meenu, and he does not want to sell himself.", "What does Amit do when he hears धनीमल’s answer about the fruit?", "He gets up and goes out."],
+      ["n60", "नया रास्ता", "n26", 14, "Leaving out dowry when you say why Amit’s parents like the match with Sarita.", "Say that they were greedy for the five lakh rupees that धनीमल would give.", "Does Amit like the match too?", "No. He thinks of Meenu."],
+      ["n61", "नया रास्ता", "n26", 15, "Writing that Meenu goes to the market to meet Amit, or leaving out his accident.", "She goes to the hospital. The brakes of his car had failed, and it had hit a tree.", "What news about Meenu makes Amit happy there?", "She passed law in the first division and now works as a lawyer in Meerut."],
+      ["n62", "नया रास्ता", "n18", 12, "Telling the story when the question asks for the aim of the novel.", "Write the aim: a woman is not weak, and education helps her stand on her own feet. The novel also speaks against dowry.", "What does Meenu become, to prove this?", "A lawyer."],
+      ["n63", "नया रास्ता", "n26", 16, "Not writing where Meenu was coming from, or why she was late.", "She was at Neelima’s house. She looked at clothes and saris, and then Neelima did not let her go without dinner.", "Who brings Meenu home that night?", "Ashok, Neelima’s brother."],
+      ["n64", "नया रास्ता", "n18", 11, "Calling Deepak Amit’s friend, or saying that the card is for Amit’s wedding.", "Deepak is the son of Amit’s mother’s brother. The card is for Deepak’s own wedding.", "Who is older, Amit or Deepak?", "Amit. That is why his mother is sad that he is still not married."],
+      ["n65", "नया रास्ता", "n25", 0, "Answering from all three Hindi books. Students lost ten marks because the third book did not count.", "Answer only from the two books you have studied, with at least one question from each.", "Your two books are साहित्य सागर and नया रास्ता. Can you answer a question from एकांकी संचय?", "No. It would get no marks."]
     ],
     "Economics": [
       ["k01", "Factors of Production", "k26", 1, "Not explaining why labour is called perishable.", "Say that work which is not done today is lost. A worker cannot store it and sell it tomorrow.", "A tailor does not work on Monday. Can that day’s labour be sold on Tuesday?", "No. It is lost."],
@@ -611,13 +630,13 @@ window.TC = (function () {
   }
 
   var P = function (h, t) { return '<p><b class="tcl">' + h + "</b>" + esc(t) + "</p>"; };
-  var from = function (x) { return '<p class="mu tcs">' + (x.y ? "From the examiners’ report on the " + esc(x.y + (x.r ? " " + x.r : "")) + " exam, Question " + (+x.n) : "We wrote this one ourselves. It is not from a CISCE report.") + "</p>"; };
+  var from = function (x) { return '<p class="mu tcs">' + (x.y ? "From the examiners’ report on the " + esc(x.y + (x.r ? " " + x.r : "")) + " exam" + (x.n ? ", Question " + (+x.n) : "") : "We wrote this one ourselves. It is not from a CISCE report.") + "</p>"; };
   function face(x) {
     return P(x.y ? "What goes wrong" : "What can go wrong", x.w) + P("Do this instead", x.d) + P("Quick check", x.q) + "<details><summary>Show the answer</summary><p>" + esc(x.a) + "</p></details>" + from(x);
   }
   var bar = function (n, of) { return '<div class="bar"><i style="width:' + Math.round(n / of * 100) + '%"></i></div>'; };
   function show(h) { osOff(); box().innerHTML = h; $("p-q").classList.add("tcn"); }
-  function top(b) { scrollTo(0, 0); var f = (b || box()).querySelector("[tabindex='-1']"); if (f) f.focus({ preventScroll: true }); }
+  function top(b) { scrollTo({ top: 0, behavior: "instant" }); var f = (b || box()).querySelector("[tabindex='-1']"); if (f) f.focus({ preventScroll: true }); }
 
   /* before a paper: one card at a time. Skip is always there, and the paper is already waiting underneath. */
   function pre(s, chs, made, fix) {

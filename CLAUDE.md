@@ -13,6 +13,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - Check my answer keeps an answer, an English essay and a Hindi essay apart (`CKD`, `CKE`). The English and Hindi essays have a prompt each (`ckEP`, `ckHP`).
 - The username is only a name online: students sign in with their email. `CL.rename` asks the database function in `docs/change_username.sql`. On a device-only account it is also the sign-in name and part of every key, so `reLocal` moves the keys in `UKS`. A new `icse_…:<user>` key must go in `UKS` and in `wipe` too.
 - A chapter’s name is the key of a student’s work. To rename one in `SYL`, move the old work too, as `hindiN` does, and change it in `traps.js`.
+- A new chapter in `SYL` reaches students who already have a list only through `SYN` in `index.html` (`newCh`). It adds the chapter once and notes that in `S.syA`, so a deleted chapter stays deleted.
 - AI tools use the student's own key, straight from their browser. The site never holds a key.
 
 ## Rules
