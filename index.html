@@ -977,8 +977,15 @@ summary.mu{font-size:14px}summary{cursor:pointer}
   <div class="sr" id="aik"><div><b>Free AI key</b><p class="mu" id="aist"></p></div><button data-ic="key" onclick="keyOpen()">My AI key</button></div>
   <div class="sr"><div><b>Delete my data</b><p class="mu">Removes everything you saved here. This can’t be undone.</p></div><button class="hold" id="wipeB" data-ic="trash">Hold to delete my data</button></div></div></section>
 <div id="adbox" class="noprint"></div></main><footer class="mu noprint" style="text-align:center;padding:16px 10px 30px;font-size:12px">Free study aid · not affiliated with CISCE · <a href="about.html">About</a> · <a href="guides/">Guides</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/icse.pro/" target="_blank" rel="noopener noreferrer">Instagram</a><span id="cte"></span></footer>
-<script src="cloud.js?v=4"></script><script src="md.js?v=2"></script><script src="figs.js"></script><script src="learn.js?v=1"></script><script src="qgen.js?v=9"></script><script src="ask.js?v=13"></script>
+<script>/* The site needs the files below. If one cannot load, or the site has not started after 12 seconds, this says so instead of leaving a page that does not work. ask.js is not needed: without it only Ask is missing */
+(function(){var ok=0,bad=0,d=null;function say(){if(d)return;d=document.createElement("div");d.id="nst";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","nsh");d.setAttribute("aria-describedby","nsp");d.style.cssText="position:fixed;inset:0;background:var(--bg);z-index:100000;display:grid;place-items:center;padding:14px";
+ d.innerHTML='<div class="pbox" style="padding:20px;width:min(420px,94vw)"><h2 id="nsh">ICSE Pro did not load fully</h2><p id="nsp" style="margin:8px 0 16px">Check your internet, then try again. Your saved work is safe.</p><button class="p" id="nsb" style="min-height:44px">Try again</button></div>';
+ var b=d.querySelector("button");b.onclick=function(){location.reload()};d.onkeydown=function(e){if(e.key=="Tab"){e.preventDefault();b.focus()}};document.body.appendChild(d);b.focus()}
+ window.noStart=function(){bad=1;say()};window.started=function(){if(bad)return;ok=1;if(d)d.remove();d=null};window.canStart=function(){if(!bad&&!(window.CL&&window.MD&&window.MDF&&window.LN&&window.QGEN))noStart();return !bad};
+ setTimeout(function(){if(!ok)say()},12000);addEventListener("load",function(){if(!ok)say()})})()</script>
+<script src="cloud.js?v=4" onerror="noStart()"></script><script src="md.js?v=2" onerror="noStart()"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=9" onerror="noStart()"></script><script src="ask.js?v=13"></script>
 <script>
+if(!canStart())throw new Error("ICSE Pro: a file did not load");
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);
 const COL=["#e4572e","#17a398","#4c9a3e","#3a7ca5","#9b5de5","#d6409f","#0087c8","#a8693b","#d98324","#d62839","#2a9d8f","#8d6a9f","#b5838d"];
 const DIF=[["Easy","🟢","#4c9a3e"],["Moderate","🟡","#c9a227"],["Difficult","🟠","#d98324"],["Boss level","🔥","#d62839"]];
@@ -1525,6 +1532,7 @@ function dpOpen(){let o=null;try{o=JSON.parse(localStorage.getItem("icse_dpo"));
 addEventListener("keydown",e=>{if(!$("boot")||$("bc").hidden||/INPUT/.test(e.target.tagName))return;if(e.key=="1")authForm("in");else if(e.key=="2")authForm("up")});
 /* k holds other words that should find the same thing, such as what a tool used to be called */
 const CM=PG.map(([k])=>({l:"open "+pgN(k).toLowerCase(),k:OLDN[k]||"",f:()=>go(k)})).concat([{l:"start a 25-minute study timer",k:"timer start 25 min focus",f:()=>{go("timer");if(!T.run)tStart()}},{l:"plan my day",k:"planner generate my day time tired",f:()=>planAsk()},{l:"colours and background",k:"theme toggle amber / green theme studio (colours) background settings dark light",f:()=>window.theme()},{l:"open all chapters in the checklist",k:"checklist expand all",f:()=>{go("list");openAll(1)}},{l:"check an english essay",k:"check my essay composition english language story marks photos",f:()=>ckTab("e",1)},{l:"check a hindi essay",k:"check my hindi essay nibandh composition hindi writing marks photos निबंध",f:()=>ckTab("h",1)},{l:"check a letter, notice or email",k:"check my letter email format formal informal application english writing",f:()=>ckTab("f",1)},{l:"save now",k:"sync save now",f:()=>{push();toast(CLU||DB?"Saving…":"Saved on this device")}}],SUBS.map((s,i)=>({l:"subject "+s.toLowerCase(),f:()=>{flt=i;go("list");render()}})));
+if(!window.ASK)window.ASK={on:l=>({draw(){l.innerHTML='<p class="mu" style="padding:12px">Ask could not load. Check your internet, then open this page again.</p>'}})};
 const PAU=ASK.on($("pl"),$("pi"),()=>palette(false));
 function palette(v){$("pal").hidden=!v;if(v){$("pi").value="";PAU.draw("");$("pi").focus()}}
 $("pal").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();palette(false);$("sbt").focus()}});
@@ -2154,7 +2162,7 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1
 let hn=0;const _go2=go;go=p=>{if(p=="adm"&&!ADM)p="home";if(p=="ml")MLP="m";_go2(p);if(location.hash.slice(1)!=p){hn=1;location.hash=p}};
 addEventListener("hashchange",()=>{if(hn){hn=0;return}const h=location.hash.slice(1);if(h=="adm"&&!ADM){history.replaceState(null,"","#home");_go2("home");return}if(PG.some(x=>x[0]==h))_go2(h)});
 const H0=location.hash.slice(1);
-applySubs();adInit();render();go("home");initDB();bootInit();aria();if(PG.some(x=>x[0]==H0))go(H0);if(!$("boot")){dpOpen();if(USER)tLoad()}
+applySubs();adInit();render();go("home");initDB();bootInit();aria();if(PG.some(x=>x[0]==H0))go(H0);if(!$("boot")){dpOpen();if(USER)tLoad()}started();
 if(CL.rec)setTimeout(()=>{const b=$("boot");if(b)b.remove();recDlg()},300);else if(CL.conf)setTimeout(confirmEnter,300);else if(CL.recErr)setTimeout(()=>toast("That email link has expired or was already used. Try “Sign in”, or use “Forgot password?” to get a new link."),800);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CLU&&Date.now()-lastPull>60000)cloudInit()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&pt){clearTimeout(pt);pt=null;push()}});
 </script><script id="v3js">
