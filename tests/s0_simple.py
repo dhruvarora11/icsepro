@@ -83,7 +83,7 @@ def names(p,out,w,h):
     if w>700:
         g.evaluate('go("home")'); r=[]
         for n in '234561': g.keyboard.press(n); g.wait_for_timeout(150); r.append(g.evaluate('cur'))
-        ck('number keys open the same pages as before',r==['list','plan','timer','q','a','home'],r)
+        ck('number keys do nothing: they were too easy to press by accident',r==['home']*6,r)
         g.evaluate('go("home")'); g.keyboard.press('Tab'); seen=set()
         for _ in range(26): seen.add(g.evaluate('(document.activeElement.innerText||document.activeElement.ariaLabel||"").trim().split("\\n")[0]')); g.keyboard.press('Tab')
         ck('Home works with the Tab key',{'More','Account','Make my first paper','Plan my day','See my progress'}<=seen,sorted(seen))
