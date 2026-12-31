@@ -1,8 +1,8 @@
-"""Makes the photos that t7 and s14 choose in Check my answer. They are too big to keep on GitHub, so a fresh copy of the project does not have them.
-run.py calls make() before any test starts. Needs Pillow and numpy."""
-import io, os
+"""The photos that some tests hand in. They are drawn here instead of being kept in git, because two of them are 4 MB each.
+run.py calls make() before any test starts, so no test depends on another one having run first."""
+import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = ('big_rot.jpg', 'big.jpg', 'small.png')
+NAMES = ('small.png', 'big.jpg', 'big_rot.jpg')
 
 
 def noisy(rng, w, h):
@@ -22,21 +22,24 @@ def noisy(rng, w, h):
     return Image.fromarray((np.asarray(im).astype(np.float32) + rng.normal(0, 4, (h, w, 3))).clip(0, 255).astype(np.uint8))
 
 
-def make():
-    """makes the photos if one is missing"""
-    if all(os.path.exists(os.path.join(HERE, n)) for n in NAMES): return
-    import numpy as np
-    from PIL import Image
+def make(here=HERE):
+    """draw the ones that are missing. Each is written under another name first, so a run that was stopped never leaves half a picture"""
+    want = [n for n in NAMES if not os.path.exists(os.path.join(here, n))]
+    if not want: return
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        raise SystemExit('The tests need three Python packages: python -m pip install -r tests/requirements.txt')
     rng = np.random.default_rng(1)
-    def keep(name, im, kind, **k):  # in one step, so that nothing can read half a photo
-        f = io.BytesIO(); im.save(f, kind, **k); part = os.path.join(HERE, f'{name}.{os.getpid()}.part')
-        with open(part, 'wb') as o: o.write(f.getvalue())
-        os.replace(part, os.path.join(HERE, name))
-    # a big landscape phone photo with EXIF orientation 6 (needs a 90-degree turn), a big plain one, and a small one (sent as it is)
-    im = noisy(rng, 4000, 3000); ex = im.getexif(); ex[0x0112] = 6; keep('big_rot.jpg', im, 'JPEG', quality=95, exif=ex)
-    keep('big.jpg', noisy(rng, 4000, 3000), 'JPEG', quality=95)
-    keep('small.png', Image.new('RGB', (600, 400), (250, 250, 250)), 'PNG')
+    for n in want:
+        p = os.path.join(here, n); t = os.path.join(here, 'new-' + n)
+        if n == 'small.png': Image.new('RGB', (600, 400), (250, 250, 250)).save(t)
+        else:
+            im = noisy(rng, 4000, 3000); ex = im.getexif()
+            if n == 'big_rot.jpg': ex[0x0112] = 6  # a phone photo that needs a quarter turn
+            im.save(t, quality=95, exif=ex)
+        os.replace(t, p)
 
 
-if __name__ == '__main__':
-    make()
+if __name__ == '__main__': make()

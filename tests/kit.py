@@ -16,9 +16,29 @@ def day(n):
     """n days from today in India, as JavaScript"""
     return f'''new Date(Date.now()+198e5+{n}*864e5).toISOString().slice(0,10)'''
 
+# A fixed sleep is too short on a busy computer. This waits until the page itself is at rest, however long that takes there:
+# the time asked for has passed by the page's own clock (so every timer the app set before it has run), no file is still on its way,
+# no animation with an end is still moving, and two frames have been drawn. What never ends (a request nobody answers) stops holding it up after 6 seconds.
+REST='''async n=>{await new Promise(r=>setTimeout(r,n));const t=performance.now(),busy=()=>document.readyState!="complete"||document.getAnimations().some(a=>a.playState=="running"&&a.effect&&isFinite(a.effect.getComputedTiming().endTime));
+ while(busy()&&performance.now()-t<6000)await new Promise(r=>setTimeout(r,30));await new Promise(r=>{const e=setTimeout(r,300);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(e);r()}))})}'''
+def rest(g):
+    """gives this page the wait above under the old name, g.wait_for_timeout"""
+    old=g.wait_for_timeout; out=set()
+    g.on('request',lambda r:out.add(r)); g.on('requestfinished',lambda r:out.discard(r)); g.on('requestfailed',lambda r:out.discard(r))
+    def wait(ms):
+        for k in range(3):
+            try: g.evaluate(REST,ms); break
+            except Exception as e:  # the page was opened again meanwhile: wait on the new one
+                if 'context was destroyed' not in str(e) and 'navigat' not in str(e): raise
+        for k in range(120):
+            if not out: break
+            old(50)
+        else: out.clear()
+    g.wait_for_timeout=wait
+
 def ctx(p,w,h,out,theme=None,challenges=None):
     b=p.chromium.launch(executable_path=CH,args=['--no-sandbox','--host-resolver-rules=MAP *.supabase.co ~NOTFOUND, MAP *.googleapis.com ~NOTFOUND'])
-    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(12000); g.set_default_navigation_timeout(30000)
+    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<700,is_mobile=w<700,accept_downloads=True); g=c.new_page(); er=[]; g.set_default_timeout(30000); g.set_default_navigation_timeout(60000); rest(g)
     g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append('console: '+m.text) if m.type=='error' else None)
     def handle(route,req):
         if req.method=='OPTIONS': return route.fulfill(status=204,headers=CORS)
@@ -81,6 +101,7 @@ def fakeai(g,answer):
 
 def main(jobs,many=4):
     """run each job in its own browser, a few at a time, and print what passed"""
+    many=min(many,int(os.environ.get('ICSE_MANY') or 4))
     def run(j):
         f,a=j; R=[]
         with sync_playwright() as p:

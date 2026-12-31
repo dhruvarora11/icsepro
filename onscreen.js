@@ -120,7 +120,8 @@
       for (var i = 0; i <= p.m; i++) h += '<button class="' + (a.m === i ? "on" : "") + '" aria-pressed="' + (a.m === i) + '" data-m="' + i + '"' + (R.e ? " disabled" : "") + ">" + i + "</button>";
       h += "</div>" + (a.m >= 0 && a.m < p.m && !R.e ? reasons("osr", a.r, "Why did you lose marks?") : "") + "</div>" + foot(next, back());
     }
-    box.innerHTML = h + "</div>";
+    if (did || a.s) h += '<p class="osw"><button class="g" id="osw" aria-expanded="false">Something wrong?</button></p>';
+    box.innerHTML = h + "</div>"; if ($("osw")) $("osw").onclick = function () { rpt(this, P.link, [s.i, s.j]); };
     box.querySelectorAll('input[name="oso"]').forEach(function (e) { e.onchange = function () { sel = +e.value; say(""); }; });
     var r = $("osr"); if (r) r.onchange = function () { if (r.value !== "") { R.a[s.k].r = +r.value; say(""); keep(); } };
     box.querySelectorAll(".osg button").forEach(function (b) { b.onclick = function () { var m = +b.dataset.m, x = R.a[s.k]; x.m = m; if (m == p.m) delete x.r; keep(); draw(); var e = box.querySelector('.osg button[data-m="' + m + '"]'); if (e) e.focus({ preventScroll: true }); $("osn").scrollIntoView({ block: "nearest" }); }; });
@@ -261,7 +262,7 @@
   async function open(link) {
     var sub = QGEN.linkSub(link), r; if (!sub || !(await QGEN.load(sub))) return false; r = QGEN.openLink(link); if (!r || !r.same || !r.qs) return false;
     P = { id: idOf(link), link: link, sub: sub, title: r.title, marks: r.marks, qs: r.qs, pick: r.pick, mode: r.mode };
-    var q = $("qo"); if (q.dataset.link != link) { q.classList.remove("mu"); q.dataset.raw = r.paper; q.dataset.src = "qgen"; q.dataset.key = r.key; q.dataset.link = link; q.innerHTML = fmt(r.paper); $("qko").style.display = "none"; }
+    var q = $("qo"); if (q.dataset.link != link) { q.classList.remove("mu"); qSh(""); q.dataset.raw = r.paper; q.dataset.src = "qgen"; q.dataset.key = r.key; q.dataset.link = link; q.innerHTML = fmt(r.paper); $("qko").style.display = "none"; }
     R = clean(all()[P.id], link); if (link == FXL) R.fx = 1; if (R.e) R.at = -1; VW = "q"; go("q"); $("p-q").classList.add("osn"); if (isMock() && !R.x && !R.pk && !Object.keys(R.a).length) { intro(1); return true; } keep(); draw(1); return true;
   }
   window.ONS = { open: open, close: close, steps: function () { return P && R ? steps() : []; }, state: function () { return { p: P, r: R, t: P && R ? sums() : null }; } };

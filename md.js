@@ -43,6 +43,8 @@ function texHTML(tex,disp){
   var k=(disp?"D":"I")+tex;if(mcache[k])return mcache[k];
   if(!KX)return null;
   try{
+    /* C_4H_10 in a chemical formula: LaTeX would lower only the first digit */
+    tex=tex.replace(/\\mathrm\{((?:[^{}]|\{[^{}]*\})*)\}/g,function(z){return z.replace(/_(\d{2,})/g,"_{$1}")});
     var h=KX.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:"ignore",trust:false,maxExpand:1000,maxSize:50,
       macros:{"\\degree":"^\\circ","\\R":"\\mathbb{R}","\\N":"\\mathbb{N}","\\Z":"\\mathbb{Z}","\\Q":"\\mathbb{Q}"}});
     if(Object.keys(mcache).length>800)mcache={};

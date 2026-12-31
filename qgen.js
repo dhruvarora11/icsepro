@@ -95,6 +95,11 @@ function mkLink(sub,M,k,code0,ms,chaps,g,res){var C=codesOf(sub),mock=isMock(M),
   for(i=0;i<g.length;i++){p=g[i][1].parts;if(p.length>61)return"";s+=enc(g[i][0],1)+enc(p.length,1);for(j=0;j<p.length;j++){if(p[j].t>61)return"";s+=C.of[mkey(p[j])]+enc(p[j].t,1)}}
   s+=sumOf(res);o=openLink(s);return o&&o.same?s:""}/* a link is offered only if opening it really gives this same paper */
 function linkSub(s){return/^1[PMC][qptabf][0-9A-Za-z]{16,1200}$/.test(s||"")?LS[s[1]]:null}
+/* corrections: a link also carries a check of the paper and key it was made from, so a corrected answer would make every older link look altered.
+   So a maker that was corrected gives its former answer in old (and in rev the revision that corrected it, 1 if left out), and a pattern its former time in was.
+   openLink tries today's words first and then the former ones. The former words are only for that check and are never shown. Raise REV for the next round of corrections. */
+var REV=1;
+function aOf(p,v){if(v!=null&&v<(p.rev||1)&&p.old!=null)return p.old;return p.a+((v==null||v>=1)&&p.fair&&p.fair.length?". Also right: "+p.fair.map(function(i){return"("+alp(i)+")"}).join(", "):"")}
 /* the paper behind a link, or null if the link is damaged. The subject file must be loaded first. */
 function openLink(s){var sub=linkSub(s);if(!sub||!DB[sub])return null;
   try{var M=s[2],k=dec(s.slice(3,5)),code0=s.slice(5,9),ms=s.slice(9,15),nc=dec(s[15]),i=16,end=s.length-3,mock=isMock(M),names=Object.keys(DB[sub]),C=codesOf(sub),by=C.by,chaps=[],g=[],j,n;
@@ -102,14 +107,16 @@ function openLink(s){var sub=linkSub(s);if(!sub||!DB[sub])return null;
     while(i<end){var sec=dec(s[i]),q={kind:"mix",m:0,parts:[]};n=dec(s[i+1]);i+=2;if(!n||i+n*4>end)return null;
       for(j=0;j<n;j++,i+=4){var it=by[s.substr(i,3)];if(!it)return null;var p=realize(it,partRng(ms,it.chap+it.type+it.id,dec(s[i+3])));q.parts.push(p);q.m+=p.m}
       g.push([sec,q])}
-    var pat=PAT[SUBPAT[sub]||"sci"],h=headOf(M,k,chaps,pat),blocks=[],keys=[],marks=h.marks,x=0;
+    var pat=PAT[SUBPAT[sub]||"sci"],now,same,v;
+    function make(v){var h=headOf(M,k,chaps,pat,v),blocks=[],keys=[],marks=h.marks,x=0;
     if(mock){if(g.length!=(M!="b"?pat.A.length:0)+(M!="a"?pat.B.n:0))return null;
-      if(M!="b"){blocks.push(SA[0]);keys.push(SA[1]);pat.A.forEach(function(a){var q=g[x++][1];q.n=a.q;q.kind=a.kind;blocks.push(qTxt(q));keys.push(kTxt(q))})}
-      if(M!="a"){blocks.push(SB(pat));keys.push("**SECTION B**");for(j=0;j<pat.B.n;j++){var q2=g[x++][1];q2.n=pat.B.first+j;blocks.push(qTxt(q2));keys.push(kTxt(q2))}}
-    }else if(M=="q"){if(g.length!=1)return null;marks=g[0][1].m;flat(g[0][1].parts,blocks,keys)}
-    else{if(!g.length||g.length>3)return null;g.forEach(function(e,y){var t=PT[e[0]],q=e[1];q.n=y+1;q.kind=e[0]?"mix":"obj";blocks.push("**"+t+" ("+q.m+" Marks)**");keys.push("**"+t.split(":")[0]+"**");blocks.push(qTxt(q));keys.push(kTxt(q))})}
-    var res=pack(h.title,sub,h.tmin,marks,h.note,blocks,keys,code0);
-    return{ok:true,same:sumOf(res)==s.slice(-3),sub:sub,mode:M,paper:res.paper,key:res.key,title:h.title,marks:marks,chaps:mock?[]:chaps,set:code0,link:s,qs:shape(M,g,pat),pick:pickN(M,pat)}
+      if(M!="b"){blocks.push(SA[0]);keys.push(SA[1]);pat.A.forEach(function(a){var q=g[x++][1];q.n=a.q;q.kind=a.kind;blocks.push(qTxt(q));keys.push(kTxt(q,v))})}
+      if(M!="a"){blocks.push(SB(pat));keys.push("**SECTION B**");for(j=0;j<pat.B.n;j++){var q2=g[x++][1];q2.n=pat.B.first+j;blocks.push(qTxt(q2));keys.push(kTxt(q2,v))}}
+    }else if(M=="q"){if(g.length!=1)return null;marks=g[0][1].m;flat(g[0][1].parts,blocks,keys,v)}
+    else{if(!g.length||g.length>3)return null;g.forEach(function(e,y){var t=PT[e[0]],q=e[1];q.n=y+1;q.kind=e[0]?"mix":"obj";blocks.push("**"+t+" ("+q.m+" Marks)**");keys.push("**"+t.split(":")[0]+"**");blocks.push(qTxt(q));keys.push(kTxt(q,v))})}
+    var res=pack(h.title,sub,h.tmin,marks,h.note,blocks,keys,code0);return{paper:res.paper,key:res.key,title:h.title,marks:marks}}
+    now=make();if(!now)return null;same=sumOf(now)==s.slice(-3);for(v=REV-1;v>=0&&!same;v--)same=sumOf(make(v))==s.slice(-3);
+    return{ok:true,same:same,sub:sub,mode:M,paper:now.paper,key:now.key,title:now.title,marks:now.marks,chaps:mock?[]:chaps,set:code0,link:s,qs:shape(M,g,pat),pick:pickN(M,pat)}
   }catch(e){return null}}
 
 /* ---------- picking questions ---------- */
@@ -118,10 +125,10 @@ function alp(n){return String.fromCharCode(97+n)}
 /* tidy maths text: sign clashes, a lone coefficient 1, a trailing +0, an exponent of 1 (only inside $...$, so tables are untouched) */
 function tidyM(s){return s.replace(/\^\{1\}(?![\d])/g,"").replace(/\-\-/g,"+").replace(/\+\-|\-\+/g,"-").replace(/(^|[^\w.{\\^])1([a-zA-Z])(?![a-zA-Z])/g,"$1$2").replace(/([+\-])0(?![\d.])(?=\s*(?:=|\)|$))/g,"")}
 function tidy(s){return typeof s=="string"?s.replace(/\$([^$]+)\$/g,function(m,i){return"$"+tidyM(i)+"$"}):s}
-function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catch(e){if(k==199)throw e}}var y=o.y&&o.w?o.w.map(function(t){return Object.prototype.hasOwnProperty.call(o.y,t)?o.y[t]:""}):[];o.q=tidy(o.q);o.a=tidy(o.a);o.x=tidy(o.x);if(o.w)o.w=o.w.map(tidy);
-  var res={id:it.id,type:it.type,m:it.m,chap:it.chap,q:o.q,x:o.x||"",a:o.a};
+function realize(it,r){var o,k;for(k=0;k<200;k++){try{o=it.fn(mkU(r));break}catch(e){if(k==199)throw e}}var y=o.y&&o.w?o.w.map(function(t){return Object.prototype.hasOwnProperty.call(o.y,t)?o.y[t]:""}):[];o.q=tidy(o.q);o.a=tidy(o.a);if(o.old!=null)o.old=tidy(o.old);o.x=tidy(o.x);if(o.w)o.w=o.w.map(tidy);
+  var res={id:it.id,type:it.type,m:it.m,chap:it.chap,q:o.q,x:o.x||"",a:o.a};if(o.old!=null){res.old=o.old;res.rev=o.rev}
   if(it.type=="mcq"){var all=[o.a].concat(o.w||[]),tail=[],body=[],sn={};all.forEach(function(z){sn[z]=1});if(Object.keys(sn).length<4)throw new Error("dup");all.forEach(function(t,i){(/^(All of these|None of these|Both )/.test(t)?tail:body).push([t,i==0,i?y[i-1]||"":"",o.fair&&i?o.fair.indexOf(t)>=0:false])});
-    var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a;
+    var sh=r.shuf(body).concat(tail),k=sh.findIndex(function(z){return z[1]});res.opts=sh.map(function(z){return z[0]});res.ai=k;res.a="("+alp(k)+") "+o.a;if(o.old!=null)res.old="("+alp(k)+") "+o.old;
     /* why[i]: what goes wrong if choice i is picked ("" when the code does not know). fair: other choices that are also right */
     res.why=sh.map(function(z){return z[2]});res.fair=[];sh.forEach(function(z,i){if(z[3])res.fair.push(i)})}
   return res}
@@ -130,14 +137,15 @@ function wt(it,ctx){var w=[1,.5,.18,.07][Math.min(3,Math.abs(it.d-ctx.d))];w*=re
 function skel(rr){return rr.type+"|"+String(rr.q).replace(/\$[^$]*\$/g," ").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,6).join(" ")}
 var CW={};/* sub -> {chapter: weight} */
 var GCAP={};/* sub -> {group: most questions of that group in one paper} */
-/* a JavaScript glitch in the text (formulae such as NaNO3 are not glitches, so chemical formulae are ignored) */
-function glitch(rr){var s=(rr.q+" "+rr.a+" "+rr.x+" "+(rr.opts||[]).join(" ")).replace(/\\mathrm\{[^}]*\}/g,"");return /NaN|undefined|Infinity|\[object/.test(s)}
+/* a question that must not go into a new paper: a JavaScript glitch in the text (formulae such as NaNO3 are not glitches, so chemical formulae are ignored),
+   a number that was not rounded (3.5999999999999996), or an equation 0x = 0, which every x satisfies. Older links do not ask, so they still open as they were. */
+function glitch(rr){var s=(rr.q+" "+rr.a+" "+rr.x+" "+(rr.opts||[]).join(" ")).replace(/\\mathrm\{[^}]*\}/g,"");return /NaN|undefined|Infinity|\[object|\d\.\d*?(?:0{6,}|9{6,})\d|\$0x=/.test(s)}
 /* make one brand-new question of the wanted kind. Returns null only if every maker for it is used up. */
 function draw(ctx,o){/* o: chaps[], types[], m */
   var cap,c,i,j,ch,list;
   for(cap=1;cap<=(ctx.cap||4);cap++){
     c=[];
-    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;
+    for(i=0;i<o.chaps.length;i++){ch=o.chaps[i];list=(DB[ctx.sub]||{})[ch]||[];for(j=0;j<list.length;j++){var it=list[j];if(it.gone)continue;if(o.m!=null&&it.m!=o.m)continue;if(o.types.indexOf(it.type)<0)continue;if(ctx.noL&&it.type=="l")continue;if((ctx.used[it.id]||0)>=cap)continue;if(ctx.dead[it.id])continue;
         if(it.fb&&(ctx.lvl==0||(o.chaps.length==1&&ctx.lvl<3)))continue;if(it.g&&ctx.gl&&ctx.gl[it.g]!=null&&(ctx.gn[it.g]||0)>=ctx.gl[it.g])continue;c.push(it)}}
     while(c.length){
       var ws=c.map(function(it){return wt(it,ctx)}),tot=ws.reduce(function(a,b){return a+b},0),x=ctx.r.f()*tot,k;
@@ -152,7 +160,7 @@ function draw(ctx,o){/* o: chaps[], types[], m */
       ctx.dead[pick.id]=1;c.splice(k,1)}
   }
   return null}
-function marksAvail(ctx,chaps,types){var out={};chaps.forEach(function(ch){((DB[ctx.sub]||{})[ch]||[]).forEach(function(it){if(types.indexOf(it.type)>=0)out[it.m]=(out[it.m]||0)+1})});return out}
+function marksAvail(ctx,chaps,types){var out={};chaps.forEach(function(ch){((DB[ctx.sub]||{})[ch]||[]).forEach(function(it){if(!it.gone&&types.indexOf(it.type)>=0)out[it.m]=(out[it.m]||0)+1})});return out}
 /* split a mark total into part sizes using only sizes we have questions for */
 function compose(total,allowed,r){var al=allowed.filter(function(x){return x<=total}).sort(function(a,b){return a-b});if(!al.length)return[total];
   var t,out,rem,tries,opts;for(tries=0;tries<60;tries++){rem=total;out=[];while(rem>0){opts=al.filter(function(x){return x<=rem&&(rem-x==0||rem-x>=al[0])});if(!opts.length){out=null;break}var m=r.pick(opts);out.push(m);rem-=m}if(out)return out}
@@ -161,7 +169,7 @@ function compose(total,allowed,r){var al=allowed.filter(function(x){return x<=to
 /* ---------- paper patterns ---------- */
 var PAT={
  sci:{title:"Theory paper",marks:80,min:120,A:[{q:1,m:15,kind:"obj"},{q:2,m:10,kind:"mix"},{q:3,m:15,kind:"mix"}],B:{first:4,n:6,m:10,any:4}},
- maths:{title:"Mathematics paper",marks:80,min:150,A:[{q:1,m:15,kind:"mcq"},{q:2,m:10,kind:"mix"},{q:3,m:10,kind:"mix"},{q:4,m:5,kind:"mix"}],B:{first:5,n:7,m:10,any:4}}
+ maths:{title:"Mathematics paper",marks:80,min:180,was:150,A:[{q:1,m:15,kind:"mcq"},{q:2,m:10,kind:"mix"},{q:3,m:10,kind:"mix"},{q:4,m:5,kind:"mix"}],B:{first:5,n:7,m:10,any:4}}
 };
 var SUBPAT={"Physics":"sci","Chemistry":"sci","Biology":"sci","Mathematics":"maths"};
 function fmtMin(n){n=Math.max(5,Math.round(n/5)*5);var h=Math.floor(n/60),m=n%60;return(h?h+(h>1?" hours":" hour"):"")+(h&&m?" ":"")+(m?m+" minutes":"")}
@@ -193,8 +201,8 @@ function partTxt(p,lab,showM){var s=lab+" "+p.q+(showM?" ["+p.m+"]":""),o="";
 function qTxt(q,sty){var all1=q.parts.every(function(p){return p.m==1}),h="**Question "+q.n+"** ["+q.m+"]";
   if(q.kind=="mcq")h+="  *(Choose the correct answer for each part.)*";else if(q.kind=="obj")h+="  *(Answer all parts. Each part carries 1 mark.)*";
   var lines=[h];q.parts.forEach(function(p,i){lines.push(partTxt(p,"("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")",!all1))});return lines.join("\n")}
-function kTxt(q){var lines=["**Question "+q.n+"**"],all1=q.parts.every(function(p){return p.m==1});
-  q.parts.forEach(function(p,i){var lab="("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")";lines.push(lab+" "+p.a+(all1?"":" ["+p.m+"]"))});return lines.join("\n")}
+function kTxt(q,v){var lines=["**Question "+q.n+"**"],all1=q.parts.every(function(p){return p.m==1});
+  q.parts.forEach(function(p,i){var lab="("+(q.kind=="obj"||q.kind=="mcq"?rom(i):alp(i))+")";lines.push(lab+" "+aOf(p,v)+(all1?"":" ["+p.m+"]"))});return lines.join("\n")}
 function pack(title,sub,tmin,marks,note,blocks,keyBlocks,code0,extraKey){
   var head=["# ICSE Class 10 · "+sub,"**"+title+"** · Set "+code0,"**Suggested time:** "+tmin+"   **Maximum marks:** "+marks,"_"+note+"_","---"].join("\n");
   var paper=head+"\n"+blocks.join("\n\n");
@@ -204,12 +212,12 @@ function pack(title,sub,tmin,marks,note,blocks,keyBlocks,code0,extraKey){
 /* title, time and note of a paper (shared by new papers and papers opened from a link). M: q questions | p paper | t test | a, b, f mocks */
 var SA=["**SECTION A (40 Marks)**","**SECTION A**"],PT=["PART A: Objective and very short answers","PART B: Short answers","PART C: Long answers and numericals"];
 function SB(pat){return"**SECTION B (40 Marks)**\n_Attempt any "+pat.B.any+" questions from this section._"}
-function headOf(M,k,chaps,pat){var m;
-  if(isMock(M)){m=(M!="b"?40:0)+(M!="a"?40:0);return{title:M=="f"?"Full mock paper":M=="a"?"Mock · Section A":"Mock · Section B",marks:m,tmin:fmtMin(pat.min*m/pat.marks),
+function headOf(M,k,chaps,pat,v){var m,min=v!=null&&v<1&&pat.was||pat.min;
+  if(isMock(M)){m=(M!="b"?40:0)+(M!="a"?40:0);return{title:M=="f"?"Full mock paper":M=="a"?"Mock · Section A":"Mock · Section B",marks:m,tmin:fmtMin(min*m/pat.marks),
     note:M=="f"?"Section A is compulsory. In Section B attempt any "+pat.B.any+" questions. The marks for each question or part are given in brackets [ ].":M=="a"?"This section is compulsory. Attempt all questions. The marks are given in brackets [ ].":"Attempt any "+pat.B.any+" questions from this section. The marks for each question or part are given in brackets [ ]."}}
   return{title:M=="t"?"Chapter test":M=="q"?"Practice questions":"Practice paper",marks:k,tmin:fmtMin(Math.ceil(k*1.5/5)*5),
     note:M!="q"?"Attempt all questions. The marks for each question or part are given in brackets [ ]. Chapters: "+chaps.join(", ")+".":"Chapters: "+chaps.join(", ")+". The marks for each question are given in brackets [ ]."}}
-function flat(qs,blocks,keys){blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+p.a+" ["+p.m+"]"}).join("\n\n"))}
+function flat(qs,blocks,keys,v){blocks.push(qs.map(function(p,i){return partTxt(p,"**Question "+(i+1)+".**",true)}).join("\n\n"));keys.push(qs.map(function(p,i){return "**Question "+(i+1)+".** "+aOf(p,v)+" ["+p.m+"]"}).join("\n\n"))}
 
 /* the same questions as objects, for answering on the screen. The text of the paper and of the key is made without them.
    qs: [{n, sec, m, kind, parts:[{id, type, m, chap, q, x, a, opts, ai, why, fair}]}]  pick: how many of the "sec B" questions a student attempts (0 = all) */
@@ -364,7 +372,7 @@ function family(sub,chap,id,sp,dn){
 /* ---------- loading subject files on demand ---------- */
 function load(sub){if(DB[sub]&&Object.keys(DB[sub]).length)return Promise.resolve(true);var f=FILES[sub];if(!f)return Promise.resolve(false);
   if(LOADING[sub])return LOADING[sub];
-  LOADING[sub]=window.useJS?useJS(f+"?v=7").then(function(){return !!(DB[sub]&&Object.keys(DB[sub]).length)},function(){delete LOADING[sub];return false}):new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=7";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
+  LOADING[sub]=window.useJS?useJS(f+"?v=8").then(function(){return !!(DB[sub]&&Object.keys(DB[sub]).length)},function(){delete LOADING[sub];return false}):new Promise(function(res){var s=document.createElement("script");s.src=f+"?v=8";s.onload=function(){res(!!(DB[sub]&&Object.keys(DB[sub]).length))};s.onerror=function(){delete LOADING[sub];res(false)};document.head.appendChild(s)});
   return LOADING[sub]}
 
 /* mark makers: fallback (only used when the careful choice runs dry) and groups (most per paper) */
@@ -373,6 +381,6 @@ function tagRe(sub,re,props){Object.keys(DB[sub]||{}).forEach(function(ch){DB[su
 function gcap(sub,o){GCAP[sub]=o}
 function cw(sub,o){CW[sub]=o}
 window.QGEN={why:why,openLink:openLink,linkSub:linkSub,cw:cw,tag:tag,tagRe:tagRe,gcap:gcap,T:T,gen:gen,family:family,rg:rg,build:build,load:load,has:function(s){return!!FILES[s]},subjects:function(){return Object.keys(FILES)},chapters:function(s){return Object.keys(DB[s]||{})},
-  match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,
+  match:matchChaps,setUser:function(u){u=String(u||"x");if(u!==SUSER){SUSER=u;MEM=[];LU=null}},clearSeen:clearSeen,shown:function(){seenLoad();return FPL.length},db:DB,newRng:newRng,mkU:mkU,realize:realize,glitch:glitch,
   count:function(s){var n=0;Object.keys(DB[s]||{}).forEach(function(c){n+=DB[s][c].length});return n}};
 })();

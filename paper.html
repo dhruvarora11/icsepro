@@ -16,16 +16,16 @@ input{font:inherit;min-height:44px;width:92px;padding:8px 12px;border-radius:10p
 .out{line-height:1.7;overflow-wrap:break-word}.md .ln{margin:2px 0}.md .sp{height:.55em}.md .mh{font-weight:700;margin:.7em 0 .2em}.md .h1{font-size:1.35em;text-align:center}.md .h2{font-size:1.2em}.md hr{border:0;border-top:1px solid var(--bd);margin:.7em 0}
 .md .mj.md-d{display:block;text-align:center;margin:.4em 0;overflow-x:auto;overflow-y:hidden}.md .katex{font-size:1.08em}.md code{background:var(--ac2);padding:0 4px;border-radius:4px}
 .md .tw{overflow-x:auto;margin:.5em 0}.md table{border-collapse:collapse;min-width:50%}.md th,.md td{border:1px solid var(--bd);padding:4px 10px;text-align:center}.md th{background:var(--ac2)}
-footer{color:var(--mu);font-size:14px;padding-top:6px;padding-bottom:36px}#say{min-height:22px;margin:10px 0 0}
+footer{color:var(--mu);font-size:14px;padding-top:6px;padding-bottom:36px}#say{min-height:22px;margin:10px 0 0}.rpt{margin:4px 0 0;padding:14px 16px;border:1px solid var(--ln);border-radius:10px;font-size:15px}.rpt label{display:block;margin:0 0 4px;font-weight:500}.rpt select,.rpt textarea{width:100%;margin:0 0 12px}.rpt p{margin:0 0 10px}.rpt .rpd{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rpt a{display:inline-flex;align-items:center;min-height:44px}.rpt .rps:empty{display:none}.rpt .rps{margin:10px 0 0}select,textarea{font:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}#rb{background:none;border-color:transparent;padding-left:0;color:var(--mu)}
 @media print{:root{--bg:#fff;--card:#fff;--tx:#000;--mu:#333;--bd:#999;--ln:#ccc}header,footer,.np{display:none!important}.card{border:0;padding:0}}</style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};va("beforeSend",function(e){e.url=e.url.split("#")[0];return e})</script><script defer src="/_vercel/insights/script.js"></script></head>
 <body><header class="np"><a class="br" href="/"><img src="logo.svg" width="28" height="28" alt=""><span>ICSE Pro</span></a><a class="sm" href="/">Open ICSE Pro</a></header>
 <main><div class="np"><h1 id="hd">Opening your paper…</h1><p class="mu" id="sb"></p><p class="beat" id="bt" hidden></p></div><noscript><p class="warn">This page needs JavaScript to make the paper. Please turn it on.</p></noscript>
-<section class="card" id="pc" hidden><div class="row bar np"><button id="kb">Show answer key</button><button id="pr">Print</button></div><div class="out" id="qo"></div><div id="kc" hidden><hr style="border:0;border-top:1px solid var(--bd);margin:22px 0"><div class="out" id="ko"></div></div></section>
+<section class="card" id="pc" hidden><div class="row bar np"><button id="kb">Show answer key</button><button id="pr">Print</button></div><div class="out" id="qo"></div><div id="kc" hidden><hr style="border:0;border-top:1px solid var(--bd);margin:22px 0"><div class="out" id="ko"></div><p class="np" style="margin:14px 0 0"><button id="rb" aria-expanded="false">Something wrong?</button></p></div></section>
 <section class="card np" id="sc" hidden><h2>How did you do?</h2><p class="mu">Mark yourself with the answer key, then send your marks back.</p><div class="row"><label class="row" style="gap:8px">Your marks <input id="mk" type="number" min="0" step="0.5" inputmode="decimal"> <span id="of"></span></label><button class="p" id="wa">Send on WhatsApp</button><button id="cl">Copy link</button></div><p id="say" class="sm mu" role="status"></p></section>
 <section class="card np" id="mc" hidden><h2>Want a new paper of your own?</h2><p class="mu">Make Physics, Chemistry and Maths practice papers with new questions every time. Pick your chapters, marks and difficulty. It’s free, and you need an account to save your work.</p><a class="btn p" href="/#q">Make my own paper</a></section></main>
 <footer class="np">Practice material made by ICSE Pro, not an official CISCE paper. Not affiliated with, or endorsed by, CISCE · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="about.html">About</a></footer>
-<script src="md.js?v=1"></script><script src="qgen.js?v=8"></script><script>
+<script src="md.js?v=2"></script><script src="qgen.js?v=9"></script><script src="report.js?v=1"></script><script>
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)},P=null,fmt=function(t){return MD.fmt(String(t).replace(/^_(.+)_$/gm,"*$1*"))};
 function say(t){$("say").textContent=t}
@@ -35,7 +35,7 @@ function start(){var m=location.hash.slice(1).match(/^([0-9A-Za-z]+)(?:-(\d{1,2}
   $("hd").textContent="Opening your paper…";$("sb").textContent="";
   QGEN.load(sub).then(function(ok){if(!ok){sorry("The paper couldn’t load","Check your internet and refresh this page.");return}
     var o=QGEN.openLink(code);if(!o){sorry("This link isn’t complete","Part of it may have been cut off when it was copied. Ask your friend to send it again, or make a paper of your own.");return}
-    P=o;var ch=o.chaps.length?(o.chaps.length>3?o.chaps.length+" chapters":o.chaps.join(", "))+" · ":"",s=m[2]==null?null:+m[2];
+    P=o;var op=document.querySelector(".rpt");if(op){op.remove();$("rb").setAttribute("aria-expanded","false")}var ch=o.chaps.length?(o.chaps.length>3?o.chaps.length+" chapters":o.chaps.join(", "))+" · ":"",s=m[2]==null?null:+m[2];
     $("hd").textContent="Your friend sent you a "+o.sub+" paper";$("sb").textContent=ch+o.marks+" marks · "+(o.same?"the same questions they got":"");
     if(!o.same)$("sb").textContent+="ICSE Pro has been updated since this was sent, so a question may differ from theirs";
     $("bt").hidden=s==null||s>o.marks;$("bt").textContent="They got "+s+" out of "+o.marks+". Can you beat that?";
@@ -44,6 +44,7 @@ function start(){var m=location.hash.slice(1).match(/^([0-9A-Za-z]+)(?:-(\d{1,2}
 function msg(){var v=$("mk").value.trim(),n=v===""?null:Math.round(Math.min(P.marks,Math.max(0,+v||0))*2)/2,url=location.origin+"/paper.html#"+P.link+(n==null?"":"-"+n);
   return(n==null?"Try this ICSE "+P.sub+" paper. Same questions, "+P.marks+" marks, no sign-in needed:":"I got "+n+"/"+P.marks+" on this ICSE "+P.sub+" paper. Can you beat me? Same questions, no sign-in needed:")+"\n"+url}
 $("kb").onclick=function(){var h=$("kc").hidden=!$("kc").hidden;this.textContent=h?"Show answer key":"Hide answer key";if(!h)$("kc").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+$("rb").onclick=function(){if(P)RPT.open(this,P.link)};
 $("pr").onclick=function(){print()};
 $("wa").onclick=function(){if(P)open("https://wa.me/?text="+encodeURIComponent(msg()),"_blank","noopener")};
 $("cl").onclick=function(){if(!P)return;var t=msg();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say("Copied. Paste it to your friend.")},function(){prompt("Copy this:",t)})};

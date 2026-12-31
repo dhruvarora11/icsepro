@@ -1,12 +1,14 @@
 """Files that load only when they are needed (useJS in md.js): no answer, a slow answer, a broken one, none at all.
 This test has a server of its own that can stay silent. It sends the real safety header of vercel.json, because a file is run from its text."""
-import http.server, threading, time, urllib.error, urllib.request
+import http.server, mimetypes, threading, time
 from kit import *
 import kit
 ROOT=os.environ.get('ICSE_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try: CSP=next(h['value'] for h in json.load(open(os.path.join(ROOT,'vercel.json'),encoding='utf8'))['headers'][0]['headers'] if h['key']=='Content-Security-Policy')
 except OSError: CSP=''
 MORE='go("more");document.querySelectorAll("#mol .mr").forEach(e=>/^\\s*Mistakes/.test(e.textContent)&&e.click())'
+# the page itself notes what it shows and when: a question from outside can wait for seconds while a request is open
+SEEN='''()=>{const t=performance.now();window.mlLog=[];setInterval(()=>{const e=document.querySelector("#mlc"),x=e?e.innerText.slice(0,12):"";if(x&&(!mlLog.length||mlLog[mlLog.length-1][1]!=x))mlLog.push([(performance.now()-t)/1000,x])},20)}'''
 SUBS={"subs":["Physics","Biology","Hindi"]}
 
 def serve(plan):
@@ -18,10 +20,9 @@ def serve(plan):
             k=next((k for k in plan if k in s.path),None); w='ok'
             if k: n=sum(1 for a in asked if a[0]==k); w=plan[k][n] if n<len(plan[k]) else 'ok'; asked.append((k,w,s.headers.get('Cookie') or ''))
             if w=='hang': quit.wait(90); return
-            for i in range(4): # the real test server can be too busy for a moment
-                try: r=urllib.request.urlopen(kit.SITE+s.path.lstrip('/'),timeout=10); b=r.read(); c=200; t=r.headers['Content-Type']; break
-                except urllib.error.HTTPError: b=b'no'; c=404; t='text/html'; break
-                except Exception: b=b'busy'; c=503; t='text/html'; time.sleep(.3)
+            f=os.path.join(ROOT,*s.path.split('?')[0].strip('/').split('/')) # straight from the folder: another server in between was too busy now and then
+            try: b=open(f,'rb').read(); c=200; t=mimetypes.guess_type(f)[0] or 'text/html'; t='text/javascript' if f.endswith('.js') else t
+            except OSError: b=b'no'; c=404; t='text/html'
             if w=='404': b=b'<h1>no</h1>'; c=404
             s.send_response(c); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b))); s.send_header('Cache-Control','no-store'); s.send_header('Content-Security-Policy',CSP); s.end_headers()
             try:
@@ -30,7 +31,7 @@ def serve(plan):
                 elif w=='stall': s.wfile.write(b[:len(b)//2]); s.wfile.flush(); quit.wait(90)
                 else: s.wfile.write(b)
             except OSError: pass
-    class S(http.server.ThreadingHTTPServer): daemon_threads=True; handle_error=lambda *a:None
+    class S(http.server.ThreadingHTTPServer): daemon_threads=True; request_queue_size=64; handle_error=lambda *a:None
     v=S(('127.0.0.1',0),H); threading.Thread(target=v.serve_forever,daemon=True).start()
     return f'http://127.0.0.1:{v.server_port}/',asked,quit,v
 
@@ -54,8 +55,8 @@ def without(p,ck):
     g,er,A,u,end=site(p,{'/md.js':['404','404'],'traps.js':[]}); ck('md.js did not come: the app still starts',g.is_visible('#p-home') and not g.evaluate('!!window.MD'),A); g.evaluate(MORE); ck('md.js did not come: Mistakes still opens',took(g,'#tcq5',5000)<4,A); end()
 
 def silent(p,ck):
-    g,er,A,u,end=site(p,{'traps.js':['hang']}); g.evaluate('document.cookie="a=1";window.N=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName=="SCRIPT"&&/sourceURL=traps/.test(n.textContent))N++}))).observe(document.head,{childList:true})'); g.evaluate(MORE); g.wait_for_timeout(2500)
-    ck('no answer: it says that it is loading','Loading' in g.inner_text('#mlc')); t=took(g,'#tcq5',7000); ck('no answer: it asks again by itself and opens after about 5 seconds',2<t<4.5 and len(A)==2,[t,A]); ck('no answer: the second request goes without cookies, so on a new connection','a=1' in A[0][2] and not A[1][2],A)
+    g,er,A,u,end=site(p,{'traps.js':['hang']}); g.evaluate('document.cookie="a=1";window.N=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName=="SCRIPT"&&/sourceURL=traps/.test(n.textContent))N++}))).observe(document.head,{childList:true})'); g.evaluate(SEEN); g.evaluate(MORE); took(g,'#tcq5',12000); g.wait_for_timeout(200); s=g.evaluate("mlLog")
+    ck('no answer: it says that it is loading','Loading' in s[0][1] and s[0][0]<1,s); ck('no answer: it asks again by itself and opens after about 5 seconds',len(s)==2 and 4.5<s[1][0]<7 and len(A)==2,[s,A]); ck('no answer: the second request goes without cookies, so on a new connection','a=1' in A[0][2] and not A[1][2],A)
     g.wait_for_timeout(1500); ck('no answer: the file ran once',g.evaluate('N')==1,g.evaluate('N')); g.evaluate('go("home")'); g.evaluate(MORE); ck('no answer: opening the page again asks for nothing',took(g,'#tcq5',3000)<1.5 and len(A)==2,A); ck('no answer: no errors',not er,er); end()
 
 def never(p,ck):

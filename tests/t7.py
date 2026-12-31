@@ -7,8 +7,7 @@ res=[]
 def check(n,ok,info=''):
     res.append((n,ok)); print(('PASS ' if ok else 'FAIL ')+n+((' | '+str(info)[:260]) if info else ''),flush=True)
 
-import sys; sys.path.insert(0,HERE)
-import pics; pics.make()  # big_rot.jpg, big.jpg and small.png
+import pics; pics.make(HERE)  # big_rot.jpg: a phone photo that needs a quarter turn. big.jpg: a big plain photo. small.png: sent as it is
 import os
 print('sizes MB:',{f:round(os.path.getsize(HERE+'/'+f)/1e6,2) for f in ['big_rot.jpg','big.jpg','small.png']})
 

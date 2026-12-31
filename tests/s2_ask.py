@@ -6,7 +6,7 @@ sys.stdout.reconfigure(encoding='utf8')
 REQ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ask.json'),encoding='utf8'))
 READ='''L=>{const all=Object.keys(SYL),C={subs:["English Language","English Literature","Mathematics","Physics","Chemistry","Biology","History & Civics","Geography","Hindi","Computer Applications"],ch:Object.fromEntries(all.map(s=>[s,SYL[s].split("|")]))},bad=[];
  for(const [q,id,w={}] of L){const r=ASK.read(q,C),y=[];if(![].concat(id).includes(r.id))y.push("taken as "+r.id);if(w.s&&!((r.chs||[]).some(c=>c.s==w.s)||(r.subs||[]).includes(w.s)))y.push("subject");if(w.c&&!(r.chs||[]).some(c=>c.c.startsWith(w.c)))y.push("chapter");if(w.n&&(r.chs||[]).length!=w.n)y.push("how many chapters");
-  for(const k of ["t","mins","marks","mock","level","lost"])if(w[k]!==undefined&&r[k]!==w[k])y.push(k+" "+r[k]);if(w.p&&(r.scores||[]).map(z=>z.p).join()!=w.p)y.push("marks");if(y.length)bad.push(q+": "+y.join(", "))}return bad}'''
+  if(w.none&&(r.chs||[]).length)y.push("a chapter: "+r.chs[0].c);for(const k of ["t","mins","marks","mock","level","lost"])if(w[k]!==undefined&&r[k]!==w[k])y.push(k+" "+r[k]);if(w.p&&(r.scores||[]).map(z=>z.p).join()!=w.p)y.push("marks");if(y.length)bad.push(q+": "+y.join(", "))}return bad}'''
 
 class Box:
     """the Ask box, on a phone or a computer"""

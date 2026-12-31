@@ -83,7 +83,7 @@ def names(p,out,w,h):
     if w>700:
         g.evaluate('go("home")'); r=[]
         for n in '234561': g.keyboard.press(n); g.wait_for_timeout(150); r.append(g.evaluate('cur'))
-        ck('number keys open the same pages as before',r==['list','plan','timer','q','a','home'],r)
+        ck('number keys do nothing: they were too easy to press by accident',r==['home']*6,r)
         g.evaluate('go("home")'); g.keyboard.press('Tab'); seen=set()
         for _ in range(26): seen.add(g.evaluate('(document.activeElement.innerText||document.activeElement.ariaLabel||"").trim().split("\\n")[0]')); g.keyboard.press('Tab')
         ck('Home works with the Tab key',{'More','Account','Make my first paper','Plan my day','See my progress'}<=seen,sorted(seen))
@@ -145,7 +145,7 @@ def run(j):
         try: return f(p,OUT,*a)
         except Exception as e: return [(f'{f.__name__}{a} ran to the end',False,str(e)[:300])]
 bad=0
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(int(os.environ.get('ICSE_MANY') or 4)) as ex:
     for R in ex.map(run,JOBS):
         for n,ok,i in R: bad+=not ok; print(('PASS ' if ok else 'FAIL ')+n+('' if ok else ' | '+str(i)),flush=True)
 print('FAILED',bad)

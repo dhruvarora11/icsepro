@@ -37,7 +37,7 @@ with sync_playwright() as p:
     P=gen(0,'t','Force, Work Power and Energy',k=25)
     check('chapter test prompt (Physics)',len(P)==1 and 'CHAPTER TEST of exactly 25 marks' in P[0] and 'Chapter(s): Force, Work Power and Energy' in P[0] and 'time allowed 40 minutes' in P[0] and 'maximum marks 25' in P[0],P[0][-900:] if P else '')
     P=gen(3,'a')
-    check('mock A (Maths): 40 marks, 1 h 15 min, whole syllabus',len(P)==1 and 'maximum marks 40' in P[0] and 'suggested time 1 hour 15 minutes' in P[0] and 'the whole ICSE Class 10 Mathematics syllabus' in P[0] and 'Banking (Recurring Deposit)' in P[0] and 'Do not write Section B' in P[0],P[0][1500:2600] if P else '')
+    check('mock A (Maths): 40 marks, 1 h 30 min, whole syllabus',len(P)==1 and 'maximum marks 40' in P[0] and 'suggested time 1 hour 30 minutes' in P[0] and 'the whole ICSE Class 10 Mathematics syllabus' in P[0] and 'Banking (Recurring Deposit)' in P[0] and 'Do not write Section B' in P[0],P[0][1500:2600] if P else '')
     P=gen(6,'b')
     check('mock B (Computer Applications): 60 marks from Question 3',len(P)==1 and 'maximum marks 60' in P[0] and 'from Question 3 onward' in P[0] and 'suggested time 1 hour 10 minutes' in P[0] and 'Elementary Concept of Objects and Classes' in P[0] or 'Constructors' in P[0],P[0][-1400:] if P else '')
     P=gen(0,'f')
