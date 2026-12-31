@@ -72,5 +72,6 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 | The site files that went live, `bd45ba3` | fresh copy | 40 suites, 3,907 passed, 0 failed |
 | With the two repairs above, `80191e0` | Linux, in the cloud | 40 suites, 3,913 passed, 0 failed |
 | The same, `80191e0` | GitHub | 40 suites, 3,913 passed, 0 failed |
+| Without the gas law sums (X-01), `de86a7b` | GitHub | every suite passed |
 
 Runs in between failed one or two checks when the computer was too busy: a 7-second Undo that had gone, a test server that did not answer in time, a limit in milliseconds. Those tests no longer depend on the speed of the computer. The first run on GitHub found one real fault: with a wider font, the line under the sign-in buttons broke in two.
