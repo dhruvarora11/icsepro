@@ -22,6 +22,10 @@ Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two
 
 s19 works out every question's answer from its own text, with formulas written separately from qgen-*.js (s19_keys.js), and compares it with the printed key, 300 times for each question maker. A new maker needs a solver there. s20 opens papers and half-finished answers saved before the answers were corrected (links_old.json, half_old.json).
 
+s21 is the study timer, s22 is every window, signing out and the labels, s23 is the reading pages, s25 is starting up when a file cannot load, s26 is the small repairs of January 2027, and s27 is the best-of-5 sum in the guide and the app, the links between guides, the first screen and "Something wrong?".
+
+ICSE_JOBS is how many tests run at once and ICSE_MANY how many browsers one test may open. Both follow the number of processors. On a computer that is busy with other work, use ICSE_JOBS=3 ICSE_MANY=2: with too many browsers open, tests fail only because the computer is slow.
+
 ## Waiting
 
 Do not write a test that is only right on a fast computer. In kit.py, `g.wait_for_timeout(n)` waits until the page itself is at rest: its own clock has passed n, no file is on its way, nothing that ends is still moving, and two frames have been drawn. For anything that takes longer, wait for the thing itself (`wait_for_selector`, `wait_for_function`). Never compare a time with a fixed number of milliseconds without room to spare.

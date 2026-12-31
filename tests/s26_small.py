@@ -63,4 +63,9 @@ def titles(p,ck):
     g.evaluate('go("timer");tStart()'); g.wait_for_timeout(700); g.evaluate('go("bf")'); g.wait_for_timeout(700); ck('titles: a running timer shows its time on every page',g.title().endswith(' · Focus') and g.title()[2]==':',g.title()); g.evaluate('tStart()'); g.wait_for_timeout(150); ck('titles: and the page again when it is paused',g.title()==T['bf'],g.title()); ck('titles: no errors',not er,er); b.close()
 
 ROOT=os.environ.get('ICSE_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if __name__=='__main__': main([(f,()) for f in (names,boxes,colours,days,tasks,marks,titles)])
+def google(p,ck):
+    """I-04: no connection to Google before a student with an AI key opens a page that uses it"""
+    b,g,er=ctx(p,390,844,OUT); L='document.querySelectorAll(\'link[href*="googleapis"]\').length'; seen=[]; g.on('request',lambda r:'google' in r.url and seen.append(r.url)); g.goto(BASE); g.wait_for_timeout(600); ck('Google: nothing on the first screen',g.evaluate(L)==0 and not seen,seen)
+    start(g,{'subs':['Physics']}); g.evaluate('go("ck")'); ck('Google: nothing without a key',g.evaluate(L)==0); g.evaluate('localStorage.setItem(kk(),"AIzaTEST");go("home")'); ck('Google: a key alone changes nothing',g.evaluate(L)==0); g.evaluate('go("ck");go("a");go("ck")'); ck('Google: once, when Check my answer opens with a key',g.evaluate(L)==1); ck('Google: no errors',not er,er); b.close()
+
+if __name__=='__main__': main([(f,()) for f in (google,names,boxes,colours,days,tasks,marks,titles)])

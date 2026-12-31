@@ -9,6 +9,8 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - `qgen.js` and `qgen-*.js` make practice papers on the device with no AI. `onscreen.js` lets a student answer one on screen.
 - `learn.js` turns a student’s own marks into a level for each chapter. Every tool asks it, so ask it too instead of working out “weak” again. `progress.js` draws the My progress page and loads only when it is opened.
 - `ask.js` is the search and Ask box. `traps.js`, `sheet.js`, `exams.js` and `format.js` load only when needed.
+- `bf5.js` holds the best-of-5 sum, for the app and for the guide’s calculator. `report.js` makes the “Something wrong?” message; it sends and stores nothing.
+- The reading pages (about, privacy, terms, 404, `guides/`) share `pages.css` and have no styles of their own.
 - Load such a file with `useJS` (in `md.js`), never with a script tag of its own. It asks again on a new connection when no answer comes, so no page says “Loading…” for ever.
 - Mistakes (`p-ml`, under More) has two parts: the student’s own list, and the common ones in `traps.js`, written in our own words from CISCE’s reports. A card for a chapter that no report mentions uses the report key `own`, and the page says that we wrote it. A chapter with no card must be listed in `TC0` in `index.html` (today none). The cards a student knows are in `S.tk`; which cards were shown stays on the device. `f` on an entry in `S.leaks` is the day the student marked it fixed.
 - Check my answer keeps an answer, an English essay and a Hindi essay apart (`CKD`, `CKE`). The English and Hindi essays have a prompt each (`ckEP`, `ckHP`).
@@ -22,7 +24,11 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - Never add a secret to the code. The Supabase URL and publishable key are public by design. Every table needs row-level security.
 - Never replace the online copy blindly. Save through `cloudSync`, which joins two devices' work (`CL.join`).
 - A new field in `S` must also go in `KEEP` (backups). If it is a record of work, add it to `RECS` in `cloud.js` too.
-- Do not change question wording in `qgen-*.js`. Shared links rebuild a paper from its question ids and check that it is the same.
+- Do not change question wording in `qgen-*.js`. Shared links rebuild a paper from its question ids and check that it is the same. To correct an answer, return the old one as `old` too, so old links still match and show the new one (`Che~ph5`). To retire a maker, tag it `gone:1`; never delete it or reuse its id.
+- Open every window with `openDlg` and close it with `closeDlg`. They keep the focus inside, close on Escape and give the focus back. The single number keys do nothing.
+- Study time is added only by `tCredit`, once for each session. A running timer is kept in `icse_tm:<user>`.
+- A sign-in box is made with `FL`, which gives it a visible label. A subject’s colour comes from `colOf`.
+- A start-up script needs `onerror="noStart()"` and a place in `canStart`, unless the site works without it (`ask.js`, `md.js`).
 - Never call our questions official or invent a CISCE marking scheme.
 - Decided by the owner: students need an account (no guest mode), five tabs, Home shows Do this next, Next exam and Today’s tasks, and progress sits under “See my progress”. Results of the daily puzzle stay on the device.
 - Do not read `innerWidth` or element sizes inside `render()`. It makes the browser lay out the page twice. Use `matchMedia`.
