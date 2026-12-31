@@ -89,6 +89,10 @@ if __name__ == '__main__':
         one(a[1]); sys.stdout.flush(); os._exit(0)
     names = [os.path.splitext(os.path.basename(x))[0] for x in a] or sorted(
         os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, '*.py')) if re.match(r'(t\d*|s\d.*)\.py$', os.path.basename(f)))
+    if {'t7', 's14_essay'} & set(names):  # both choose photos that are not kept on GitHub, so make them before either starts
+        sys.path.insert(0, HERE)
+        try: import pics; pics.make()
+        except ImportError as e: sys.exit(f'{e}. The photo tests need it: pip install pillow numpy')
     # start the slowest ones first, going by how long each took last time, so the whole run ends sooner
     try: took = json.load(open(os.path.join(OUT, 'times.json')))
     except Exception: took = {}
