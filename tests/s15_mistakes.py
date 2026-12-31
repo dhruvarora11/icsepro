@@ -5,9 +5,13 @@ D=lambda n:(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5.5
 L=lambda ago,s,c,m,r,**k:{'d':D(ago),'s':s,'c':c,'m':m,'r':r,'n':'',**k}
 MINE=[L(3,'Biology','Genetics',3,'Concept gap',**{'n':'mixed up the cross'}),L(5,'Physics','Force',2,'Missing units'),L(40,'Physics','Sound',4,'Silly mistake'),L(2,'Physics','Machines',1.5,'Missing units',src='p')]
 MEM='JSON.parse(localStorage.getItem("icse_tc:tester")||"{}")'
-KNOW='Object.keys(('+MEM+').k||{})'
+KNOW='Object.keys(S.tk||{})' # kept with the student's work, so it is the same on every device
 HIST={'hist':[{'n':'old','t':'Qs','o':'old paper'}]}
-
+
+def wait(g,js):
+    """numbers count up for a moment, longer on a slow computer"""
+    try: g.wait_for_function(js,timeout=5000)
+    except Exception: pass
 def boot(p,w,h,th,leaks=None):
     b,g,er=ctx(p,w,h,OUT,th); start(g,{**HIST,'leaks':leaks if leaks is not None else []}); return b,g,er
 def more(g): g.evaluate('go("more")'); g.wait_for_timeout(250); g.click('#mol .mr:has-text("Mistakes")'); g.wait_for_timeout(300); g.wait_for_function('$("mlc").hidden||!!$("mlc").querySelector(".card")') # the cards load only now, which can take a moment
@@ -21,7 +25,7 @@ def way(p,ck,w,h,th):
     g.evaluate('go("more")'); g.wait_for_timeout(250); t=g.inner_text('#mol .mr:has-text("Mistakes")'); ck(n+'More has one line for it, with both parts in the words','Common mistakes from real exams' in t and 'the ones you keep making' in t and g.locator('#mol .mr:has-text("istakes")').count()==1,t)
     more(g); ck(n+'with nothing saved yet, it opens on the common ones',g.evaluate('cur')=='ml' and part(g)=='Common mistakes' and g.is_visible('#tcq5') and not g.is_visible('#lkm')); look(g,ck,ph,1,n+'common')
     g.click('#mlw button:has-text("My mistakes")'); g.wait_for_timeout(200); ck(n+'the other part is one tap away',part(g)=='My mistakes' and g.is_visible('#lkm') and not g.is_visible('#tcq5') and 'After a test' in g.inner_text('#mlh')); look(g,ck,ph,1,n+'my mistakes, empty')
-    g.fill('#lkm','2'); g.fill('#lkc','Force'); g.select_option('#lkr','Missing units'); g.click('#mlm button.p'); list_(g); ck(n+'adding one works as before',g.evaluate('S.leaks.length')==1 and '2 marks lost across 1 entry' in g.inner_text('#lka'),g.inner_text('#lka')); more(g); ck(n+'and from then on More opens the student’s own',part(g)=='My mistakes')
+    g.fill('#lkm','2'); g.fill('#lkc','Force'); g.select_option('#lkr','Missing units'); g.click('#mlm button.p'); list_(g); wait(g,'$("lka").innerText.includes("2 marks lost across 1 entry")'); ck(n+'adding one works as before',g.evaluate('S.leaks.length')==1 and '2 marks lost across 1 entry' in g.inner_text('#lka'),g.inner_text('#lka')); more(g); ck(n+'and from then on More opens the student’s own',part(g)=='My mistakes')
     g.click('#mlw button:has-text("Common")'); g.wait_for_timeout(400); g.evaluate('go("home")'); g.wait_for_timeout(200); g.go_back(); g.wait_for_timeout(400); ck(n+'going back finds the page again',g.evaluate('cur')=='ml',g.evaluate('cur')); g.goto(BASE+'#ml'); g.reload(); g.wait_for_timeout(1300); ck(n+'the old link still opens My mistakes',g.evaluate('cur')=='ml' and part(g)=='My mistakes')
     for q,want in (('common mistakes in biology','Biology'),('common mistakes in hindi','Hindi')): g.evaluate('go("home")'); g.wait_for_timeout(200); search(g,ph,q); g.wait_for_timeout(700); ck(n+f'typing “{q}” opens that subject',g.evaluate('cur+MLP')=='mlc' and (g.input_value('#tcj') if ph else g.inner_text('.tcg .on'))==want,g.inner_text('#mlc')[:80])
     g.evaluate('go("home")'); g.wait_for_timeout(200); search(g,ph,'show my mistakes'); g.wait_for_timeout(500); ck(n+'“show my mistakes” opens the student’s own',g.evaluate('cur+MLP')=='mlm',g.evaluate('cur+MLP')); ck(n+'no errors',not er,er); b.close()
@@ -41,7 +45,7 @@ def common(p,ck,w,h,th):
     # add to my mistakes
     g.evaluate('tcGo("Physics","Force")'); g.wait_for_timeout(500); x=g.evaluate('TRAPS.find(x=>x.c=="Force"&&x.s=="Physics")'); g.locator('.tcd[open] [data-mine]').first.click(); g.wait_for_timeout(300)
     ck(n+'“Add to my mistakes” fills in the form and saves nothing yet',part(g)=='My mistakes' and [g.input_value(i) for i in ('#lks','#lkc','#lkm')]==['Physics','Force',''] and g.input_value('#lkn')==x['w'][:140] and g.evaluate('S.leaks.length')==4 and g.evaluate('document.activeElement.id')=='lkm'); g.fill('#lkm','1'); g.click('#mlm button.p'); g.wait_for_timeout(200); z=g.evaluate('S.leaks[4]'); ck(n+'then it is saved like any other',{k:z[k] for k in 'scm'}=={'s':'Physics','c':'Force','m':1} and z['n']==x['w'][:140] and 'f' not in z,z)
-    ck(n+'nothing about the cards goes into the saved work',not any(k in g.evaluate('Object.keys(pack().c)') for k in ('tc','k','know'))); ck(n+'no errors',not er,er); b.close()
+    ck(n+'only what is known goes into the saved work, not which cards were shown',not any(k in g.evaluate('Object.keys(pack().c)') for k in ('tc','k','know')) and 'k' not in g.evaluate(MEM),g.evaluate(MEM)); ck(n+'no errors',not er,er); b.close()
 
 def quiz(p,ck,w,h,th):
     ph=w<700; n=f'quiz {w}: '; b,g,er=boot(p,w,h,th,MINE); g.evaluate('tcGo("Physics")'); g.wait_for_timeout(700); g.click('#tcq5'); g.wait_for_timeout(300); T=lambda:g.inner_text('#tcqz'); seen=[]; C=lambda:g.evaluate('document.querySelector("#tcqz h3").textContent')
@@ -53,7 +57,7 @@ def quiz(p,ck,w,h,th):
     for i in range(5): ids.append(g.evaluate('TRAPS.find(x=>x.s=="Physics"&&x.q==document.querySelector("#tcqz .tcp p").textContent.replace(/^Question/,"")).id')); g.click('#tcsh'); g.click('#tcok')
     ck(n+'five more are five others, before any known one',not set(ids)&first and len(set(ids))==5,[ids,first]); ck(n+'all right: it says so','5 of 5 right' in ' '.join(T().split()) and 'Well done' in T(),T()); g.click('#tcb2'); g.wait_for_timeout(200); ck(n+'back in the list, the count is right',g.inner_text('#tcn').startswith('You know 9 of') and g.locator('.tcd').count()==12,g.inner_text('#tcn'))
     # everything known, few cards, leaving in the middle
-    g.evaluate('()=>{const o='+MEM+';TRAPS.forEach(x=>o.k[x.id]=1);localStorage.setItem("icse_tc:tester",JSON.stringify(o))}'); g.evaluate('go("home");tcGo("Physics")'); g.wait_for_timeout(300); g.click('#tcq5'); ck(n+'with everything known a quiz still works','1 of 5' in T()); g.evaluate('go("home")'); g.wait_for_timeout(100); g.evaluate('go("ml")'); g.wait_for_timeout(300); g.click('#mlw button:has-text("Common")'); g.wait_for_timeout(300); ck(n+'leaving in the middle loses nothing',bool(g.query_selector('#tcqz')) and '1 of 5' in T()); g.click('#tcb2'); g.select_option('#tcf','n'); g.wait_for_timeout(200); ck(n+'and the list says all are known','You know all of these' in g.inner_text('#tcl')); look(g,ck,ph,1,n+'all known')
+    g.evaluate('()=>{S.tk={};TRAPS.forEach(x=>S.tk[x.id]=1);save()}'); g.evaluate('go("home");tcGo("Physics")'); g.wait_for_timeout(300); g.click('#tcq5'); ck(n+'with everything known a quiz still works','1 of 5' in T()); g.evaluate('go("home")'); g.wait_for_timeout(100); g.evaluate('go("ml")'); g.wait_for_timeout(300); g.click('#mlw button:has-text("Common")'); g.wait_for_timeout(300); ck(n+'leaving in the middle loses nothing',bool(g.query_selector('#tcqz')) and '1 of 5' in T()); g.click('#tcb2'); g.select_option('#tcf','n'); g.wait_for_timeout(200); ck(n+'and the list says all are known','You know all of these' in g.inner_text('#tcl')); look(g,ck,ph,1,n+'all known')
     bad=g.evaluate('''()=>{const o=[];TCS.forEach(s=>{TC.open(s);$("tcq5").click();if(!document.querySelector("#tcqz")||!/1 of 5/.test($("tcqz").textContent))o.push(s)});return o}''') if g.evaluate('SUBS=ALL.slice();S.subs=SUBS;1') else 1; ck(n+'every one of the 13 subjects has a quiz of five',bad==[],bad)
     if not ph: g.evaluate('TC.open("Chemistry")'); g.focus('#tcq5'); g.keyboard.press('Enter'); g.wait_for_timeout(150); g.keyboard.press('Tab'); g.keyboard.press('Enter'); g.wait_for_timeout(150); g.keyboard.press('Tab'); g.keyboard.press('Enter'); g.wait_for_timeout(150); ck(n+'the keyboard alone can answer','2 of 5' in T(),T()[:100])
     ck(n+'no errors',not er,er); b.close()

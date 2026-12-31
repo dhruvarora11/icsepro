@@ -12,6 +12,6 @@ Or let run.py start all of that and run the tests side by side (Windows, Mac or 
     python run.py               every test
     python run.py t2 s0_simple  only these
 
-Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two devices (cloudkit.py is the pretend account server), s11 is My progress, s12 is opening without jumps, keyboard use and contrast, s13 is one student from sign-up to seeing an improvement. s14 is several photos, and English and Hindi essays, in Check my answer. s15 is the Mistakes page.
+Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two devices (cloudkit.py is the pretend account server), s11 is My progress, s12 is opening without jumps, keyboard use and contrast, s13 is one student from sign-up to seeing an improvement. s14 is several photos, and English and Hindi essays, in Check my answer. s15 is the Mistakes page. s16 is changing the username, and keeping the common mistakes a student knows the same on every device. s17 is ticking one box for every chapter of a subject, and the names of the Hindi poems and stories (old work moves to the full names).
 
 This folder is not deployed (see .vercelignore).

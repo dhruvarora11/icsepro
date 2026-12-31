@@ -1,7 +1,9 @@
-/* ICSE Pro: trap cards. Short notes on mistakes that CISCE examiners reported in their Analysis of Pupil Performance documents.
+/* ICSE Pro: trap cards. Short notes on mistakes, nearly all of them reported by CISCE examiners in their Analysis of Pupil Performance documents.
    Loaded only when a card is needed. Every card is in our own words. Nothing is copied from CISCE and none of this is official.
    A card is [id, chapter as in SYL, report, question in that report, what goes wrong, what to do instead, quick check, its answer].
-   Ids are saved on the device, so never reuse one or change what it stands for. */
+   A report of a sister subject has its name as a third value, and the card then says so (Commercial Studies for Commercial Applications).
+   "own" is for a chapter that no report we read says anything about: we wrote the card ourselves, and it says that too.
+   Ids are saved with the student's work, so never reuse one or change what it stands for. */
 window.TRAPS = (function () {
   "use strict";
   var U = "https://cisce.org/wp-content/uploads/", REP = {
@@ -13,7 +15,14 @@ window.TRAPS = (function () {
     j26: ["2026", U + "2026/11/12.-ICSE-Computer-Applications.pdf"], h26: ["2026", U + "2026/11/5.-ICSE-History-Civics.pdf"],
     g26: ["2026", U + "2026/11/6.-ICSE-Geography.pdf"], n26: ["2026", U + "2026/11/7.-ICSE-Hindi.pdf"],
     k26: ["2026", U + "2026/11/11.-ICSE-Economics.pdf"], q26: ["2026", U + "2026/11/13.-ICSE-Economic-Applications.pdf"],
-    a26: ["2026", U + "2026/11/14.-ICSE-Commercial-Applications.pdf"]
+    a26: ["2026", U + "2026/11/14.-ICSE-Commercial-Applications.pdf"],
+    l25: ["2025", U + "2025/11/2.-ICSE-Literature-in-English.pdf"], h25: ["2025", U + "2025/11/5.-ICSE-History-Civics.pdf"], h24: ["2024", U + "2025/11/5.-History-Civics.pdf"],
+    j25: ["2025", U + "2025/11/12.-ICSE-Computer-Applications.pdf"], j24: ["2024", U + "2025/11/12.-Computer-Applications.pdf"],
+    n25: ["2025", U + "2025/11/7.-ICSE-Hindi.pdf"], n18: ["2018", U + "2025/03/Hindi.pdf"],
+    k25: ["2025", U + "2025/12/11.-ICSE-Economics.pdf", "Economics"], k24: ["2024", U + "2025/11/11.-Economics.pdf", "Economics"], k19: ["2019", U + "2025/03/7.Economics.pdf", "Economics"],
+    s25: ["2025", U + "2025/11/4.-ICSE-Commercial-Studies.pdf", "Commercial Studies"], s24: ["2024", U + "2025/11/4.-Commercial-Studies.pdf", "Commercial Studies"],
+    s19: ["2019", U + "2025/03/6.-Commercial-Studies.pdf", "Commercial Studies"], s18: ["2018", U + "2025/03/Commercial-Studies.pdf", "Commercial Studies"],
+    own: ["", ""]
   };
   var RAW = {
     "Physics": [
@@ -226,7 +235,16 @@ window.TRAPS = (function () {
       ["l34", "Poetry: The Power of Music (Sukumar Ray)", "l26", 7, "Not explaining the words “You catch his strain”.", "“Strain” means a tune here. So it means that you hear his song.", "In which season does Bhisma Lochan Sharma sing?", "Summer."],
       ["l35", "Poetry: The Power of Music (Sukumar Ray)", "l26", 7, "Writing that “everyone was affected” when you are asked how people suffered.", "Use the poem’s own details: people are dazed, trampled and pale, and they beg him to stop.", "What do the people beg Bhisma to do?", "Stop singing."],
       ["l36", "Poetry: The Power of Music (Sukumar Ray)", "l26", 7, "Not saying exactly what the goat does.", "It lowers its horns and charges at Bhisma with a bellow. After that he is silent.", "How does the goat help the suffering people?", "It makes Bhisma stop singing."],
-      ["l37", "Poetry: The Power of Music (Sukumar Ray)", "l26", 7, "Writing only that “music is powerful” for the title.", "Point out the irony: music should please people, but his singing brings disaster.", "The question asks if you feel sorry for Bhisma or for the listeners. Should you pick both?", "No. Pick one and give reasons for it."]
+      ["l37", "Poetry: The Power of Music (Sukumar Ray)", "l26", 7, "Writing only that “music is powerful” for the title.", "Point out the irony: music should please people, but his singing brings disaster.", "The question asks if you feel sorry for Bhisma or for the listeners. Should you pick both?", "No. Pick one and give reasons for it."],
+      ["l38", "Prose: The Last Lesson (Alphonse Daudet)", "l25", 5, "Reading “that”, which was put up at the town-hall, as the notice board or the crowd.", "“That” is the news: from now on, schools in Alsace and Lorraine must teach only German.", "What other bad news had come from the same board?", "Lost battles, the draft and the orders of the commanding officer."],
+      ["l39", "Prose: The Last Lesson (Alphonse Daudet)", "l25", 5, "Writing what Franz saw on the way when you are asked about the bustle in school.", "Write what was heard at school: desks opening and closing, lessons repeated together, and the teacher’s ruler on the table.", "Birds in the woods and Prussian soldiers drilling: did Franz see these in school or on the way?", "On the way."],
+      ["l40", "Prose: The Last Lesson (Alphonse Daudet)", "l25", 5, "Saying only that the school felt different that day.", "Give details: it was quiet, M. Hamel wore his best clothes, and the village elders sat at the back.", "Franz came late. Was he scolded?", "No. M. Hamel spoke to him kindly."],
+      ["l41", "Prose: The Last Lesson (Alphonse Daudet)", "l25", 5, "Writing the words on the board, but not what M. Hamel hopes to inspire.", "Answer both parts. He writes “Vive la France!”. He hopes to inspire love for their country and their language.", "Which language does he ask them never to forget?", "French."],
+      ["l42", "Poetry: The Glove and the Lions (Leigh Hunt)", "l25", 6, "Writing only “the king”.", "Give his name: King Francis.", "Who sits with King Francis to watch the lions?", "His nobles and the ladies of the court."],
+      ["l43", "Poetry: The Glove and the Lions (Leigh Hunt)", "l25", 6, "Naming a sight or a sound without any words from the poem.", "Quote a few words. For sight: “laughing jaws”. For sound: “roared”.", "“Thunderous smother”: which word makes us hear the noise?", "“Thunderous”."],
+      ["l44", "Poetry: The Glove and the Lions (Leigh Hunt)", "l25", 6, "Thinking that “divine” means holy in this poem.", "“The occasion is divine” means it is a perfect chance. The lady wants everyone to see how much the Count loves her.", "What does she do with this chance?", "She drops her glove among the lions."],
+      ["l45", "Poetry: The Glove and the Lions (Leigh Hunt)", "l25", 6, "Not explaining why it is better “here” than “there”.", "“Here” is the gallery, where they sit safely. “There” is the pit, where the lions fight.", "Who says this in the poem?", "King Francis."],
+      ["l46", "Poetry: The Glove and the Lions (Leigh Hunt)", "l25", 6, "Writing that the King praises the leap among the lions.", "The King says “rightly done” when the Count throws the glove in the lady’s face.", "What does the King say made her set such a task: love or vanity?", "Vanity."]
     ],
     "Computer Applications": [
       ["j01", "Revision of Class IX", "j26", 1, "Writing Java Virtual Mode for JVM.", "JVM is the Java Virtual Machine. It runs the bytecode.", "What does the JVM run: source code or bytecode?", "Bytecode."],
@@ -265,7 +283,11 @@ window.TRAPS = (function () {
       ["j34", "String Handling", "j26", 2, "Treating a String variable as one letter in endsWith().", "Write down the whole text kept in the variable, then compare it with the end of the word.", "Does \"SUNDAY\".endsWith(\"DAY\") give true or false?", "true."],
       ["j35", "String Handling", "j26", 2, "Writing reverse() as a String method.", "String methods that need no parameter and give a String are trim(), toUpperCase() and toLowerCase().", "Which one takes away the spaces at both ends of a String?", "trim()."],
       ["j36", "String Handling", "j26", 8, "Mixing up substring with one number and substring with two numbers.", "substring(i) goes from i to the end. substring(0, i) gives the letters before i.", "What is \"AIRPORT\".substring(0, 2)?", "AI."],
-      ["j37", "String Handling", "j26", 8, "Looking for the first vowel when the question says the first consonant.", "Read twice what the question wants. A consonant is a letter that is not A, E, I, O or U.", "What is the first consonant in OUTER?", "T."]
+      ["j37", "String Handling", "j26", 8, "Looking for the first vowel when the question says the first consonant.", "Read twice what the question wants. A consonant is a letter that is not A, E, I, O or U.", "What is the first consonant in OUTER?", "T."],
+      ["j38", "Constructors", "j25", 2, "Leaving out the values when the constructor takes parameters.", "Put a value for each parameter in the brackets, as in new Robot(a, b, c).", "A class has one constructor: Box(int side). Write the line that creates b with side 5.", "Box b = new Box(5);"],
+      ["j39", "Constructors", "j25", 2, "Writing the output of two constructors in the wrong order.", "Follow main line by line. The object that is created first runs its constructor first.", "Num(int a) prints a. Num() prints 0. The program runs new Num(20); and then new Num(); What is printed first?", "20."],
+      ["j40", "Constructors", "j24", 2, "Not knowing what it is called when one class has two constructors.", "It is constructor overloading. The two must have different parameters.", "Can a class have both Box() and Box(int side)?", "Yes. This is constructor overloading."],
+      ["j41", "Constructors", "j24", 1, "Mixing up the class name and the object name, or their capital letters.", "A constructor has exactly the same name as its class. Java treats Yellow and yellow as different names.", "The class is fruit. Create an object called mango.", "fruit mango = new fruit();"]
     ],
     "History & Civics": [
       ["h01", "Civics: The Union Legislature", "h26", 1, "Writing that the Lok Sabha still has two members chosen by the President.", "This ended in January 2020. All the members of the Lok Sabha are now elected.", "How many members can the President nominate to the Rajya Sabha?", "12."],
@@ -305,7 +327,10 @@ window.TRAPS = (function () {
       ["h35", "History: The United Nations", "h26", 10, "Writing the principles of the United Nations for its objectives.", "Objectives are what it wants, such as peace and friendly relations. Principles are the rules its members follow.", "“All members are equal.” Is this an objective or a principle?", "A principle."],
       ["h36", "History: The United Nations", "h26", 10, "Writing only short headings for the work of the General Assembly.", "Make each one a full point, such as: it passes the budget of the United Nations.", "Which body chooses the members of the Security Council that are not permanent?", "The General Assembly."],
       ["h37", "History: Non-Aligned Movement", "h26", 10, "Not knowing that the “architects” of the Non-Aligned Movement are its founders.", "Learn the names: Nehru, Nasser, Tito and Sukarno.", "Which of the founders came from Egypt?", "Nasser."],
-      ["h38", "History: Non-Aligned Movement", "h26", 10, "Writing the points of Panchsheel for the aims of the Non-Aligned Movement.", "Its aims: protect the freedom of new nations, oppose colonial rule and racism, and end nuclear weapons.", "Between which two countries was Panchsheel first agreed?", "India and China."]
+      ["h38", "History: Non-Aligned Movement", "h26", 10, "Writing the points of Panchsheel for the aims of the Non-Aligned Movement.", "Its aims: protect the freedom of new nations, oppose colonial rule and racism, and end nuclear weapons.", "Between which two countries was Panchsheel first agreed?", "India and China."],
+      ["h39", "History: Major Agencies of the UN", "h25", 10, "Not knowing the full form of UNICEF.", "United Nations International Children’s Emergency Fund. Its name today is United Nations Children’s Fund.", "What does the C in UNICEF stand for?", "Children’s."],
+      ["h40", "History: Major Agencies of the UN", "h25", 10, "Mixing up the organs of the United Nations and its agencies.", "Organs are its main parts, such as the General Assembly. An agency does one kind of work, such as WHO for health.", "Is UNESCO an organ or an agency?", "An agency."],
+      ["h41", "History: Major Agencies of the UN", "h24", 10, "Mixing up the work of the different agencies.", "WHO: health. UNICEF: children. UNESCO: education, science and culture.", "Which agency led the work that ended smallpox?", "WHO."]
     ],
     "Geography": [
       ["g01", "Map of India", "g26", 2, "Marking the Himalayas, the Karakoram or the Vindhyas for an old fold mountain range.", "Mark the Aravallis.", "Are the Himalayas old or young fold mountains?", "Young."],
@@ -376,12 +401,12 @@ window.TRAPS = (function () {
       ["g66", "Topographical Map Study", "g26", 1, "Reading the wrong height from the map, or making a slip in the subtraction.", "Write down both heights first, then subtract, then write m.", "The highest point is 540 m and a contour is marked 300. What is the difference in height?", "240 m."]
     ],
     "Hindi": [
-      ["n01", "साहित्य सागर: कविता 1", "n26", 10, "Not explaining what Yashoda asks Sleep in the poem.", "Write her words in your own way: why do you not come quickly, when Kanha is calling you? Then add why: she wants him to sleep.", "What does सैन mean in this poem?", "A sign made with the hand or the eyes (इशारा)."],
-      ["n02", "साहित्य सागर: कविता 1", "n26", 10, "Not naming the god or the books of Surdas.", "Surdas wrote about Shri Krishna in Braj Bhasha. Two of his books are सूरसागर and साहित्य लहरी.", "In which language did Surdas write?", "Braj Bhasha (ब्रजभाषा)."],
-      ["n03", "साहित्य सागर: कहानी 2", "n26", 6, "Not saying who had the doubt in संदेह, or what it was.", "Give both: Ramnihal believed that Manorama loved him.", "What does Shyama tell Ramnihal to do?", "To go and help Manorama, and then come back."],
-      ["n04", "साहित्य सागर: कहानी 4", "n26", 7, "Not saying what the wolf stands for in भेड़ें और भेड़िये.", "The wolf stands for selfish leaders who pretend to be good. The sheep are the simple people.", "Whom does the old jackal stand for?", "People who flatter leaders for their own gain."],
-      ["n05", "साहित्य सागर: कहानी 4", "n26", 7, "Writing only one or two of the three things the jackal tells the wolf.", "Count them: keep your eyes down, do not speak, and do not eat any sheep there.", "A question for 3 marks asks for three things. How many should you write?", "All three."],
-      ["n06", "साहित्य सागर: कहानी 4", "n26", 7, "Leaving out the first law that the wolves made.", "Learn it: every wolf gets a lamb for breakfast, a whole sheep for lunch and half a sheep for dinner.", "Did this law help the sheep?", "No. It helped only the wolves."],
+      ["n01", "साहित्य सागर: कविता 1 (सूर के पद)", "n26", 10, "Not explaining what Yashoda asks Sleep in the poem.", "Write her words in your own way: why do you not come quickly, when Kanha is calling you? Then add why: she wants him to sleep.", "What does सैन mean in this poem?", "A sign made with the hand or the eyes (इशारा)."],
+      ["n02", "साहित्य सागर: कविता 1 (सूर के पद)", "n26", 10, "Not naming the god or the books of Surdas.", "Surdas wrote about Shri Krishna in Braj Bhasha. Two of his books are सूरसागर and साहित्य लहरी.", "In which language did Surdas write?", "Braj Bhasha (ब्रजभाषा)."],
+      ["n03", "साहित्य सागर: कहानी 2 (संदेह)", "n26", 6, "Not saying who had the doubt in संदेह, or what it was.", "Give both: Ramnihal believed that Manorama loved him.", "What does Shyama tell Ramnihal to do?", "To go and help Manorama, and then come back."],
+      ["n04", "साहित्य सागर: कहानी 4 (भेड़ें और भेड़िये)", "n26", 7, "Not saying what the wolf stands for in भेड़ें और भेड़िये.", "The wolf stands for selfish leaders who pretend to be good. The sheep are the simple people.", "Whom does the old jackal stand for?", "People who flatter leaders for their own gain."],
+      ["n05", "साहित्य सागर: कहानी 4 (भेड़ें और भेड़िये)", "n26", 7, "Writing only one or two of the three things the jackal tells the wolf.", "Count them: keep your eyes down, do not speak, and do not eat any sheep there.", "A question for 3 marks asks for three things. How many should you write?", "All three."],
+      ["n06", "साहित्य सागर: कहानी 4 (भेड़ें और भेड़िये)", "n26", 7, "Leaving out the first law that the wolves made.", "Learn it: every wolf gets a lamb for breakfast, a whole sheep for lunch and half a sheep for dinner.", "Did this law help the sheep?", "No. It helped only the wolves."],
       ["n07", "एकांकी संचय", "n26", 11, "Not giving the reason why Paresh asks for a separate house in सूखी डाली.", "Say that Bela is not happy in the house. She feels that everyone finds fault with her.", "Who is Paresh to Dadaji?", "His grandson."],
       ["n08", "एकांकी संचय", "n26", 11, "Agreeing with a statement, but giving no reason from the play.", "Use Dadaji. He calls the family together and tells them to treat Bela the way she would like.", "Does Dadaji keep the family together in the end?", "Yes."],
       ["n09", "एकांकी संचय", "n26", 12, "Mixing up who speaks and who listens in महाभारत की एक साँझ.", "Sanjay tells the story of the war. Dhritarashtra listens. Write one line on each of them.", "Who is Dhritarashtra’s eldest son?", "Duryodhan."],
@@ -404,7 +429,31 @@ window.TRAPS = (function () {
       ["n26", "व्याकरण: वाक्य शुद्धि", "n26", 4, "Mixing up परिधान and प्रधान.", "परिधान means clothes. प्रधान means chief.", "Which word fits: कलाकारों के ____ सुंदर थे?", "परिधान."],
       ["n27", "व्याकरण: वाक्य शुद्धि", "n26", 4, "Mixing up अटल, अटूट and अनिवार्य.", "अटल: cannot be put off or changed. अटूट: cannot be broken. अनिवार्य: must be done.", "Give one word for जिसे टाला न जा सके.", "अटल."],
       ["n28", "व्याकरण: वाक्य शुद्धि", "n26", 4, "Writing नैतिकता for the adjective of नीति.", "नैतिक is the adjective (विशेषण). नैतिकता is a noun.", "What is the adjective of इतिहास?", "ऐतिहासिक."],
-      ["n29", "व्याकरण: वाक्य शुद्धि", "n26", 4, "Writing शिक्षाप्रद or शिक्षिका for the abstract noun of शिक्षक.", "An abstract noun (भाववाचक संज्ञा) names an idea. Here it is शिक्षा.", "Is शिक्षाप्रद a noun or an adjective?", "An adjective. It means “giving a lesson”."]
+      ["n29", "व्याकरण: वाक्य शुद्धि", "n26", 4, "Writing शिक्षाप्रद or शिक्षिका for the abstract noun of शिक्षक.", "An abstract noun (भाववाचक संज्ञा) names an idea. Here it is शिक्षा.", "Is शिक्षाप्रद a noun or an adjective?", "An adjective. It means “giving a lesson”."],
+      ["n30", "साहित्य सागर: कविता 2 (विनय के पद)", "own", 0, "In विनय के पद, writing only that Ram helped जटायु and शबरी.", "Say what he gave: परम गति, which even sages could not reach. He asked for no service in return.", "What did Ram give विभीषण?", "The wealth that रावण had got from Shiva."],
+      ["n31", "साहित्य सागर: कविता 2 (विनय के पद)", "own", 0, "In विनय के पद, mixing up who gave up whom.", "प्रह्लाद: father. विभीषण: brother. भरत: mother. बलि: guru. The women of ब्रज: husbands.", "Why did they give up people so close to them?", "Because those people did not love Ram, or kept them away from God."],
+      ["n32", "साहित्य सागर: कविता 2 (विनय के पद)", "own", 0, "Mixing up the languages that तुलसीदास wrote in.", "विनय के पद come from विनय पत्रिका, which is in ब्रजभाषा.", "Which famous book of his is in अवधी?", "रामचरितमानस."],
+      ["n33", "साहित्य सागर: कविता 3 (भिक्षुक)", "n18", 9, "In भिक्षुक, copying the two lines when you are asked what they show.", "Use your own words: hungry beggars lick used leaf plates on the road, and dogs try to snatch the plates.", "What does जूठी पत्तल mean?", "A leaf plate that someone has already eaten from."],
+      ["n34", "साहित्य सागर: कविता 3 (भिक्षुक)", "n18", 9, "In भिक्षुक, not explaining why the poet names अभिमन्यु.", "अभिमन्यु fought bravely against many. The poet wants the beggars to fight for their rights with the same courage.", "Which battle formation did अभिमन्यु break into?", "चक्रव्यूह."],
+      ["n35", "साहित्य सागर: कविता 3 (भिक्षुक)", "n18", 9, "Writing a summary (सारांश) for the central idea (केंद्रीय भाव) of भिक्षुक.", "Give the main idea in a few lines: poverty makes people live like animals, and we should feel for them.", "Which one tells the poem from start to end: सारांश or केंद्रीय भाव?", "सारांश."],
+      ["n36", "साहित्य सागर: कविता 4 (चलना हमारा काम है)", "n18", 10, "In चलना हमारा काम है, writing what the poet says about life but not why.", "Add the reason: joy and sorrow come to everyone, and nobody gets everything in life.", "What does रोड़ा mean in this poem?", "Something that blocks the way (बाधा)."],
+      ["n37", "साहित्य सागर: कविता 4 (चलना हमारा काम है)", "n18", 10, "In चलना हमारा काम है, answering only the first part of a question with three parts.", "Answer each part: how to face joy and sorrow, whom we should not blame, and why.", "Whom should we not blame for our sorrows?", "God or fate."],
+      ["n38", "साहित्य सागर: कविता 4 (चलना हमारा काम है)", "n18", 10, "In चलना हमारा काम है, making up a message that is not in the poem.", "Its message is to keep moving forward, in joy and in sorrow.", "In the poem, moving means life. What does stopping mean?", "The end of life."],
+      ["n39", "साहित्य सागर: कविता 5 (मातृ मंदिर की ओर)", "n25", 10, "In मातृ मंदिर की ओर, not giving the meaning of व्यथित, or not saying whose heart it is.", "व्यथित means दुखी. It is the poet’s own heart.", "Why is her heart sad?", "Because her country is not free."],
+      ["n40", "साहित्य सागर: कविता 5 (मातृ मंदिर की ओर)", "n25", 10, "In मातृ मंदिर की ओर, not saying whom the poet wants to tell her sorrow to, or why.", "She wants to tell भारत माता, because the country is under British rule.", "What will she wash the mother’s feet with?", "Her tears."],
+      ["n41", "साहित्य सागर: कविता 5 (मातृ मंदिर की ओर)", "n25", 10, "In मातृ मंदिर की ओर, saying that the way is hard without showing how.", "Give details: the enemy is strong, the steps are high, and her feet are weak and slip.", "What feeling does the whole poem give?", "Love for the country (देशभक्ति)."],
+      ["n42", "साहित्य सागर: कहानी 1 (बड़े घर की बेटी)", "n18", 5, "In बड़े घर की बेटी, not knowing what त्योरी चढ़ना means.", "It means to frown in anger.", "Why was आनंदी angry with लालबिहारी?", "He threw a wooden sandal (खड़ाऊँ) at her."],
+      ["n43", "साहित्य सागर: कहानी 1 (बड़े घर की बेटी)", "n18", 5, "In बड़े घर की बेटी, mixing up what लालबिहारी and बेनीमाधव सिंह told श्रीकंठ.", "लालबिहारी said that she must mind her words. बेनीमाधव सिंह said that women should not argue with men.", "Who is बेनीमाधव सिंह?", "The father of श्रीकंठ and लालबिहारी."],
+      ["n44", "साहित्य सागर: कहानी 1 (बड़े घर की बेटी)", "n18", 5, "In बड़े घर की बेटी, leaving out what श्रीकंठ did after he got angry.", "He did not sleep that night. In the morning he told his father that he would not live in one house with लालबिहारी.", "Who stops the family from breaking up in the end?", "आनंदी."],
+      ["n45", "साहित्य सागर: कहानी 3 (भीड़ में खोया आदमी)", "own", 0, "In भीड़ में खोया आदमी, giving a separate cause for each problem.", "Show the one cause behind them all: too many people (बढ़ती जनसंख्या).", "What does the title mean?", "In such a big crowd, one person and their needs get lost."],
+      ["n46", "साहित्य सागर: कहानी 3 (भीड़ में खोया आदमी)", "own", 0, "In भीड़ में खोया आदमी, writing only the good points of बाबू श्यामलाकांत.", "Write both sides. He is simple, honest and hard-working, but careless, and he has a very large family.", "What does his crowded home show us?", "In one house, the problem that the whole country has."],
+      ["n47", "साहित्य सागर: कहानी 5 (दो कलाकार)", "n25", 6, "In दो कलाकार, writing that चित्रा was going home, or on a tour.", "She was going abroad (विदेश) to become better at painting.", "The question asks where and why. How many parts must your answer have?", "Two."],
+      ["n48", "साहित्य सागर: कहानी 5 (दो कलाकार)", "n25", 6, "In दो कलाकार, mixing up अरुणा and चित्रा.", "चित्रा paints. अरुणा does social work.", "Who took in the two children of the dead beggar woman?", "अरुणा."],
+      ["n49", "साहित्य सागर: कहानी 5 (दो कलाकार)", "n25", 6, "In दो कलाकार, writing only that चित्रा was late because she met गुरुजी.", "Add the main reason: she saw a dead beggar woman with her two children, and stopped to draw them.", "At what time was her train?", "At five o’clock."],
+      ["n50", "साहित्य सागर: कहानी 5 (दो कलाकार)", "n25", 6, "In दो कलाकार, saying that both are artists without showing it.", "Give an example for each: चित्रा draws the beggar woman and her children. अरुणा gives those children a new life.", "Which of them is an artist with colours?", "चित्रा."],
+      ["n51", "व्याकरण: संधि और समास", "own", 0, "Mixing up संधि and समास.", "संधि joins two sounds. समास joins two words and leaves out the small words between them.", "राजपुत्र comes from राजा का पुत्र. Is it संधि or समास?", "समास."],
+      ["n52", "व्याकरण: संधि और समास", "own", 0, "Splitting सूर्योदय as सूर्यो + दय.", "Both parts must be real words: सूर्य + उदय. Here अ + उ becomes ओ.", "Split महोत्सव.", "महा + उत्सव."],
+      ["n53", "व्याकरण: संधि और समास", "own", 0, "Mixing up द्वंद्व and द्विगु समास.", "द्वंद्व has a hidden “and”, as in माता-पिता. द्विगु starts with a number, as in नवरत्न.", "Which one is चौराहा?", "द्विगु. चौ means four."]
     ],
     "Economics": [
       ["k01", "Factors of Production", "k26", 1, "Not explaining why labour is called perishable.", "Say that work which is not done today is lost. A worker cannot store it and sell it tomorrow.", "A tailor does not work on Monday. Can that day’s labour be sold on Tuesday?", "No. It is lost."],
@@ -437,7 +486,9 @@ window.TRAPS = (function () {
       ["k28", "Inflation", "k26", 3, "Giving a rate of inflation without the time.", "Always write “per year” or “per month” after the rate.", "What is missing in “prices rise by 3%”?", "The time, such as “per year”."],
       ["k29", "Inflation", "k26", 10, "Mixing up demand-pull and cost-push inflation.", "Demand-pull: people want to buy more than there is. Cost-push: goods cost more to make.", "The price of oil goes up, so all transport costs more. Which kind of inflation can this cause?", "Cost-push."],
       ["k30", "Consumer Awareness", "k26", 2, "Writing “consumer awareness” when the picture shows a consumer being cheated.", "When a seller cheats a buyer, it is consumer exploitation.", "A shop sells 900 grams as 1 kilogram. What is this called?", "Consumer exploitation."],
-      ["k31", "Consumer Awareness", "k26", 8, "Writing why consumers are cheated when you are asked how they are cheated.", "How: short weight, a high price, mixing in bad material and false claims. Explain each in a line.", "“Many buyers do not know their rights.” Is this a way or a reason?", "A reason."]
+      ["k31", "Consumer Awareness", "k26", 8, "Writing why consumers are cheated when you are asked how they are cheated.", "How: short weight, a high price, mixing in bad material and false claims. Explain each in a line.", "“Many buyers do not know their rights.” Is this a way or a reason?", "A reason."],
+      ["k32", "Introduction to Public Finance", "k24", 4, "Defining public finance only as what the government earns and spends.", "Add the last part: how the two are adjusted to each other.", "The government wants to spend more than it earns. What can it do to make the two match?", "Borrow, raise taxes or spend less."],
+      ["k33", "Public Expenditure", "k25", 3, "Mixing up revenue expenditure and capital expenditure.", "Revenue expenditure comes again and again and makes no asset. Capital expenditure makes an asset, such as a bridge.", "The government pays salaries every month. Which one is this?", "Revenue expenditure."]
     ],
     "Economic Applications": [
       ["q01", "Elementary Theory of Demand and Supply", "q26", 1, "Thinking that demand goes up when a substitute gets cheaper.", "People move to the cheaper one. So the demand for the first good goes down.", "Coffee gets cheaper. What happens to the demand for tea?", "It goes down."],
@@ -466,7 +517,15 @@ window.TRAPS = (function () {
       ["q24", "Inflation", "q26", 9, "Writing the effects of inflation when you are asked for its “key drivers”.", "Drivers are causes. Find them in the passage you are given.", "“Savings lose their value.” Is this a cause or an effect of inflation?", "An effect."],
       ["q25", "Role of Government in the Economy", "q26", 2, "Writing that the public sector helps industry without an example.", "Name some basic industries: steel, coal and electric power.", "Is Indian Railways in the public sector or the private sector?", "The public sector."],
       ["q26", "Role of Government in the Economy", "q26", 6, "Not explaining what privatisation is.", "Say that ownership or control moves from the government to private owners.", "The government sells most of its shares in a company to private buyers. What is this called?", "Privatisation."],
-      ["q27", "Role of Government in the Economy", "q26", 6, "Giving points on privatisation that are too general.", "Make each point clear, such as: private owners want a profit, so they try to cut waste.", "Give one point against privatisation.", "A private owner may close services that do not make a profit."]
+      ["q27", "Role of Government in the Economy", "q26", 6, "Giving points on privatisation that are too general.", "Make each point clear, such as: private owners want a profit, so they try to cut waste.", "Give one point against privatisation.", "A private owner may close services that do not make a profit."],
+      ["q28", "Consumer Awareness", "k24", 8, "Writing why consumers are cheated when the question asks how.", "How: short weight, poor quality, bad material mixed in, and false claims.", "“Sellers hide goods to make a shortage.” Is this a way or a reason?", "A way."],
+      ["q29", "Consumer Awareness", "k25", 4, "Not knowing which right is broken when food is adulterated.", "It is the right to safety.", "A packet does not show its expiry date. Which right is broken?", "The right to be informed."],
+      ["q30", "Consumer Awareness", "k19", 1, "Writing the rights of consumers for the features of the Consumer Protection Act.", "Features: it covers all goods and services, and there are consumer courts for the district, the state and the country.", "“The right to be heard.” Is this a right or a feature of the Act?", "A right."],
+      ["q31", "Consumer Awareness", "k19", 2, "Thinking that cheap goods are adulterated goods.", "Adulterated means that something bad or of lower quality was mixed in.", "Chalk powder is mixed into flour. What is this called?", "Food adulteration."],
+      ["q32", "Consumer Awareness", "k24", 3, "Mixing up the Right to Information and the right to be informed.", "The Right to Information is about the work of the government. The right to be informed is about the goods you buy.", "You want to know what your town spent on a road. Which one helps you?", "The Right to Information."],
+      ["q33", "International Trade", "own", 0, "Mixing up the balance of trade and the balance of payments.", "The balance of trade counts only goods. The balance of payments also counts services and money that moves in and out.", "Foreign tourists pay for hotels in India. Is this part of the balance of trade?", "No. A hotel stay is a service."],
+      ["q34", "International Trade", "own", 0, "Mixing up a tariff and a quota.", "A tariff is a tax on imports. A quota is a limit on how much can be imported.", "A country lets in only 1,000 foreign cars a year. Which one is this?", "A quota."],
+      ["q35", "International Trade", "own", 0, "Writing points that are true of any trade.", "Say what is different: goods cross a border, the countries use different money, and there are customs duties.", "A shop in Delhi buys rice from Punjab. Is this international trade?", "No. It is trade inside the country."]
     ],
     "Commercial Applications": [
       ["a01", "Business and Commerce Basics", "a26", 3, "Writing the rights of a consumer when you are asked for the duties.", "A right is what you should get. A duty is what you should do, such as asking for a cash memo.", "“Check the date and the quality mark before you buy.” Is this a right or a duty?", "A duty."],
@@ -489,28 +548,51 @@ window.TRAPS = (function () {
       ["a18", "Salesmanship", "a26", 2, "Mixing up sale by description and sale by inspection.", "Description: the buyer reads about the goods, such as in a catalogue. Inspection: the buyer looks at the goods first.", "You buy a shirt from a website after reading about it. Which one is this?", "Sale by description."],
       ["a19", "Salesmanship", "a26", 2, "Mixing up in-home selling and telemarketing.", "In-home: the salesperson comes to your home. Telemarketing: the selling is done by phone.", "Someone phones you to sell a magazine. Which one is this?", "Telemarketing."],
       ["a20", "Salesmanship", "a26", 4, "Writing the advantages of sales promotion without the key words.", "Use them: more sales, new customers, clearing old stock and facing competitors.", "A shop offers “buy one, get one free”. What is this kind of offer called?", "Sales promotion."],
-      ["a21", "Salesmanship", "a26", 8, "Writing the same quality of a good salesperson twice in different words.", "Make each point different: knows the product, speaks politely, is patient and is honest.", "“Polite” and “well-mannered”: is this one point or two?", "One."]
+      ["a21", "Salesmanship", "a26", 8, "Writing the same quality of a good salesperson twice in different words.", "Make each point different: knows the product, speaks politely, is patient and is honest.", "“Polite” and “well-mannered”: is this one point or two?", "One."],
+      ["a22", "Insurance", "s25", 3, "Not naming the type of insurance in a case.", "Look for what was damaged and how. Goods burnt in a warehouse need fire insurance.", "An owner burns old stock on purpose and asks for the money. Will the insurer pay?", "No. The fire must be an accident."],
+      ["a23", "Insurance", "s25", 4, "Writing about insurance in general when you are asked about indemnity.", "Indemnity means that the insurer pays only for the real loss. You cannot make a profit from a claim.", "Goods worth ₹50,000 are insured for ₹80,000, and all of them burn. How much is paid?", "₹50,000, the real loss."],
+      ["a24", "Insurance", "s25", 5, "Writing about insurance in general when you are asked about mitigation of loss.", "Say that the owner must try to keep the loss small, as if there were no insurance.", "A pipe bursts in an insured shop. What must the owner do?", "Turn off the water and move the goods to a dry place."],
+      ["a25", "Insurance", "s24", 3, "Writing that fire insurance is for people who die in a fire, or for fire fighters.", "It covers property that a fire damages, such as goods, machines and buildings.", "A fire hurts nobody but burns a store of cloth. Which insurance helps the owner?", "Fire insurance."],
+      ["a26", "Insurance", "s24", 5, "Writing about hospital bills when you are asked about life insurance.", "Life insurance pays a sum when the person dies or when the policy ends. Health insurance pays for treatment.", "Which one pays for an operation?", "Health insurance."],
+      ["a27", "Insurance", "s19", 9, "Giving another principle when you are asked about subrogation.", "After the insurer pays for the loss, the owner’s rights in the damaged goods pass to the insurer.", "The insurer pays in full for a crashed van. Who can sell the scrap?", "The insurer."],
+      ["a28", "Insurance", "s18", 2, "Thinking that contribution means the premium.", "If the same goods are insured with two insurers, the two share the payment. This is contribution.", "Goods are insured with A and with B. Can the owner get the full loss from both?", "No. A and B share it."],
+      ["a29", "Transport and Warehousing", "s25", 7, "Writing about any warehouse when you are asked about a bonded warehouse.", "Say that it keeps imported goods until the import duty is paid.", "Where are most bonded warehouses?", "Near ports."],
+      ["a30", "Transport and Warehousing", "s24", 1, "Mixing up private and public warehouses.", "A private warehouse is used by the business that owns it. A public one keeps goods for anyone who pays.", "A farmer pays to keep grain in a warehouse for two months. Which kind is it?", "A public warehouse."],
+      ["a31", "Transport and Warehousing", "s19", 3, "Writing general uses of a warehouse when you are asked how it keeps prices steady.", "Goods are stored when there is plenty and sold when there is little, so prices do not jump.", "What happens to the price of wheat if all of it is sold at harvest time?", "It falls then, and rises later when little is left."],
+      ["a32", "Transport and Warehousing", "s19", 8, "Writing the advantages of air transport for its disadvantages.", "Disadvantages: it costs a lot, carries little and can stop in bad weather.", "“It is the fastest.” Is this an advantage or a disadvantage?", "An advantage."],
+      ["a33", "Transport and Warehousing", "s18", 9, "Writing only about air transport when you must compare it with water transport.", "Name both in every point: air is fast, but water is slow.", "Which one is better for heavy, cheap goods such as coal?", "Water transport."],
+      ["a34", "Types of Business Organisations", "own", 0, "Mixing up a public company and the public sector.", "A public company can sell its shares to the public. The public sector belongs to the government.", "Is Indian Railways a public company or part of the public sector?", "Part of the public sector."],
+      ["a35", "Types of Business Organisations", "own", 0, "Leaving out liability when you compare types of business.", "A sole trader has unlimited liability. A shareholder of a company has limited liability.", "A sole trader’s shop fails and owes money. Can the trader’s own savings be used to pay?", "Yes. The liability is unlimited."],
+      ["a36", "Types of Business Organisations", "own", 0, "Mixing up how many people each type of business needs.", "A partnership needs at least 2 people, a private company 2 and a public company 7.", "Can one person alone start a partnership?", "No. It needs at least 2 people."],
+      ["a37", "Types of Business Organisations", "own", 0, "Saying that a company closes when its owners change or die.", "In law, a company is separate from its owners, so it goes on.", "All the shareholders of a company sell their shares. Does the company end?", "No. It goes on with new shareholders."]
     ]
   };
   var L = []; Object.keys(RAW).forEach(function (s) {
-    RAW[s].forEach(function (x) { L.push({ id: x[0], s: s, c: x[1], y: REP[x[2]][0], u: REP[x[2]][1], n: x[3], w: x[4], d: x[5], q: x[6], a: x[7] }); });
+    RAW[s].forEach(function (x) { L.push({ id: x[0], s: s, c: x[1], y: REP[x[2]][0], u: REP[x[2]][1], r: REP[x[2]][2] && REP[x[2]][2] != s ? REP[x[2]][2] : "", n: x[3], w: x[4], d: x[5], q: x[6], a: x[7] }); });
   });
   return L;
 })();
 
 /* Where the cards are shown: a few before a paper, inside Practice (#tcv), and all of them on the Mistakes page (#mlc).
-   Which cards were shown, the ones the student knows, and the choice to turn them off stay on this device under icse_tc:<user>. */
+   The cards a student knows are saved with their work (S.tk: card id -> day), so they are the same on every device.
+   Which cards were shown, and the choice to turn them off, stay on this device under icse_tc:<user>. */
 window.TC = (function () {
   "use strict";
   var REST = 14, L = [], at = 0, ready = "", fx = false, Q = null, V = { s: "", f: "a", q: "", m: "", back: 0 }, api = {};
   var KEY = function () { return "icse_tc:" + (USER || "guest"); }, dayNo = function () { return Math.floor(Date.now() / 864e5); }, box = function () { return $("tcv"); }, page = function () { return $("mlc"); };
+  var isO = function (x) { return !!x && typeof x == "object" && !Array.isArray(x); };
   function mem() {
-    var o; try { o = JSON.parse(localStorage.getItem(KEY()) || "{}"); } catch (e) { } o = o && typeof o == "object" && !Array.isArray(o) ? o : {}; var s = {}, k = {};
-    TRAPS.forEach(function (x) { var v = o.s && o.s[x.id], z = o.k && o.k[x.id]; if (typeof v == "number" && v > 0) s[x.id] = v; if (typeof z == "number" && z > 0) k[x.id] = z; }); return { s: s, k: k, off: o.off ? 1 : 0 };
+    var o; try { o = JSON.parse(localStorage.getItem(KEY()) || "{}"); } catch (e) { } o = isO(o) ? o : {}; if (o.k) carry(o); var s = {}, k = {}, T = isO(S.tk) ? S.tk : {};
+    TRAPS.forEach(function (x) { var v = o.s && o.s[x.id], z = T[x.id]; if (typeof v == "number" && v > 0) s[x.id] = v; if (typeof z == "number" && z > 0) k[x.id] = z; }); return { s: s, k: k, off: o.off ? 1 : 0 };
   }
-  function put(o) { try { localStorage.setItem(KEY(), JSON.stringify(o)); } catch (e) { } }
+  function put(o) { try { localStorage.setItem(KEY(), JSON.stringify({ s: o.s || {}, off: o.off ? 1 : 0 })); } catch (e) { } }
+  /* until 31 Dec 2026 the cards a student knows were kept on the device. They move into the saved work once */
+  function carry(o) {
+    var T = isO(S.tk) ? S.tk : {}, n = 0; if (isO(o.k)) TRAPS.forEach(function (x) { var z = o.k[x.id]; if (typeof z == "number" && z > 0 && !(T[x.id] >= z)) { T[x.id] = z; n++; } });
+    if (n) { S.tk = T; save(); } put(o);
+  }
   function saw(ids) { var o = mem(), d = dayNo(); ids.forEach(function (i) { o.s[i] = d; }); put(o); }
-  function know(id, on) { var o = mem(); if (on) o.k[id] = dayNo(); else delete o.k[id]; put(o); }
+  function know(id, on) { mem(); if (!isO(S.tk)) S.tk = {}; if (on) S.tk[id] = dayNo(); else delete S.tk[id]; save(); }
   var of = function (s, c) { return TRAPS.filter(function (x) { return x.s == s && (!c || x.c == c); }); };
   /* marks the student still loses in a chapter. The chapter may have been typed in their own way */
   function lost(s, c) { return Math.round((S.leaks || []).reduce(function (n, x) { return n + (!x.f && x.s == s && (x.c == c || x.c && fxC(s, x.c) == c) ? +x.m || 0 : 0); }, 0) * 100) / 100; }
@@ -529,9 +611,9 @@ window.TC = (function () {
   }
 
   var P = function (h, t) { return '<p><b class="tcl">' + h + "</b>" + esc(t) + "</p>"; };
-  var from = function (x) { return '<p class="mu tcs">From the examiners’ report on the ' + esc(x.y) + " exam, Question " + (+x.n) + "</p>"; };
+  var from = function (x) { return '<p class="mu tcs">' + (x.y ? "From the examiners’ report on the " + esc(x.y + (x.r ? " " + x.r : "")) + " exam, Question " + (+x.n) : "We wrote this one ourselves. It is not from a CISCE report.") + "</p>"; };
   function face(x) {
-    return P("What goes wrong", x.w) + P("Do this instead", x.d) + P("Quick check", x.q) + "<details><summary>Show the answer</summary><p>" + esc(x.a) + "</p></details>" + from(x);
+    return P(x.y ? "What goes wrong" : "What can go wrong", x.w) + P("Do this instead", x.d) + P("Quick check", x.q) + "<details><summary>Show the answer</summary><p>" + esc(x.a) + "</p></details>" + from(x);
   }
   var bar = function (n, of) { return '<div class="bar"><i style="width:' + Math.round(n / of * 100) + '%"></i></div>'; };
   function show(h) { osOff(); box().innerHTML = h; $("p-q").classList.add("tcn"); }
@@ -543,7 +625,7 @@ window.TC = (function () {
   }
   function step() {
     var x = L[at], last = at == L.length - 1;
-    show('<div class="ph"><div><h2 tabindex="-1">Before you start</h2><p class="mu">' + ready + (L.length > 1 ? L.length + " mistakes" : ready ? "a mistake" : "A mistake") + ' that examiners often see.</p></div></div><div class="card tcp">' + (L.length > 1 ? '<div class="osp"><span>' + (at + 1) + " of " + L.length + "</span>" + bar(at + 1, L.length) + "</div>" : "") +
+    show('<div class="ph"><div><h2 tabindex="-1">Before you start</h2><p class="mu">' + ready + (L.length > 1 ? L.length + " mistakes" : ready ? "a mistake" : "A mistake") + ' to avoid.</p></div></div><div class="card tcp">' + (L.length > 1 ? '<div class="osp"><span>' + (at + 1) + " of " + L.length + "</span>" + bar(at + 1, L.length) + "</div>" : "") +
       "<h3>" + esc(x.c) + "</h3>" + face(x) + '<div class="row"><button class="p" id="tcx" data-ic="' + (last && !fx ? "file" : "right") + '">' + (last ? (fx ? "Start the questions" : "Show my paper") : "Next") + "</button>" + (last ? "" : '<button class="g" id="tck">Skip to my paper</button>') + "</div></div>");
     $("tcx").onclick = function () { if (last) done(); else { at++; saw([L[at].id]); step(); } }; if ($("tck")) $("tck").onclick = done; top();
   }
@@ -561,13 +643,13 @@ window.TC = (function () {
   }
   var FL = [["a", "All of them"], ["n", "Ones I do not know yet"], ["l", "Chapters where I lost marks"]];
   function draw(c) {
-    var s = V.s, M = subs(), y = {}, B = page(), list = M.length > 4 && PH.matches; Q = null; of(s).forEach(function (x) { y[x.y] = x.u; });
+    var s = V.s, M = subs(), y = {}, own = 0, B = page(), list = M.length > 4 && PH.matches; Q = null; of(s).forEach(function (x) { if (x.y) y[x.y + (x.r ? " (" + x.r + ")" : "")] = x.u; else own = 1; });
     B.innerHTML = (V.back ? '<div class="osh"><button class="g" data-ic="left" id="tcb">Back to Practice</button></div>' : "") +
       (M.length < 2 ? "" : list ? '<label class="tcj">Subject <select id="tcj">' + M.map(function (k) { return "<option" + (k == s ? " selected" : "") + ">" + esc(k) + "</option>"; }).join("") + "</select></label>" :
         '<div class="seg tcg" role="group" aria-label="Subject">' + M.map(function (k) { return '<button aria-pressed="' + (k == s) + '"' + (k == s ? ' class="on"' : "") + ' data-s="' + esc(k) + '">' + esc(k) + "</button>"; }).join("") + "</div>") +
       '<div class="card tcz"><div class="osp"><span id="tcn"></span><div class="bar"><i id="tcw"></i></div></div><div class="row"><button class="p" id="tcq5" data-ic="bolt">Quiz me on 5</button></div></div>' +
       '<div class="row tcf"><label>Show <select id="tcf">' + FL.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] == V.f ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + '</select></label><input type="search" id="tcs" maxlength="60" autocomplete="off" placeholder="Search all your subjects" aria-label="Search the common mistakes in all your subjects" value="' + esc(V.q) + '"></div>' +
-      '<div id="tcl"></div><label class="tco"><input type="checkbox" id="tcy"' + (mem().off ? "" : " checked") + '><span>Show me a few of these before a practice paper</span></label><p class="mu">Written in our own words from CISCE’s published reports for ' + Object.keys(y).sort().map(function (k) { return '<a href="' + esc(y[k]) + '" target="_blank" rel="noopener noreferrer">' + esc(k) + "</a>"; }).join(" and ") + ". This page is not made or checked by CISCE. What you know is saved on this device only.</p>";
+      '<div id="tcl"></div><label class="tco"><input type="checkbox" id="tcy"' + (mem().off ? "" : " checked") + '><span>Show me a few of these before a practice paper</span></label><p class="mu">Written in our own words from CISCE’s published reports for ' + Object.keys(y).sort().map(function (k) { return '<a href="' + esc(y[k]) + '" target="_blank" rel="noopener noreferrer">' + esc(k) + "</a>"; }).join(", ").replace(/, (?=[^,]*$)/, " and ") + "." + (own ? " A few are our own, and they say so." : "") + " This page is not made or checked by CISCE. What you know is saved " + (CLU ? "with your account." : "on this device only.") + "</p>";
     if ($("tcb")) $("tcb").onclick = function () { go("q"); };
     $("tcy").onchange = function () { var o = mem(); o.off = this.checked ? 0 : 1; put(o); }; $("tcq5").onclick = function () { quiz(); };
     B.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { open(b.dataset.s, "", V.back); var on = B.querySelector(".tcg .on"); if (on) on.focus({ preventScroll: true }); }; });
@@ -625,12 +707,14 @@ window.TC = (function () {
         (Q.no.length ? '<div class="card tcb">' + Q.no.map(function (z) { return '<div class="tcc"><h3>' + esc(z.c) + "</h3>" + face(z) + "</div>"; }).join("") + "</div>" : "") + "</div>";
       $("tcm5").onclick = quiz;
     } else {
-      B.innerHTML = head + '<div class="card tcp"><div class="osp"><span>' + (Q.i + 1) + " of " + n + "</span>" + bar(Q.i + 1, n) + '</div><h3 tabindex="-1">' + esc(x.c) + "</h3>" + P("Question", x.q) + (Q.open ? '<div id="tcan" tabindex="-1">' + P("Answer", x.a) + "</div>" + P("What often goes wrong", x.w) + P("Do this instead", x.d) + from(x) + '<div class="row"><button class="p" id="tcok" data-ic="check">I got it right</button><button id="tcno">Not yet</button></div>' : '<div class="row"><button class="p" id="tcsh">Show the answer</button></div>') + "</div></div>";
+      B.innerHTML = head + '<div class="card tcp"><div class="osp"><span>' + (Q.i + 1) + " of " + n + "</span>" + bar(Q.i + 1, n) + '</div><h3 tabindex="-1">' + esc(x.c) + "</h3>" + P("Question", x.q) + (Q.open ? '<div id="tcan" tabindex="-1">' + P("Answer", x.a) + "</div>" + P(x.y ? "What often goes wrong" : "What can go wrong", x.w) + P("Do this instead", x.d) + from(x) + '<div class="row"><button class="p" id="tcok" data-ic="check">I got it right</button><button id="tcno">Not yet</button></div>' : '<div class="row"><button class="p" id="tcsh">Show the answer</button></div>') + "</div></div>";
       var nx = function (ok) { return function () { know(x.id, ok); (ok ? Q.ok : Q.no).push(x); Q.i++; Q.open = 0; ask(); }; };
       if (Q.open) { $("tcok").onclick = nx(true); $("tcno").onclick = nx(false); } else $("tcsh").onclick = function () { Q.open = 1; ask(); $("tcan").focus({ preventScroll: true }); };
     }
     $("tcb2").onclick = function () { draw(); scrollTo(0, 0); $("tcq5").focus({ preventScroll: true }); }; if (!Q.open) top(B);
   }
 
+  /* the saved work changed, here or on another device: the page keeps its place and the counts are put right */
+  api.fresh = function () { if (page() && page().querySelector("#tcl")) tally(); };
   api.pick = pick; api.pre = pre; api.open = open; api.close = close; return api;
 })();

@@ -6,7 +6,7 @@ def jsonb(x):
     if isinstance(x,dict): return {k:jsonb(x[k]) for k in sorted(x,key=lambda k:(len(k),k))}
     return [jsonb(y) for y in x] if isinstance(x,list) else x
 class Cloud:
-    def __init__(s,row=None): s.row=row; s.puts=0; s.clash=0; s.down=False; s.before=None
+    def __init__(s,row=None): s.row=row; s.puts=0; s.clash=0; s.down=False; s.before=None; s.taken={'taken_name'}; s.asked=[]; s.rename=200
     def attach(s,g):
         def h(route,req):
             if req.method=='OPTIONS': return route.fulfill(status=204,headers=kit.CORS)
@@ -25,6 +25,10 @@ class Cloud:
                     s.row=new; s.puts+=1; return route.fulfill(status=201,headers=H,body='')
             elif '/auth/v1/token' in u or '/auth/v1/signup' in u: b=json.dumps(kit.SESS)
             elif 'user' in u and '/auth/' in u: b=json.dumps(kit.USER)
+            elif 'change_username' in u: # the answers of the function in docs/change_username.sql
+                n=json.loads(req.post_data)['u']; s.asked.append([n,req.headers.get('authorization')])
+                if s.rename!=200: return route.fulfill(status=s.rename,headers=H,body='{"code":"PGRST202"}' if s.rename==404 else '{}')
+                b=json.dumps('bad' if not re.fullmatch('[a-z0-9_]{3,20}',n) else 'taken' if n in s.taken else 'ok')
             elif 'username_available' in u: b='true'
             elif '/challenges' in u or 'challenge_next' in u: b='[]'
             elif 'ping' in u: b='false'

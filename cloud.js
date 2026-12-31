@@ -60,6 +60,15 @@ async function authed(path,o){o=o||{};let t=await tok();if(!t||t==="expired")ret
 
 /* ---- accounts ---- */
 CL.available=async function(u){const r=await req("/rest/v1/rpc/username_available",{method:"POST",body:{u}});return r.ok?r.data===true:null};
+/* A new username. The server checks it, and changes both copies it keeps in one step. Signing in is by email, so nothing else changes. */
+CL.rename=async function(u){const r=await authed("/rest/v1/rpc/change_username",{method:"POST",body:{u}});
+ if(r.expired)return{error:"Your sign-in has run out. Sign out, then sign in again"};
+ if(r.status===404)return{error:"Usernames can’t be changed just now. Try again later"};
+ if(!r.ok)return{error:CL.err(r)};
+ if(r.data==="taken")return{error:"That username is taken. Try another"};
+ if(r.data!=="ok")return{error:"That username didn’t work. Try another"};
+ const s=CL.sess();if(s){s.user.user_metadata={username:u};CL.save(s,!!localStorage.getItem(SK))}
+ return{ok:true}};
 CL.signUp=async function(username,email,password){
  const a=await CL.available(username);if(a===false)return{error:"That username is taken. Try another"};
  const r=await req("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/"),{method:"POST",body:{email,password,data:{username}}});
@@ -104,7 +113,7 @@ CL.put=async function(obj,seen){const s=CL.sess();if(!s)return{error:"none"};con
    counts as the older one, so an empty start here can never replace what is online. */
 const isO=x=>!!x&&typeof x=="object"&&!Array.isArray(x);
 const can=CL.can=x=>x===undefined?"":Array.isArray(x)?"["+x.map(can).join()+"]":isO(x)?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+can(x[k])).join()+"}":JSON.stringify(x);
-const RECS=["done","leaks","mocks","log","dc","conf","hist","ev","rv","cd"];
+const RECS=["done","leaks","mocks","log","dc","conf","hist","ev","rv","cd","tk"];
 const who=(x,p)=>p=="hist"?String(x.l||x.n+"|"+String(x.o||"").length):!isO(x)?can(x):x.id!==undefined?"#"+x.id:/^ia\./.test(p)?x.t:p=="leaks"?can({...x,f:undefined}):can(x);
 function lists(b,l,r,p,ln){const map=a=>{const m=new Map(),n={};(Array.isArray(a)?a:[]).forEach(x=>{if(x==null)return;let k=who(x,p);n[k]=(n[k]||0)+1;if(n[k]>1)k+="~"+n[k];m.set(k,x)});return m};
  const B=map(b),L=map(l),R=map(r),one=[...(ln?L:R).keys()],two=[...(ln?R:L).keys()],has=new Set(one);
@@ -115,7 +124,7 @@ function join(b,l,r,p,ln){const cl=can(l),cr=can(r),cb=can(b);if(cl===cr||cr===c
  if(Array.isArray(l)&&Array.isArray(r))return lists(b,l,r,p,ln);
  if(isO(l)&&isO(r)){const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=join(isO(b)?b[k]===undefined&&p=="log"?0:b[k]:undefined,l[k],r[k],p?p+"."+k:k,ln);if(v!==undefined)o[k]=v});return o}
  if(/^log\./.test(p)&&typeof l=="number"&&typeof r=="number")return b===undefined?Math.max(l,r):Math.max(0,l+r-b);
- if(/^rv\./.test(p)&&l&&r)return l>r?l:r;/* the later day a chapter was studied */
+ if(/^(rv|tk)\./.test(p)&&l&&r)return l>r?l:r;/* the later day a chapter was studied, or a common mistake was marked as known */
  return l===undefined?r:r===undefined?l:ln?l:r}
 CL.join=function(b,l,r){const nw=!!l.nw,ln=!nw&&(l.ts||0)>=(r.ts||0);let o;if(b)o=join(b,l,r,"",ln);else{const a=ln?l:r,z=ln?r:l;o={...z,...a};if(nw)o.ch={...l.ch,...r.ch};(nw?RECS.concat("tasks","marks","ia"):RECS).forEach(k=>{const v=join(undefined,l[k],r[k],k,ln);if(v!==undefined)o[k]=v})}
  o.ts=Math.max(l.ts||0,r.ts||0);return o};
