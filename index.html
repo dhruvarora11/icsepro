@@ -983,7 +983,7 @@ summary.mu{font-size:14px}summary{cursor:pointer}
  var b=d.querySelector("button");b.onclick=function(){location.reload()};d.onkeydown=function(e){if(e.key=="Tab"){e.preventDefault();b.focus()}};document.body.appendChild(d);b.focus()}
  window.noStart=function(){bad=1;say()};window.started=function(){if(bad)return;ok=1;if(d)d.remove();d=null};window.canStart=function(){if(!bad&&!(window.CL&&window.MDF&&window.LN&&window.BF5&&window.QGEN))noStart();return !bad};
  setTimeout(function(){if(!ok)say()},12000);addEventListener("load",function(){if(!ok)say()})})()</script>
-<script src="cloud.js?v=5" onerror="noStart()"></script><script src="md.js?v=2"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=9" onerror="noStart()"></script><script src="ask.js?v=14"></script>
+<script src="cloud.js?v=5" onerror="noStart()"></script><script src="md.js?v=2"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=10" onerror="noStart()"></script><script src="ask.js?v=14"></script>
 <script>
 if(!canStart())throw new Error("ICSE Pro: a file did not load");
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);

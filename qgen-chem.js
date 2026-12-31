@@ -436,6 +436,8 @@ G(PER,"tr1","mcq",1,1,trendMcq("g"));
 G(PER,"tr2","mcq",1,1,trendMcq("p"));
 /* tr1 and tr2 name two or three elements but offer four, so they are only kept for links made before 2027. tr1b and tr2b name the four that are offered */
 B.tag(S,["tr1","tr2"],{gone:1});
+/* Boyle's law, Charles' law and the gas equation are in the Class 9 syllabus for 2027, not in the Class 10 one. They are only kept for links made before that was checked (31 December 2026) */
+B.tagRe(S,/^(mc7|gl[12][qsp])$/,{gone:1});
 var G4=[[["Li",3,2,1],["Na",11,3,1],["K",19,4,1],["Cs",55,6,1]],[["Be",4,2,2],["Mg",12,3,2],["Ca",20,4,2],["Ba",56,6,2]],[["F",9,2,7],["Cl",17,3,7],["Br",35,4,7],["I",53,5,7]]];
 function trend4(kind){return function(u){var g=kind=="g",prop=u.pick(["atomic size","metallic character","electronegativity","ionisation potential"]),L=g?u.pick(G4):u.shuf(u.pick([P2,P3])).slice(0,4).sort(function(a,b){return a[3]-b[3]});need(g?L[0][0]!="F"||prop!="metallic character":prop!="ionisation potential");
  var top=u.p(.5),up=g?prop=="atomic size"||prop=="metallic character":prop=="electronegativity",c=(up==top?L[3]:L[0])[0],w=L.map(function(x){return x[0]}).filter(function(x){return x!=c}),W=prop=="atomic size"?["largest","smallest"]:prop=="metallic character"?["greatest","least"]:["highest","lowest"];
