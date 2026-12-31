@@ -52,6 +52,11 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 - `Mat~st4`: 1 question in 8 ("find the missing frequency") was true for every x, so it had no single answer. No longer put into a paper.
 - Old links that hold one of these still open as they were.
 
+### Found by the full test runs, and fixed
+
+- S-01: with the site open in two tabs, "Sign out and remove my work from this device" could leave the work behind. A save of the other tab that was answered at that moment wrote it back. Now nothing is written once the work is taken off, and the other tab clears what it wrote just before. Proof: `s25_start` makes both moments happen every time. Two checks fail on the code before.
+- G-02: the two links under the sign-in buttons could still split at 360 px with a wide font. They are one piece now. Proof: `s27_reach`, at every width.
+
 ### Known and left alone
 
 - `Phy~ra1` and `Phy~ra2` are each the name of two makers. Old links need the names, so they stay. The test fails if another pair appears (C-09).
@@ -65,5 +70,7 @@ Each item has its own id in the commit message. "Before" means the untouched `e6
 | After phase 3 | this laptop | 36 suites, 3,684 passed, 0 failed |
 | Joined with the live version, `dbbc1ff` | fresh copy | 3 failed, all in `s19_loading`: one real fault (the site did not start without `md.js`), now repaired |
 | The site files that went live, `bd45ba3` | fresh copy | 40 suites, 3,907 passed, 0 failed |
+| With the two repairs above, `80191e0` | Linux, in the cloud | 40 suites, 3,913 passed, 0 failed |
+| The same, `80191e0` | GitHub | 40 suites, 3,913 passed, 0 failed |
 
 Runs in between failed one or two checks when the computer was too busy: a 7-second Undo that had gone, a test server that did not answer in time, a limit in milliseconds. Those tests no longer depend on the speed of the computer. The first run on GitHub found one real fault: with a wider font, the line under the sign-in buttons broke in two.

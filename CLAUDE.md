@@ -26,6 +26,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - A new field in `S` must also go in `KEEP` (backups). If it is a record of work, add it to `RECS` in `cloud.js` too.
 - Do not change question wording in `qgen-*.js`. Shared links rebuild a paper from its question ids and check that it is the same. To correct an answer, return the old one as `old` too, so old links still match and show the new one (`Che~ph5`). To retire a maker, tag it `gone:1`; never delete it or reuse its id.
 - Open every window with `openDlg` and close it with `closeDlg`. They keep the focus inside, close on Escape and give the focus back. The single number keys do nothing.
+- When a student’s work is taken off a device, set `GONE` first and then call `forget`. A save still on its way, in this tab or another, may not write it back.
 - Study time is added only by `tCredit`, once for each session. A running timer is kept in `icse_tm:<user>`.
 - A sign-in box is made with `FL`, which gives it a visible label. A subject’s colour comes from `colOf`.
 - A start-up script needs `onerror="noStart()"` and a place in `canStart`, unless the site works without it (`ask.js`, `md.js`).

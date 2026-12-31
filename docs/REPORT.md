@@ -1,6 +1,6 @@
 # Improvement round, January 2027: report
 
-Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2026: first commit `436407e`, where all 33 changed files were compared with the live site and were the same, then one more line in `index.html` (the two links under the sign-in buttons stay on one line with a wider font). Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
+Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2026: first commit `436407e`, where all 33 changed files were compared with the live site and were the same, then one more line in `index.html` (the two links under the sign-in buttons stay on one line with a wider font). The owner then asked for two more repairs in `index.html` to go live, tested as `80191e0`: work taken off a shared device stays off even when a second tab is still saving (S-01), and the two links stay together at every width (G-02). Nothing was run on the live database and `vercel.json` was not changed. Details for each item: `PROGRESS.md`. Choices left for the owner: `DECISIONS.md`.
 
 ## What a student notices
 
@@ -40,7 +40,7 @@ Started from `e61f52a`, joined with the live `21946b2`. Live since 31 December 2
 
 | | Before | After |
 |---|---|---|
-| Browser tests | 31 suites, 2,818 passed, 9 failed | 40 suites, 3,907 passed, 0 failed |
+| Browser tests | 31 suites, 2,818 passed, 9 failed | 40 suites, 3,913 passed, 0 failed |
 | Wrong answers to the pH question, in 2,000 | 1,643 | 0 |
 | Old links that open unchanged | 32 of 32 | 32 of 32, and 4,439 more made by the live version for this check |
 | Daily puzzles 1 to 400 | | all the same as before |
