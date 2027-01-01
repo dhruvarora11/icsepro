@@ -29,4 +29,4 @@ function go(){var M={},bad=[];S.forEach(function(s,i){var e=$("m"+i),ok=BF5.ok(e
  $("be").textContent=bad.length?"Marks must be from 0 to 100. Check "+bad.join(", ")+".":"";var r=BF5.sum(M,S,"English"),n=r.top.length;if(!n){$("bo").innerHTML="";return}
  var out=r.ent.filter(function(e){return r.top.indexOf(e)<0});
  $("bo").innerHTML='<p class="cd">'+(n==5?r.avg.toFixed(2)+"%":"Average so far: "+r.avg.toFixed(2))+'</p><p>'+(n==5?"Your best of 5: ":"")+r.top.map(function(e){return h(e.n)+" <b>"+e.v+"</b>"}).join(", ")+(n==5?".":". Best of 5 needs five subjects. "+(5-n)+" more to go.")+"</p>"+(out.length?'<p class="mu">Not counted: '+out.map(function(e){return h(e.n)+" "+e.v}).join(", ")+".</p>":"")+(r.comp?"":'<p class="warn">Add an English mark, because English always counts.</p>')}
-$("bi").addEventListener("input",go);go()})()</script><script async src="../alive.js?v=1"></script></body></html>
+$("bi").addEventListener("input",go);go()})()</script><script async src="../alive.js?v=2"></script></body></html>

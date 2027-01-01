@@ -211,7 +211,9 @@ function drop(){if(!DG)return;var k=DG.m,f=now()-DG.t<90?.9:0;k.vx=Math.max(-26,
 function say(k){k.sp=.16;label(K[k.k].n,k.X,k.Y+44,3200);snd('tap',corners)}
 document.addEventListener('pointerdown',function(e){g.t=0;if(!live()||e.button||!empty(e.target))return;active();clearTimeout(g.id);var t=e.pointerType=='touch',k=t?null:at(e.clientX,e.clientY);
  if(k){DG={m:k,x:e.clientX,y:e.clientY,vx:0,vy:0,d:0,t:0};pick_(1);cursor('grabbing');return}
- g.x=e.clientX;g.y=e.clientY;g.id=setTimeout(function(){g.on=1;g.t=now();m.t=g.t+6e4;pick_(1)},t?380:190)},{passive:true});
+ g.x=e.clientX;g.y=e.clientY;g.id=setTimeout(function(){g.on=1;g.t=now();m.t=g.t+6e4;if(t)pick_(1)},t?380:190)},{passive:true});
+/* with a mouse, selecting text always wins, also for somebody who presses, waits and only then drags */
+document.addEventListener('selectionchange',function(){if(g.on&&!DG&&String(getSelection()))letGo(1)});
 function up(){if(DG)return drop();if(g.on)m.t=now();letGo()}
 document.addEventListener('pointerup',up,{passive:true});document.addEventListener('pointercancel',up,{passive:true});document.addEventListener('dragstart',function(){DG=null;letGo(1)});
 document.addEventListener('click',function(e){if(!live()||!e.isTrusted||!(e.clientX||e.clientY)||!empty(e.target))return;if(now()-skip<60||String(getSelection()))return;if(g.t){g.t=0;return}var x=e.clientX,y=e.clientY,k;m.t=now();

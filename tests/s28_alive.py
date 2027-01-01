@@ -11,6 +11,7 @@ def ready(g): return until(g,'window.LIVE&&'+I+'.running&&'+I+'.dots>0')
 def pc(p,data=ME,ui=''): b,g,er=ctx(p,1366,850,OUT); start(g,data,f"localStorage.setItem('icse_ui',JSON.stringify({ui}))" if ui else ''); return b,g,er
 # a place in the left margin where there is only background, away from the marks
 SPOT='''()=>{const m=LIVE.info().marks;for(let y=820;y>140;y-=12)for(const x of [60,90,120,40]){const e=document.elementFromPoint(x,y);if((e==document.body||e==document.documentElement||e.matches("main"))&&m.every(k=>Math.hypot(k.x-x,k.y-y)>100))return [x,y]}}'''
+LINE='''()=>{const m=LIVE.info().marks;for(const e of document.querySelectorAll("#p-home h1,#p-home h2,#p-home h3,#p-home p,#p-home b")){const r=e.getBoundingClientRect(),x=Math.round(document.querySelector("#his").getBoundingClientRect().left-30),y=Math.round(r.top+r.height/2);if(r.width<90||r.top<90||r.bottom>innerHeight-20)continue;const u=document.elementFromPoint(x,y);if((u==document.body||u==document.documentElement||u.matches("main"))&&m.every(k=>Math.abs(k.y-y)>60||Math.abs(k.x-x)>150))return [x,Math.round(r.left+r.width*.8),y]}}'''
 
 def choices(p,ck):
     b,g,er=pc(p); ck('new student: the background is there',ready(g)); ck('new student: it moves a medium amount',g.evaluate('LIVE.level()')=='medium'); ck('new student: sounds are off',g.evaluate('document.documentElement.dataset.snd')=='off')
@@ -43,7 +44,11 @@ def mouse(p,ck):
     ck('it never takes a click',g.evaluate('''()=>{for(let x=10;x<innerWidth;x+=40)for(let y=10;y<innerHeight;y+=40)if(document.elementFromPoint(x,y).closest("#amb,#rdl"))return false;return getComputedStyle(document.getElementById("amb")).pointerEvents=="none"}'''))
     g.mouse.dblclick(x,y); ck('double click: dots gather into a figure that has a name',until(g,I+'.figure>.8&&'+I+'.says.length>6'),g.evaluate(I)); ck('double click: and let go again',until(g,I+'.figure==0'))
     g.wait_for_timeout(700); g.mouse.move(x,y); g.mouse.down(); ck('holding pulls the dots in',until(g,I+'.well>.5')); g.mouse.up(); ck('letting go frees them',until(g,I+'.well<.1')); ck('holding: text can be selected again',g.evaluate('document.body.style.userSelect')=='')
-    q=g.locator('#his').bounding_box(); n=g.evaluate(I+'.sides'); g.mouse.move(q['x']-30,q['y']+8); g.mouse.down(); g.mouse.move(q['x']+120,q['y']+8,steps=4); g.wait_for_timeout(500); t=g.evaluate('String(getSelection())'); g.mouse.up(); ck('dragging from the margin still selects text',len(t)>5 and g.evaluate(I+'.well')<.1,t); ck('and draws nothing',g.evaluate(I+'.sides')==n); g.evaluate('getSelection().removeAllRanges()')
+    # from beside a line of text that has no mark next to it: at once, and after a wait long enough to count as holding
+    for wait in (0,600):
+        x1,x2,y1=g.evaluate(LINE); n=g.evaluate(I+'.sides'); g.mouse.move(x1,y1); g.mouse.down(); g.wait_for_timeout(wait); g.mouse.move(x2,y1,steps=4); ok=until(g,'String(getSelection()).length>5',3000); t=g.evaluate('String(getSelection())')
+        ck(f'dragging from the margin selects text, {wait} ms after the press',ok and until(g,I+'.well<.1'),[t,x1,y1]); g.mouse.up(); g.wait_for_timeout(120); ck('and draws nothing',g.evaluate(I+'.sides')==n); g.evaluate('getSelection().removeAllRanges()')
+    g.evaluate('getSelection().removeAllRanges()')
     g.mouse.dblclick(x,y); ck('a double click beside the text selects nothing',g.evaluate('String(getSelection())')==''); until(g,I+'.figure==0'); g.mouse.move(x,y); g.wait_for_timeout(600)
     m=g.evaluate('''()=>LIVE.info().marks.findIndex(k=>{const e=document.elementFromPoint(k.x,k.y);return k.x>20&&k.x<innerWidth-20&&k.y>130&&k.y<innerHeight-40&&(e==document.body||e==document.documentElement||e.matches("main"))})''')
     at=lambda:g.evaluate(f'(k=>[k.x,k.y,k.n,k.far])({I}.marks[{m}])'); k=at(); g.mouse.move(k[0],k[1]); g.wait_for_timeout(500); k=at(); g.mouse.click(k[0],k[1]); ck('a mark says what it is',g.evaluate(I+'.says')==k[2],[k,g.evaluate(I+'.says')])

@@ -2924,7 +2924,7 @@ var R=document.documentElement;
 function topic(){if(!window.LIVE)return;var s='',o;if(cur=='q')s=SUBS[QS];else if(cur=='list'){o=document.querySelectorAll('#lists>.sub[open]');if(o.length==1)s=(o[0].querySelector('summary>span').firstChild.textContent||'').trim()}LIVE.topic(s)}
 ['render','go'].forEach(function(n){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);try{topic()}catch(e){}return r}});
 document.addEventListener('toggle',function(e){if(cur=='list'&&e.target.matches('.sub'))topic()},true);
-if(window.useJS)useJS("alive.js?v=1").then(function(){LIVE.rest=function(){return T.run||cur=="q"&&!!document.querySelector("#p-q .osc")};topic()}).catch(function(){});
+if(window.useJS)useJS("alive.js?v=2").then(function(){LIVE.rest=function(){return T.run||cur=="q"&&!!document.querySelector("#p-q .osc")};topic()}).catch(function(){});
 /* with a mouse: the light under the header follows it, and small cards lean towards it */
 var hd=document.querySelector('header'),hq=0,E=null,box=null,q=0,X=0,Y=0;
 hd.addEventListener('pointermove',function(e){if(e.pointerType=='touch')return;X=e.clientX;if(!hq)hq=requestAnimationFrame(function(){hq=0;hd.style.setProperty('--hx',Math.round(X)+'px')})},{passive:true});
