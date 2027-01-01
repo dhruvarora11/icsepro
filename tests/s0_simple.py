@@ -119,7 +119,7 @@ def olddata(p,out):
     g.evaluate('go("lk")'); g.wait_for_timeout(300); ck('old save: mock marks show in My test marks','Old pre-board' in g.evaluate('document.getElementById("p-lk").innerHTML'))
     ck('old save: not asked for subjects again',g.locator('#sd').count()==0); ck('old save: no errors',not er,er[:3]); b.close()
     b,g,er=ctx(p,360,780,out); start(g)
-    ck('new student: calm background',g.evaluate('document.documentElement.dataset.bg||document.documentElement.dataset.amb||(JSON.parse(localStorage.getItem("icse_ui")||"{}").bg)||"calm"')=='calm')
+    ck('new student: the background moves a medium amount',g.evaluate('document.documentElement.dataset.bg')=='on' and g.evaluate('!document.documentElement.dataset.lvl'))
     g.evaluate('go("acc")'); g.wait_for_timeout(400)
     with g.expect_file_chooser() as f: g.click('button:has-text("Open a backup")')
     f.value.set_files({'name':'old.json','mimeType':'application/json','buffer':json.dumps({'v':1,'user':'x','data':OLD}).encode()}); g.wait_for_timeout(900)

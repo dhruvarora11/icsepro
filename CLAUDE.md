@@ -11,6 +11,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - `ask.js` is the search and Ask box. `traps.js`, `sheet.js`, `exams.js` and `format.js` load only when needed.
 - `bf5.js` holds the best-of-5 sum, for the app and for the guide’s calculator. `report.js` makes the “Something wrong?” message; it sends and stores nothing.
 - The reading pages (about, privacy, terms, 404, `guides/`) share `pages.css` and have no styles of their own.
+- `alive.js` is the living background: one design, the same file on every page. It is decoration, so every page must work without it. It sits behind the page, never takes a click, and answers only on empty background. The choices (on or off, low, medium or high, small sounds) are in `icse_ui` on the device and are set in Colours and background. What was weighed and left out is in `docs/ALIVE.md`. Real progress reaches it through `live` in the motion layer: never call it for something that did not happen.
 - Load such a file with `useJS` (in `md.js`), never with a script tag of its own. It asks again on a new connection when no answer comes, so no page says “Loading…” for ever.
 - Mistakes (`p-ml`, under More) has two parts: the student’s own list, and the common ones in `traps.js`, written in our own words from CISCE’s reports. A card for a chapter that no report mentions uses the report key `own`, and the page says that we wrote it. A chapter with no card must be listed in `TC0` in `index.html` (today none). The cards a student knows are in `S.tk`; which cards were shown stays on the device. `f` on an entry in `S.leaks` is the day the student marked it fixed.
 - Check my answer keeps an answer, an English essay and a Hindi essay apart (`CKD`, `CKE`). The English and Hindi essays have a prompt each (`ckEP`, `ckHP`).
@@ -32,6 +33,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - A start-up script needs `onerror="noStart()"` and a place in `canStart`, unless the site works without it (`ask.js`, `md.js`).
 - Never call our questions official or invent a CISCE marking scheme.
 - Decided by the owner: students need an account (no guest mode), five tabs, Home shows Do this next, Next exam and Today’s tasks, and progress sits under “See my progress”. Results of the daily puzzle stay on the device.
+- Motion is an answer to something: a hover, a focus, a press, real progress. At rest the pages look the same as without it. Everything that moves sits under `.mo`, which is off for people who asked for less motion and in low-power mode. Card light and leaning obey `data-tilt`. No sound unless a student switched sounds on.
 - Do not read `innerWidth` or element sizes inside `render()`. It makes the browser lay out the page twice. Use `matchMedia`.
 - Write for a 15-year-old: short, plain sentences. No fake urgency, no guilt about streaks.
 - One highlighted button (`.p`) on each screen. No sideways scrolling, no text under 12 px, tap targets at least 44 px on phones.

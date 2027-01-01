@@ -91,4 +91,4 @@ function tick(){if(!P||!G)return;awake();if(run){timer();if(secs()%10==0)store()
 setInterval(tick,500);document.addEventListener("visibilitychange",function(){if(!P||G.end)return newDay();awake();if(document.hidden){stop();store()}else{run=seen=Date.now();newDay()}});addEventListener("pagehide",function(){if(P&&!G.end){awake();store()}});
 start();window.DAILY={plan:plan,puzzle:puzzle,number:number,list:LIST,tick:tick,msg:msg};
 })();
-</script></body></html>
+</script><script async src="alive.js?v=1"></script></body></html>
