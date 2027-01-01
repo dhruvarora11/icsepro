@@ -39,7 +39,8 @@ CL.err=function(r){CL.wait=0;const d=r.data||{},c=d.error_code||"",m=String(d.ms
   if(c=="over_email_send_rate_limit"||m.includes("email rate limit")){CL.wait=20;return"Our email service is busy right now, so the email couldn’t be sent. This isn’t your fault. Wait a few minutes and try again"}
   CL.wait=15;return"Too many people are signing in from your network right now. Shared Wi-Fi can do this. Wait a minute and try again"}
  if(c=="signup_disabled")return"Sign-ups are switched off right now";
- if(m.includes("database error"))return"That username is taken. Try another";
+ /* only a refused new account means a name that is taken. Any other database error is the server's own trouble */
+ if(m.includes("database error saving"))return"That username is taken. Try another";
  if(r.status>=500)return"The account server had a short problem. Try again in a minute";
  return"Something went wrong. Try again"};
 
@@ -48,7 +49,8 @@ let rp=null;
 async function refresh(){if(rp)return rp;rp=(async()=>{const s=CL.sess();if(!s)return null;
  const r=await req("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:s.refresh_token}});
  if(r.ok&&r.data&&r.data.access_token){const rem=!!localStorage.getItem(SK);return CL.save({...r.data,user:r.data.user||s.user},rem)}
- if(r.status===400||r.status===401||r.status===403){CL.clear();return"expired"}return null})();
+ /* signed out only when the account server itself says no. A page from something in between (r.data is null then) is not an answer */
+ const d=r.data;if(d&&(r.status===400||((r.status===401||r.status===403)&&(d.error_code||d.error||d.msg)))){CL.clear();return"expired"}return null})();
  try{return await rp}finally{rp=null}}
 async function tok(){let s=CL.sess();if(!s)return null;
  if(s.expires_at-60<Date.now()/1000){const n=await refresh();if(n==="expired")return"expired";if(n)s=n}

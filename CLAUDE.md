@@ -23,7 +23,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 ## Rules
 
 - Never add a secret to the code. The Supabase URL and publishable key are public by design. Every table needs row-level security.
-- Never replace the online copy blindly. Save through `cloudSync`, which joins two devices' work (`CL.join`).
+- Never replace the online copy blindly. Save through `cloudSync`, which joins two devices' work (`CL.join`). When the server does not take a save, `csLater` asks again by itself, with longer and longer waits. Only a real “no” from the account server signs a student out, never an error page or silence.
 - A new field in `S` must also go in `KEEP` (backups). If it is a record of work, add it to `RECS` in `cloud.js` too.
 - Do not change question wording in `qgen-*.js`. Shared links rebuild a paper from its question ids and check that it is the same. To correct an answer, return the old one as `old` too, so old links still match and show the new one (`Che~ph5`). To retire a maker, tag it `gone:1`; never delete it or reuse its id.
 - Open every window with `openDlg` and close it with `closeDlg`. They keep the focus inside, close on Escape and give the focus back. The single number keys do nothing.

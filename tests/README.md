@@ -22,7 +22,7 @@ Tests called s0, s1 and so on share kit.py and need run.py. s10 is saving on two
 
 s19 works out every question's answer from its own text, with formulas written separately from qgen-*.js (s19_keys.js), and compares it with the printed key, 300 times for each question maker. A new maker needs a solver there. s20 opens papers and half-finished answers saved before the answers were corrected (links_old.json, half_old.json).
 
-s21 is the study timer, s22 is every window, signing out and the labels, s23 is the reading pages, s25 is starting up when a file cannot load, s26 is the small repairs of January 2027, and s27 is the best-of-5 sum in the guide and the app, the links between guides, the first screen and "Something wrong?". s28 is the living background and everything that answers a mouse, a finger or the keyboard: it also checks that none of it gets in the way, and that the site works without it.
+s21 is the study timer, s22 is every window, signing out and the labels, s23 is the reading pages, s25 is starting up when a file cannot load, s26 is the small repairs of January 2027, and s27 is the best-of-5 sum in the guide and the app, the links between guides, the first screen and "Something wrong?". s28 is the living background and everything that answers a mouse, a finger or the keyboard: it also checks that none of it gets in the way, and that the site works without it. s29 is the account server being down for a while.
 
 ICSE_JOBS is how many tests run at once and ICSE_MANY how many browsers one test may open. Both follow the number of processors. On a computer that is busy with other work, use ICSE_JOBS=3 ICSE_MANY=2: with too many browsers open, tests fail only because the computer is slow.
 

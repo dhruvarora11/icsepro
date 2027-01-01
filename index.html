@@ -1011,7 +1011,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
  var b=d.querySelector("button");b.onclick=function(){location.reload()};d.onkeydown=function(e){if(e.key=="Tab"){e.preventDefault();b.focus()}};document.body.appendChild(d);b.focus()}
  window.noStart=function(){bad=1;say()};window.started=function(){if(bad)return;ok=1;if(d)d.remove();d=null};window.canStart=function(){if(!bad&&!(window.CL&&window.MDF&&window.LN&&window.BF5&&window.QGEN))noStart();return !bad};
  setTimeout(function(){if(!ok)say()},12000);addEventListener("load",function(){if(!ok)say()})})()</script>
-<script src="cloud.js?v=5" onerror="noStart()"></script><script src="md.js?v=2"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=10" onerror="noStart()"></script><script src="ask.js?v=14"></script>
+<script src="cloud.js?v=6" onerror="noStart()"></script><script src="md.js?v=2"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=10" onerror="noStart()"></script><script src="ask.js?v=14"></script>
 <script>
 if(!canStart())throw new Error("ICSE Pro: a file did not load");
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);
@@ -1042,9 +1042,11 @@ async function cloudTake(){const r=await CL.pull();if(r.expired){cloudExpired();
  const t=+r.row.ts||0,not=o=>{const{ts,bs,nw,...x}=o;return CL.can(x)},was=not(S);if(S.nw)delete S.syA;/* what a new device filled in by itself says nothing about the saved lists */S.ts=S.ts||0;const m=CL.join(BASE,S,sv);m.hist=capH(m.hist||[]);m.curId=S.curId;const diff=not(m)!=was;
  if(diff)S=Object.assign(DEF(),m);const nc=newCh(1);const mine=not(pack().c)!=not(sv);S.ts=mine?Math.max(S.ts||0,t+1):t;setBase(JSON.parse(JSON.stringify(sv)),t);
  if(diff||nc.length){if(S.th)document.documentElement.dataset.theme=S.th;applySubs();render();newSay(nc)}unSync();return mine?2:1}
-async function cloudWork(){let ok=0,n=0;while((csA||csR)&&n++<8){if(csR){csR=0;const w=csA;csA=0;const t=await cloudTake();if(t<0)return;if(!t){ok=0;break}if(t==1&&!w){ok=1;continue}}
+async function cloudWork(){let ok=0,n=0,rd=0;clearTimeout(csT);while((csA||csR)&&n++<8){if(csR){csR=0;const w=csA;csA=0;const t=await cloudTake();if(t<0)return;if(!t){ok=0;rd=1;break}if(t==1&&!w){ok=1;continue}}
   csA=0;S.ts=S.ts||Date.now();sync("☁ saving…");const c=JSON.parse(pack().j),r=await CL.put(c,SEEN);if(r.expired)return cloudExpired();if(r.clash){csR=csA=1;continue}ok=r.ok?1:0;if(!ok)break;setBase(c,c.ts)}
- csA=csR=0;sync(ok?"☁ saved":"⚠ local only");return ok}
+ csA=csR=0;sync(ok?"☁ saved":"⚠ local only");if(ok)csN=0;else csLater(rd);return ok}
+/* The server did not take it: ask again by itself after about 20 seconds, then 40, and so on up to 5 minutes. Each device picks its own moment, so they do not all come back at once */
+let csT=0,csN=0;function csLater(rd){clearTimeout(csT);csT=setTimeout(()=>{if(CLU&&!GONE)cloudSync(rd)},Math.min(300,20*2**csN++)*(750+Math.random()*500))}
 function cloudSync(read){if(read)csR=1;else csA=1;return csP=csP||cloudWork().finally(()=>{csP=null})}
 const cloudPush=()=>cloudSync(0);
 async function cloudInit(){if(!CLU)return;pingStart();sync("☁ syncing…");await cloudSync(1)}
