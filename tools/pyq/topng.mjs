@@ -1,0 +1,2 @@
+import fs from 'fs';import * as mupdf from 'mupdf';import {fileOf} from './lines.mjs';
+fs.mkdirSync('ocr/png',{recursive:true});const ids=process.argv.slice(2);for(const id of ids){const d=mupdf.Document.openDocument(fs.readFileSync(fileOf(id)),'application/pdf');for(let p=0;p<d.countPages();p++){const f=`ocr/png/${id}_${String(p+1).padStart(2,'0')}.png`;if(fs.existsSync(f))continue;fs.writeFileSync(f,d.loadPage(p).toPixmap(mupdf.Matrix.scale(2.5,2.5),mupdf.ColorSpace.DeviceGray,false,true).asPNG())}}

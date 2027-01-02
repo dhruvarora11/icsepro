@@ -44,15 +44,15 @@ def pages(p,out,w,h,theme):
         s=g.evaluate(TINY); tiny.update({k:s} if s else {})
     ck('one highlighted button on every page that has a main action, none elsewhere',not many,many); ck('no sideways scrolling',not wide,wide); ck('every page opens at its top',not off,off); ck('no text under 12 px',not tiny,tiny)
     if w<700: ck('everything to tap is at least 44 px high',not low,low)
-    ck('six tabs, Notes beside Planner',g.evaluate('[...document.querySelectorAll("#nav button")].map(e=>e.textContent)')==['Home','Checklist','Planner','Notes','Practice','More'] )
+    ck('seven tabs, Notes and PYQs beside Planner',g.evaluate('[...document.querySelectorAll("#nav button")].map(e=>e.textContent)')==['Home','Checklist','Planner','Notes','PYQs','Practice','More'] )
     if w<700: ck('the same six in the bottom bar',[x.strip() for x in g.locator('.dkp button').all_inner_texts()]==['Home','Checklist','Planner','Notes','Practice','More'],g.locator('.dkp button').all_inner_texts())
     g.evaluate('go("more")'); g.wait_for_timeout(300)
     if w<700:
         g.evaluate('go("home")'); q=[]; g.add_style_tag(content='.wf #dock,.wf #dock *{font-family:Verdana,"DejaVu Sans",sans-serif!important}')
         for z,wide in ((320,0),(360,0),(w,0),(320,1),(360,1),(w,1)):  # also with a phone's wide letters
             g.evaluate('f=>document.documentElement.classList.toggle("wf",!!f)',wide); g.set_viewport_size({'width':z,'height':h}); g.wait_for_timeout(450); s=g.evaluate('[...document.querySelectorAll(".dkp button span")].map(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return [b.left,b.right]})'); q+=[(z,wide,i) for i in range(5) if s[i+1][0]-s[i][1]<3]
-        g.evaluate('document.documentElement.classList.remove("wf")'); ck('the names of the six tabs never touch, down to the smallest phone',not q,q); g.evaluate('go("more")'); g.wait_for_timeout(300)
-    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
+        g.evaluate('document.documentElement.classList.remove("wf")'); ck('the names of the tabs never touch, down to the smallest phone',not q,q); g.evaluate('go("more")'); g.wait_for_timeout(300)
+    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['PYQs','My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
     g.click('#mol .mr:has-text("Study timer")'); g.wait_for_timeout(300); ck('a line in More opens its tool',g.evaluate('cur')=='timer')
     g.evaluate('go("home")'); g.wait_for_timeout(300); H=g.inner_text('#p-home')
     ck('Home: next step, next exam, tasks, in that order',0<=H.find('Do this next')<H.find('Next exam')<H.find('Today’s tasks')<H.find('See my progress'),H[:300])
@@ -90,7 +90,7 @@ def names(p,out,w,h):
         for n in '234561': g.keyboard.press(n); g.wait_for_timeout(150); r.append(g.evaluate('cur'))
         ck('number keys do nothing: they were too easy to press by accident',r==['home']*6,r)
         g.evaluate('go("home")'); g.keyboard.press('Tab'); seen=set()
-        for _ in range(26): seen.add(g.evaluate('(document.activeElement.innerText||document.activeElement.ariaLabel||"").trim().split("\\n")[0]')); g.keyboard.press('Tab')
+        for _ in range(30): seen.add(g.evaluate('(document.activeElement.innerText||document.activeElement.ariaLabel||"").trim().split("\\n")[0]')); g.keyboard.press('Tab')
         ck('Home works with the Tab key',{'More','Account','Make my first paper','Plan my day','See my progress'}<=seen,sorted(seen))
     g.evaluate('go("ck")'); g.wait_for_timeout(500); G=g.inner_text('#p-ck .keygate')
     ck('an AI tool explains the key when opened, with a way without one','free AI key' in G and 'optional' in G and 'without a key' in G,G)
