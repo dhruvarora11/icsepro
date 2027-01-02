@@ -4,7 +4,7 @@
    Saved work is in S.pq: b = bookmarks, r = marks (a tried, c correct, w wrong, r revise), c = collections, l = papers opened last. */
 window.PYQ = (function () {
   "use strict";
-  var UP = "https://cisce.org/wp-content/uploads/", V = "4", box = function () { return $("pqv"); }, $ = function (i) { return document.getElementById(i); }, E = function (t) { return esc(String(t)); };
+  var UP = "https://cisce.org/wp-content/uploads/", V = "5", box = function () { return $("pqv"); }, $ = function (i) { return document.getElementById(i); }, E = function (t) { return esc(String(t)); };
   var IDX = null, SUB = {}, HAVE = {}, DB = null, LIST = [], SHOWN = 0, DOCS = {}, LIBS = {}, IO = null, VIEW = "", BUSY = 0, SEQ = 0;
   var F = { s: "", ch: [], y: [], k: ["board", "spec", "cfq"], t: "", m: "", d: "", a: 0, q: "", only: null, name: "" };
   var KN = { board: "Board paper", spec: "Specimen paper", cfq: "Competency questions" }, TN = { M: "Multiple choice", N: "Numerical", A: "Application", S: "Structured" };
