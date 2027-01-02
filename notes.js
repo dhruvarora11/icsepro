@@ -227,7 +227,17 @@ window.NOTES = (function () {
     if ($("ntpq")) $("ntpq").onclick = function () { prC(s, c); }; if ($("ntnx")) $("ntnx").onclick = function () { ST = { s: s, c: L[i + 1][0], v: "full", at: "" }; put(1); show().then(top); }; $("ntwr").onclick = function () { wrong(this, s, c); };
     if (v == "cards") cards(D); if (v == "test" || v == "full") wire(D, v == "test", w); if (v == "full") { mistakes(s, c, w); watch(D); } cover();
     if (v == "full" && nt().l != k) { nt().l = k; if (!pct(s, c)) nt().p[k] = 1; save(); }
-    MD.refresh(); if (ST.at) { var a = ST.at; ST.at = ""; goTo(D, a, k); }
+    MD.refresh(); fits(); if (ST.at) { var a = ST.at; ST.at = ""; goTo(D, a, k); }
+  }
+  /* a table never needs sideways scrolling: first smaller letters, then long words may break. Again when the letters, an answer or the screen change */
+  var RZ = null;
+  function fit() {
+    var t = Array.from(box().querySelectorAll(".nta1 .tw")), F = ["f1", "f2", "f3"]; t.forEach(function (e) { e.classList.remove("f1", "f2", "f3"); });
+    F.forEach(function (c) { t = t.filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }); t.forEach(function (e) { e.classList.add(c); if (c == "f3") e.querySelectorAll("th,td").forEach(function (d) { if (/[^\s\d.,%₹]{7}/.test(d.textContent)) d.classList.add("lw"); }); }); });
+  }
+  function fits() {
+    fit(); if (RZ) RZ.disconnect(); var a = box().querySelector(".nta1"); if (!a || !window.ResizeObserver) return;
+    RZ = new ResizeObserver(function () { requestAnimationFrame(fit); }); RZ.observe(a);
   }
   function to(e) { if (!e) return; var h = document.querySelector("header"), p = h && getComputedStyle(h).position, y = e.getBoundingClientRect().top + scrollY - (p == "sticky" || p == "fixed" ? h.offsetHeight : 0) - 70; scrollTo({ top: Math.max(0, y), behavior: "instant" }); var f = e.querySelector("h3") || e; f.tabIndex = -1; f.focus({ preventScroll: true }); }
   /* open at a heading, at a key word, or where the student stopped */
@@ -356,7 +366,7 @@ window.NOTES = (function () {
     ".ntq{margin:0;padding:0;list-style:none;counter-reset:q}.ntq>li{counter-increment:q;padding:14px 0 14px 34px;position:relative;border-top:1px solid var(--ln)}.ntq>li:first-child{border:0}.ntq>li::before{content:counter(q);position:absolute;left:0;top:14px;width:24px;font-weight:600;color:var(--ac)}.ntqq{display:flex;gap:14px;justify-content:space-between}.ntqq>*:first-child{flex:1;min-width:0}.ntqq:has(.fig,.ntk){flex-wrap:wrap}.ntqq>.fig,.ntqq>.ntk{flex:1 1 100%}.ntmk{flex:none;color:var(--mu);font-size:14px}.ntmk::before{content:\"[\"}.ntmk::after{content:\"]\"}.ntsa{min-height:40px;padding:0}.ntan{padding:10px 14px;border-radius:var(--r2);background:var(--s2)}.ntgm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ntgm .chip{min-width:44px;text-align:center}.ntgm[hidden]{display:none}.ntto2{margin-top:14px!important;font-size:17px}",
     ".ntcard{text-align:center;padding:36px 20px;max-width:620px;margin:0 auto 16px}.ntcw{font:600 25px/1.35 var(--fs);margin:18px 0!important;outline:0}.ntcd{font-size:18px;line-height:1.6;margin:0 auto 18px;max-width:46ch;text-align:left}.ntcard .row{justify-content:center}.ntcard .p{min-height:48px}.ntcard .nxh{outline:0}",
     ".ntend{margin-top:20px}.ntend .chips{margin:6px 0 12px}.ntend .nxh{font-size:18px}.ntend .row button{white-space:normal;text-align:left}#ntdn{margin-bottom:12px}",
-    "@media(pointer:coarse){.ntsb .chip,.ntend .chip,.ntgm .chip,.ntsa,.ntb,.ntwr,#ntkl button{min-height:44px}}@media(max-width:480px){.nth1 h2{font-size:25px}.nta1 .md th,.nta1 .md td{padding:7px 8px}.ntq>li{padding-left:28px}}@media(max-width:375px){.nta1 .md table{font-size:.86em}.nta1 .md th,.nta1 .md td{padding:6px}}",
+    "@media(pointer:coarse){.ntsb .chip,.ntend .chip,.ntgm .chip,.ntsa,.ntb,.ntwr,#ntkl button{min-height:44px}}@media(max-width:480px){.nth1 h2{font-size:25px}.nta1 .md th,.nta1 .md td{padding:7px 8px}.ntq>li{padding-left:28px}}@media(max-width:375px){.nta1 .md table{font-size:.86em}.nta1 .md th,.nta1 .md td{padding:6px}}@media screen{.nta1 .md .f1 table{font-size:.86em}.nta1 .md .f1 th,.nta1 .md .f1 td{padding:6px 5px}.nta1 .md .f2 table{font-size:12.5px}.nta1 .md .f2 th,.nta1 .md .f2 td{padding:5px 4px;hyphens:auto}.nta1 .md .f3 .lw{overflow-wrap:anywhere}}",
     "@media print{.ntk pre{white-space:pre-wrap!important}#p-notes .noprint,#p-notes .ntb,#ntsm .mu,.ntwr{display:none!important}.ntg{display:block!important}.nta1,.nta1 *{color:#000!important}.nta1{font-size:10.5pt!important;line-height:1.45!important}.ntan[hidden]{display:block!important}.ntl,.ntt,.nts0,.ntx,.ntf,.nte,.ntk,.ntan,.ntd,.ntw li{background:#fff!important;border:1px solid #999!important}.ntl,.ntt,.nts0,.ntx,.ntf,.nte,.ntk,.ntq>li,.ntd>div,.fig,.ntsh{break-inside:avoid}.ntsh{break-after:avoid}.nts{margin-bottom:16pt}#p-notes .card{border:0;padding:0}}"
   ].join("\n");
 

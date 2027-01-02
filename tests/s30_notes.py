@@ -22,12 +22,16 @@ def op(g,s,c,at=''):
 def every(p,ck,subs,w,th):
     """every chapter of these subjects, one after the other"""
     b,g,er=ctx(p,w,844,OUT,th); start(g,{**H1,'subs':subs})
+    g.add_style_tag(content='.wf,.wf :not(.katex):not(.katex *){font-family:Verdana,"DejaVu Sans",sans-serif!important}')
     for s in subs:
         L=g.evaluate('s=>SYL[s].split("|")',s); bad=[]
         for c in L:
             if not op(g,s,c): bad.append(c+': did not open'); continue
             until(g,'()=>!document.querySelector("#ntmi .mu")'); r=g.evaluate(OUTSIDE)
             if r: bad.append(c+': '+'; '.join(r))
+            for how,on in (('a phone with wide letters','x.classList.add("wf")'),('the biggest letters','x.classList.remove("wf");x.classList.replace("z0","z2")')):  # a table gets smaller by itself, so that nobody has to scroll sideways
+                g.evaluate('()=>{const x=document.querySelector(".nta1");'+on+';return new Promise(r=>setTimeout(r,70))}'); r=g.evaluate(OUTSIDE)
+                if r: bad.append(f'{c}, {how}: '+'; '.join(r))
         ck(f'{s}: all {len(L)} chapters open at {w} and fit',not bad,bad)
     ck(f'{subs[0]} and the next: no errors',not er,er[:3]); b.close()
 
@@ -52,7 +56,7 @@ def use(p,ck,w):
     # Home -> subject -> chapter -> next, and back again
     ck(n+'Home has a Notes card with each subject',J('[...document.querySelectorAll("#ntho .chip")].map(x=>x.textContent.trim())')==['Physics','Chemistry','Mathematics']); g.click('#ntho .chip:nth-child(2)'); ck(n+'a subject opens its chapters',until(g,'()=>document.querySelectorAll(".ntls .mr").length==12') and 'Chemistry' in g.inner_text('.ntli h2') and J('location.hash')=='#notes/chemistry')
     ck(n+'each chapter says how often it was asked','last 5 papers' in g.inner_text('.ntls .mr:nth-child(1)')); g.click('.ntls .mr:nth-child(2)'); until(g,'()=>!!document.querySelector(".nta1 .nts")'); ck(n+'a chapter opens',T()=='Chemical Bonding' and J('location.hash')=='#notes/chemistry/chemical-bonding'); ck(n+'it starts at the top',J('scrollY')==0)
-    g.click('#ntnx'); until(g,'()=>document.querySelector("#p-notes .nth1 h2").textContent.startsWith("Acids")'); ck(n+'Next opens the next chapter',T()=='Acids, Bases and Salts'); g.go_back(); until(g,'()=>!!document.querySelector(".ntls .mr")'); ck(n+'the back button goes to the list',g.locator('.ntls .mr').count()==12,J('location.hash'))
+    g.click('#ntnx'); until(g,'()=>((document.querySelector("#p-notes .nth1 h2")||{}).textContent||"").startsWith("Acids")'); ck(n+'Next opens the next chapter',T()=='Acids, Bases and Salts'); g.go_back(); until(g,'()=>!!document.querySelector(".ntls .mr")'); ck(n+'the back button goes to the list',g.locator('.ntls .mr').count()==12,J('location.hash'))
     # the search
     g.fill('#ntq','couple'); ck(n+'search finds a key word',until(g,'()=>document.querySelectorAll("#ntr .mr").length>0') and 'Force' in g.inner_text('#ntr .mr:nth-child(1)')); g.fill('#ntq','zzqx'); ck(n+'search with no result says what to do','Nothing found' in g.inner_text('#ntr')); g.fill('#ntq','centripetal'); g.click('#ntr .mr:nth-child(1)'); until(g,'()=>!!document.querySelector(".nta1 .nts")')
     ck(n+'a found word opens its chapter at that word',T()=='Force' and g.locator('.ntfl').count()==1 and J('(r=>r.top>0&&r.bottom<innerHeight)(document.querySelector(".ntfl").getBoundingClientRect())'))
@@ -86,7 +90,7 @@ def ways(p,ck):
     b,g,er=ctx(p,390,844,OUT); start(g,{**H1,'subs':['Physics','Hindi'],'ch':{'Physics':['Force','Sound','My own chapter'],'Hindi':['निबंध लेखन']},'syA':{'Hindi':1}}); J=g.evaluate
     g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300); ck('checklist: one you added yourself has none',J('[...document.querySelectorAll(".ch")].filter(x=>x.textContent.includes("My own chapter")).every(x=>!x.querySelector(".chn,.chm"))'))
     g.locator('.chx').first.click(); g.wait_for_timeout(200); g.locator('.chm:visible').first.click(); ck('checklist: a tap on the chapter, then “Read the notes”, opens its notes',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Force' and J('cur')=='notes')
-    g.evaluate('go("home")'); g.wait_for_timeout(400); t=J('NX.c'); g.click('#nxr'); ck('Do this next: “Read the notes” opens its chapter',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)==t,[J(TITLE),t])
+    g.evaluate('go("home")'); g.wait_for_timeout(400); t=J('NX.c'); g.click('#nxr'); ck('Do this next: “Read the notes” opens its chapter',until(g,'c=>(document.querySelector("#p-notes .nth1 h2")||{}).textContent==c&&!!document.querySelector(".nta1 .nts")',t),[J(TITLE),t])
     g.evaluate('go("more")'); g.wait_for_timeout(300); g.locator('#p-more .mr',has_text='Notes').first.click(); ck('More has Notes',until(g,'()=>cur=="notes"&&!!document.querySelector(".ntls .mr")'))
     for q,want in (('notes on force','Force'),('read notes of sound','Sound'),('निबंध लेखन notes','निबंध लेखन')):
         search(g,1,q,False); r=g.inner_text('#dock [data-i="0"]'); ck('Ask: '+q,want in r,r); g.locator('#dock [data-i="0"]').click(); ck('Ask: '+q+' opens it',until(g,f'()=>{{const h=document.querySelector("#p-notes .nth1 h2");return !!h&&h.textContent=="{want}"}}'),J(TITLE))
