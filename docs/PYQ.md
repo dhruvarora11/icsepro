@@ -36,3 +36,7 @@ Never commit a CISCE file, its text, or a picture of it. `tools/pyq/` reads them
 Tests: `tests/s31_pyq.py`. With `ICSE_PAPERS` set to a folder of official files it also cuts real questions and makes real PDFs.
 
 The paths in these tools start with `C:/pyq-source`: change them to where the official files and the 80/20 report are on your computer.
+
+## Opening a question without any file
+
+Each question links to CISCE's own PDF on cisce.org at the right page (`#page=`). On a computer it opens inside the page (`frame-src https://cisce.org` in `vercel.json`), on a phone in a new tab. Board papers are only in zips, so their questions open in the yearly report, which prints every question with its answer: `q[9]` is the page, found by `tools/pyq/qpage.mjs` (run it after `build.mjs`). Adding files is only for making one PDF.
