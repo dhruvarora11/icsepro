@@ -9,6 +9,7 @@ Market :: Any place or way in which buying and selling happens. It may be a stre
 | | **telemarketing** by phone |
 | | **online** shops |
 | | **vending machines** |
+
 | Sorted by | Types |
 |---|---|
 | Place | local, national, international |

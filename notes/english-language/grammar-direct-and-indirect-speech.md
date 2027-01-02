@@ -63,6 +63,7 @@ Use **to** + verb, or **not to** + verb.
 | "Please help me," he said to her. | He **requested** her **to help** him. |
 | "Don't touch the wire," he said. | He **warned** us **not to touch** the wire. |
 | "Let us go home," said Anu. | Anu **suggested that they should** go home. |
+
 | Verb | When |
 |---|---|
 | ordered, commanded | an officer, a king |

@@ -75,6 +75,7 @@ S: % change in quantity = 2 × 5 = **10%**
 | 1 | unitary | between |
 | less than 1 | inelastic | steep slope |
 | 0 | perfectly inelastic | upright line |
+
 | What decides elasticity of **demand** | What decides elasticity of **supply** |
 |---|---|
 | need or luxury | does the good spoil? |

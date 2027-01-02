@@ -24,6 +24,7 @@ Time deposit :: A deposit for a fixed time: fixed and recurring deposits.
 | **Loans** | a fixed sum is put in the account at once; interest on the **whole sum** |
 | **Discounting bills** | the bank pays a bill of exchange before its date and keeps a small part |
 | **Call money** | loans to other banks for a very short time |
+
 | Kind of loan | Time |
 |---|---|
 | short term | up to 1 year |

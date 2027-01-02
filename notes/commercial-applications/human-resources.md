@@ -27,6 +27,7 @@ Recruitment :: Finding people for a job and making them apply for it.
 | How | **promotion, transfer**, old employees, friends of workers | advertisements, employment exchange, colleges, job websites, agencies |
 | Advantages | cheap, quick, known people, gives hope to workers | new ideas, wide choice |
 | Disadvantages | few to choose from, no new ideas, envy | costly, slow, may not fit, old workers feel bad |
+
 | Method | Meaning |
 |---|---|
 | **Direct** | the firm goes to people: visits colleges (campus interviews) |
@@ -41,6 +42,7 @@ Selection :: Choosing the best person from all who applied.
 | Aim | **many** people apply | **one** is chosen |
 | Nature | positive: calls people | negative: sends most away |
 | Order | first | second |
+
 | Interview | Meaning |
 |---|---|
 | **Structured** (planned) | the same fixed questions for all |

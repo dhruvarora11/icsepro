@@ -43,6 +43,7 @@ Central bank :: The highest bank of a country, which issues notes and controls m
 | Lender of the last resort | helps banks when no one else does |
 | Custodian of foreign exchange | keeps foreign money and gold |
 | Controller of credit | see below |
+
 | | RBI | Commercial bank |
 |---|---|---|
 | Aim | public good | profit |
@@ -55,6 +56,7 @@ Central bank :: The highest bank of a country, which issues notes and controls m
 | **Open market operations**: trade in government securities | **sells** |
 | **CRR**: cash kept with the RBI | raises it |
 | **SLR**: cash, gold, securities kept by the bank | raises it |
+
 | Qualitative: for what | In inflation the RBI |
 |---|---|
 | **Margin requirement** | raises it, so loans get smaller |

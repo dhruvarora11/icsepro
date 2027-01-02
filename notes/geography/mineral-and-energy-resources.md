@@ -44,6 +44,7 @@ Fossil fuel :: A fuel made from plants and animals that were buried millions of 
 | **Coal** | electricity, steel, cement, chemicals | Jharkhand (Jharia, Bokaro), West Bengal (Raniganj), Odisha, Chhattisgarh |
 | **Petroleum** | petrol, diesel, kerosene, plastics, fertilisers | Mumbai High, Gujarat (Ankleshwar), Assam (Digboi) |
 | **Natural gas** | cooking, electricity, fertilisers, cars (CNG) | Krishna-Godavari basin, Mumbai High, Assam |
+
 | Kind of coal | Carbon |
 |---|---|
 | **Anthracite** | above 80%; best, hard, little smoke |

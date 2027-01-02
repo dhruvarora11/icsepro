@@ -37,10 +37,12 @@ S: A pays **₹20,000**, B pays **₹10,000**.
 | **Health** | treatment in hospital |
 | **Motor** | vehicles and harm to others |
 | **Theft, crop, travel** | as the name says |
+
 | Life policy | Money is paid |
 |---|---|
 | **Whole life** | only after death |
 | **Endowment** | after a fixed time, or at death if earlier |
+
 | | Life insurance | Fire insurance |
 |---|---|---|
 | On | a life | property |

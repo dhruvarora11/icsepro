@@ -33,6 +33,7 @@ After-sales service :: Help after the sale: fitting, repair, answers.
 | **Mail order** | from a catalogue | books |
 | **Online** | website, app | clothes |
 | **Vending machine** | no salesperson | drinks |
+
 | Sale by | The buyer |
 |---|---|
 | **Inspection** | looks at the goods first |

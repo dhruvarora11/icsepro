@@ -77,6 +77,7 @@ Reflex arc :: The shortest path taken by a nerve impulse in a reflex action.
 | Yellow spot | only cones: the place of **clearest vision** |
 | Blind spot | the optic nerve leaves here; no rods or cones, no image |
 | Aqueous and vitreous humour | liquids that keep the shape and bend light |
+
 | Rods | Cones |
 |---|---|
 | work in dim light | work in bright light |

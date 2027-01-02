@@ -51,6 +51,7 @@ In law a company is a person apart from its members. If all shareholders sell th
 | **Cooperative society** | people join to help each other; **one member, one vote** | Amul |
 | **Public sector** | owned by the government | Indian Railways |
 | **Hindu Undivided Family** | family business led by the eldest (karta) | |
+
 | | Public company | Public sector |
 |---|---|---|
 | Owner | shareholders | government |

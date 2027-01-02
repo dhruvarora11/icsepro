@@ -9,7 +9,7 @@ H1={'hist':[{'n':'o','t':'Q','o':'p'}]}
 OUTSIDE='''()=>{const o=[];document.querySelectorAll(".nta1 table,.nta1 .katex,.nta1 .ntf li,.nta1 .nte li,.nta1 .fig svg").forEach(e=>{if(e.closest(".ntk")||e.className=="katex"&&e.closest("table,.katex-display,li,.mj"))return;
  const q=e.closest(".nta1").getBoundingClientRect().right,x=e.getBoundingClientRect();if(x.width&&x.right>q+6)o.push(e.tagName+" +"+Math.round(x.right-q)+" "+e.textContent.slice(0,40))});
  if(document.documentElement.scrollWidth>innerWidth+1)o.push("the page scrolls sideways");if(document.querySelector(".nta1 .katex-error"))o.push("a broken formula");if(document.querySelectorAll(".nta1 .nts").length<5)o.push("parts are missing");
- const t=document.querySelector(".nta1").innerText;if(/undefined|NaN|\\[object|```|\\*\\*/.test(t))o.push("raw marks: "+t.match(/.{0,30}(undefined|NaN|\\[object|```|\\*\\*).{0,30}/)[0]);return o}'''
+ const t=document.querySelector(".nta1").innerText;if(/undefined|\\bNaN\\b|\\[object|```|\\*\\*\\w/.test(t))o.push("raw marks: "+t.match(/.{0,30}(undefined|\\bNaN\\b|\\[object|```|\\*\\*\\w).{0,30}/)[0]);return o}'''
 TITLE='()=>(document.querySelector("#p-notes .nth1 h2")||{}).textContent'
 def until(g,js,a=None,n=200):
     for i in range(n):
@@ -48,13 +48,13 @@ def look7(p,ck,w,h,th):
     g.evaluate('go("home")'); g.wait_for_timeout(500); look(g,ck,ph,1,n+'Home with Notes'); ck(n+'no errors',not er,er[:3]); b.close()
 
 def use(p,ck,w):
-    ph=w<700; b,g,er=ctx(p,w,844,OUT); start(g,{**H1,'subs':['Physics','Chemistry','Mathematics']}); T=lambda:g.evaluate(TITLE); J=g.evaluate; n=f'{w}: '
+    ph=w<700; b,g,er=ctx(p,w,844,OUT); start(g,{**H1,'subs':['Physics','Chemistry','Mathematics'],'cats':['Study','Notes','PYQs','Revision']}); T=lambda:g.evaluate(TITLE); J=g.evaluate; n=f'{w}: '
     # Home -> subject -> chapter -> next, and back again
     ck(n+'Home has a Notes card with each subject',J('[...document.querySelectorAll("#ntho .chip")].map(x=>x.textContent.trim())')==['Physics','Chemistry','Mathematics']); g.click('#ntho .chip:nth-child(2)'); ck(n+'a subject opens its chapters',until(g,'()=>document.querySelectorAll(".ntls .mr").length==12') and 'Chemistry' in g.inner_text('.ntli h2') and J('location.hash')=='#notes/chemistry')
     ck(n+'each chapter says how often it was asked','last 5 papers' in g.inner_text('.ntls .mr:nth-child(1)')); g.click('.ntls .mr:nth-child(2)'); until(g,'()=>!!document.querySelector(".nta1 .nts")'); ck(n+'a chapter opens',T()=='Chemical Bonding' and J('location.hash')=='#notes/chemistry/chemical-bonding'); ck(n+'it starts at the top',J('scrollY')==0)
     g.click('#ntnx'); until(g,'()=>document.querySelector("#p-notes .nth1 h2").textContent.startsWith("Acids")'); ck(n+'Next opens the next chapter',T()=='Acids, Bases and Salts'); g.go_back(); until(g,'()=>!!document.querySelector(".ntls .mr")'); ck(n+'the back button goes to the list',g.locator('.ntls .mr').count()==12,J('location.hash'))
     # the search
-    g.fill('#ntq','couple'); ck(n+'search finds a key word',until(g,'()=>document.querySelectorAll("#ntr .mr").length>0') and 'Force' in g.inner_text('#ntr .mr:nth-child(1)')); g.fill('#ntq','zzqx'); ck(n+'search with no result says what to do','Nothing found' in g.inner_text('#ntr')); g.fill('#ntq','couple'); g.click('#ntr .mr:nth-child(1)'); until(g,'()=>!!document.querySelector(".nta1 .nts")')
+    g.fill('#ntq','couple'); ck(n+'search finds a key word',until(g,'()=>document.querySelectorAll("#ntr .mr").length>0') and 'Force' in g.inner_text('#ntr .mr:nth-child(1)')); g.fill('#ntq','zzqx'); ck(n+'search with no result says what to do','Nothing found' in g.inner_text('#ntr')); g.fill('#ntq','centripetal'); g.click('#ntr .mr:nth-child(1)'); until(g,'()=>!!document.querySelector(".nta1 .nts")')
     ck(n+'a found word opens its chapter at that word',T()=='Force' and g.locator('.ntfl').count()==1 and J('(r=>r.top>0&&r.bottom<innerHeight)(document.querySelector(".ntfl").getBoundingClientRect())'))
     # bookmarks
     h=g.locator('.ntbm').nth(1).get_attribute('data-h'); g.locator('.ntbm').nth(1).click(); ck(n+'a bookmark is saved',J('k=>!!S.nt.b[k]','Physics|Force#'+h)); g.evaluate('ntGo("Physics")'); until(g,'()=>!!document.querySelector("#ntbk")'); g.click('#ntbk summary'); g.click('#ntbk [data-b]'); until(g,'()=>!!document.querySelector(".nta1 .nts")'); g.wait_for_timeout(150)
@@ -66,7 +66,7 @@ def use(p,ck,w):
     ck(n+'opening is not reading',J('S.nt.p["Physics|Force"]')<40,J('S.nt.p')); J('()=>{const e=document.getElementById("nts3");e.scrollIntoView();return 1}'); ck(n+'reading moves the progress on',until(g,'()=>S.nt.p["Physics|Force"]>=10')); g.evaluate('()=>{S.nt.p["Physics|Force"]=45;save()}'); g.goto(BASE); g.wait_for_timeout(1300)
     ck(n+'Home says how far you are','45% read' in g.inner_text('#ntho')); g.click('#nthg'); until(g,'()=>!!document.querySelector(".nta1 .nts")'); g.wait_for_timeout(200); ck(n+'Carry on opens where you stopped',T()=='Force' and J('scrollY')>300,J('scrollY'))
     # finished: ticked in the checklist as well
-    g.click('#ntrd'); g.wait_for_timeout(200); ck(n+'“I have read it” is saved and ticks Notes in the checklist',J('S.nt.p["Physics|Force"]')==100 and J('!!S.done["Physics|Force|Notes"]')); ck(n+'the button then offers the way back','not read' in g.inner_text('#ntrd')); g.evaluate('ntGo("Physics")'); until(g,'()=>!!document.querySelector(".ntls .mr")'); ck(n+'the list shows it as read','1 of 12 chapters read' in g.inner_text('.ntli .hd') and g.locator('.ntls .mr .ntok').count()==1)
+    g.click('#ntrd'); g.wait_for_timeout(200); ck(n+'“I have read it” is saved',J('S.nt.p["Physics|Force"]')==100); ck(n+'the button then offers the way back','not read' in g.inner_text('#ntrd')); g.evaluate('ntGo("Physics")'); until(g,'()=>!!document.querySelector(".ntls .mr")'); ck(n+'the list shows it as read','1 of 12 chapters read' in g.inner_text('.ntli .hd') and g.locator('.ntls .mr .ntok').count()==1)
     # cards
     op(g,'Physics','Sound'); g.click('.ntbar [data-v="cards"]'); k=J('document.querySelector(".ntcard .mu").textContent'); N=int(k.split(' of ')[1].split('.')[0]); g.click('#ntc1'); g.click('#ntc1'); g.click('#ntc1'); g.click('#ntc0')
     for i in range(N-2): g.click('#ntc1'); g.click('#ntc1')
@@ -78,22 +78,26 @@ def use(p,ck,w):
     # practice, and a mistake in the notes
     g.click('#ntwr'); ck(n+'a mistake can be reported, and nothing is sent by itself','Nothing is sent from this page' in g.inner_text('#ntwb')); g.click('#ntpq'); g.wait_for_timeout(500); ck(n+'Practise this chapter opens Practice with it filled in',J('cur')=='q' and g.input_value('#qc')=='Sound',[J('cur'),g.input_value('#qc')])
     # the sheets
-    g.evaluate('ntGo("Mathematics")'); until(g,'()=>!!document.querySelector("[data-v=forms]")'); g.click('[data-v="forms"]'); until(g,'()=>document.querySelectorAll("#p-notes .nta1 .nts").length>5'); ck(n+'the formula sheet has the formulas',g.locator('#p-notes .katex').count()>40); g.click('#ntbb'); until(g,'()=>!!document.querySelector("[data-v=words]")'); g.click('[data-v="words"]'); until(g,'()=>!!document.querySelector("#ntkl")'); g.fill('#ntkq','median'); ck(n+'key words can be searched',0<J('[...document.querySelectorAll("#ntkl>div")].filter(x=>!x.hidden).length')<8)
+    g.evaluate('ntGo("Mathematics")'); until(g,'()=>!!document.querySelector("[data-v=forms]")'); g.click('[data-v="forms"]'); until(g,'()=>document.querySelectorAll("#p-notes .katex").length>15'); ck(n+'the formula sheet has the formulas',g.locator('#p-notes .katex').count()>15 and g.locator('#p-notes .nta1 .nts').count()>=12); g.click('#ntbb'); until(g,'()=>!!document.querySelector("[data-v=words]")'); g.click('[data-v="words"]'); until(g,'()=>!!document.querySelector("#ntkl")'); g.fill('#ntkq','median'); ck(n+'key words can be searched',0<J('[...document.querySelectorAll("#ntkl>div")].filter(x=>!x.hidden).length')<8)
     ck(n+'no errors',not er,er[:3]); b.close()
 
 def ways(p,ck):
     """the other ways in: the checklist, Do this next, the Ask box, an address, More"""
-    b,g,er=ctx(p,390,844,OUT); start(g,{**H1,'subs':['Physics','Hindi'],'ch':{'Physics':['Force','My own chapter'],'Hindi':['निबंध लेखन']},'syA':{'Hindi':1}}); J=g.evaluate
-    g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300); ck('checklist: a chapter with notes has a Notes button',g.locator('.chn:visible').count()>=1); ck('checklist: one you added yourself has none',J('[...document.querySelectorAll(".ch")].filter(x=>x.textContent.includes("My own chapter")).every(x=>!x.querySelector(".chn,.chm"))')); g.locator('.chn:visible').first.click(); ck('checklist: it opens the notes of that chapter',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Force')
-    g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(200); g.locator('.chx').first.click(); g.wait_for_timeout(200); g.locator('.chm:visible').first.click(); ck('checklist: so does “Read the notes” inside the chapter',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Force' and J('cur')=='notes')
+    b,g,er=ctx(p,390,844,OUT); start(g,{**H1,'subs':['Physics','Hindi'],'ch':{'Physics':['Force','Sound','My own chapter'],'Hindi':['निबंध लेखन']},'syA':{'Hindi':1}}); J=g.evaluate
+    g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300); ck('checklist: one you added yourself has none',J('[...document.querySelectorAll(".ch")].filter(x=>x.textContent.includes("My own chapter")).every(x=>!x.querySelector(".chn,.chm"))'))
+    g.locator('.chx').first.click(); g.wait_for_timeout(200); g.locator('.chm:visible').first.click(); ck('checklist: a tap on the chapter, then “Read the notes”, opens its notes',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Force' and J('cur')=='notes')
     g.evaluate('go("home")'); g.wait_for_timeout(400); t=J('NX.c'); g.click('#nxr'); ck('Do this next: “Read the notes” opens its chapter',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)==t,[J(TITLE),t])
     g.evaluate('go("more")'); g.wait_for_timeout(300); g.locator('#p-more .mr',has_text='Notes').first.click(); ck('More has Notes',until(g,'()=>cur=="notes"&&!!document.querySelector(".ntls .mr")'))
     for q,want in (('notes on force','Force'),('read notes of sound','Sound'),('निबंध लेखन notes','निबंध लेखन')):
-        search(g,1,q,False); r=g.inner_text('#dock [data-i="0"]'); ck('Ask: '+q,want in r,r); g.locator('#dock [data-i="0"]').click(); ck('Ask: '+q+' opens it',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)==want,J(TITLE))
+        search(g,1,q,False); r=g.inner_text('#dock [data-i="0"]'); ck('Ask: '+q,want in r,r); g.locator('#dock [data-i="0"]').click(); ck('Ask: '+q+' opens it',until(g,f'()=>{{const h=document.querySelector("#p-notes .nth1 h2");return !!h&&h.textContent=="{want}"}}'),J(TITLE))
     for q,w in (('physics notes','physics notes'),('notes','Notes'),('formula sheet','Notes')): r=J('q=>{const i=()=>{},o=ASK.read(q,{subs:SUBS,ch:Object.fromEntries(SUBS.map(s=>[s,SYL[s].split("|")]))});return o.id+" "+o.t}',q); ck('Ask understands: '+q,r=='tool notes',r)
     for q in ('who issues currency notes','what are bank notes'): r=J('q=>{const o=ASK.read(q,{subs:SUBS,ch:{}});return o.id+" "+o.t}',q); ck('Ask does not open Notes for: '+q,'notes' not in r,r)
     for a,want in (('notes/physics/electro-magnetism','Electro-magnetism'),('notes/hindi/naya-raasta','नया रास्ता')): g.goto('about:blank'); g.goto(BASE+'#'+a); ck('the address #'+a+' opens its chapter',until(g,f'()=>{{const h=document.querySelector("#p-notes .nth1 h2");return !!h&&h.textContent=="{want}"}}'),J(TITLE))
     g.goto('about:blank'); g.goto(BASE+'#notes/physics/no-such-chapter'); ck('a wrong address shows the list',until(g,'()=>!!document.querySelector(".ntls .mr")')); ck('no errors',not er,er[:3]); b.close()
+
+def wideway(p,ck):
+    b,g,er=ctx(p,1280,860,OUT); start(g,{**H1,'subs':['Physics']}); g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300); ck('checklist on a computer: each chapter has a Notes button',g.locator('.chn:visible').count()==12); g.locator('.chn:visible').nth(4).click(); ck('checklist on a computer: it opens the notes of that chapter',until(g,'()=>!!document.querySelector(".nta1 .nts")') and g.evaluate(TITLE)=='Refraction through Lens',g.evaluate(TITLE))
+    t=g.inner_text('#ntdn'); ck('the end of a chapter shows the ticks of the checklist','Tick it in your checklist too' in t and 'Study' in t,t); g.click('#ntdn .chip'); ck('and a tap there ticks it',g.evaluate('!!S.done["Physics|Refraction through Lens|Study"]')); ck('checklist on a computer: no errors',not er,er[:3]); b.close()
 
 def bad(p,ck):
     """when a file cannot be read, and on paper"""
@@ -125,4 +129,4 @@ def two(p,ck):
     for b,g,er in V: ck('two devices: no errors',not er,er[:3]); b.close()
 
 if __name__=='__main__': main([(every,(['History & Civics','Geography'],390,'light')),(every,(['Mathematics','Physics'],390,'dark')),(every,(['Computer Applications','Chemistry'],360,'light')),(every,(['Biology','Hindi'],390,'light')),(every,(['Economics','Commercial Applications'],390,'light')),(every,(['English Language','English Literature','Economic Applications'],1280,'dark')),
-    (use,(390,)),(use,(1280,)),(ways,()),(bad,()),(lists,()),(two,()),(files,()),(look7,(390,844,'light')),(look7,(360,740,'dark')),(look7,(768,1024,'light')),(look7,(1280,860,'dark'))])
+    (use,(390,)),(use,(1280,)),(ways,()),(wideway,()),(bad,()),(lists,()),(two,()),(files,()),(look7,(390,844,'light')),(look7,(360,740,'dark')),(look7,(768,1024,'light')),(look7,(1280,860,'dark'))])

@@ -10,6 +10,7 @@ Central bank :: The highest bank of a country. In India: the Reserve Bank of Ind
 | Notes | prints them | cannot |
 | Customers | government and banks | people and firms |
 | Foreign exchange | keeps the nation's | only buys and sells |
+
 | Functions of the RBI | Functions of a commercial bank |
 |---|---|
 | issues notes | accepts deposits |
@@ -64,6 +65,7 @@ t.g 160 148 two lines in the corner: only into an account
 | **Order** | the named person, after proof |
 | **Crossed** | only through an account; safest |
 | **Post-dated** | on the later date written on it |
+
 | Advantages | Disadvantages |
 |---|---|
 | no need to carry cash | some people do not accept it |

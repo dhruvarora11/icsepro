@@ -107,6 +107,13 @@ def check(f,t,s,c):
         if re.match(r'(#[^# ]|##[^# ]|Q\d+ |Q: |E |A:\S|!!\S|=\S(?!>)|%% *$)',l) and not l.startswith('=>'): bad(f,f'line {k}: mark not written properly: {l[:40]}')
         if l.startswith('=> ') and ' | ' not in l: bad(f,f'line {k}: a flow needs steps with | between them')
         if l.startswith('>') and not re.match(r'>{1,2} ',l): bad(f,f'line {k}: {l[:30]}')
+    n=0
+    for k,l in enumerate(T.split('\n')):  # tables: a gap between two of them, and every row as wide as the first
+        if not l.startswith('|'): n=0; continue
+        n+=1; sep=bool(re.fullmatch(r'\|(\s*:?-+:?\s*\|)+\s*',l)); w=l.rstrip().count('|')
+        if n==1: wide=w
+        if sep!=(n==2): bad(f,'two tables without an empty line between them, or a table without its line of dashes: '+l[:50])
+        if w!=wide: bad(f,'a row of a table has more or fewer cells than the first: '+l[:60])
     for m in re.finditer(r'```mol\n(.*?)```',t,re.S):
         for l in m[1].strip().split('\n'): structure(f,l)
     if t.count('```')%2: bad(f,'a block that is not closed')

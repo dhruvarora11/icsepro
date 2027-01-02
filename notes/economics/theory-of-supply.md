@@ -72,6 +72,7 @@ Elasticity of supply :: How strongly the quantity supplied answers to a change i
 | Unitary | 1 | |
 | Less than unitary | below 1 | fruit, milk |
 | Perfectly inelastic | 0 | paintings of a dead artist; land |
+
 | Factor | Effect |
 |---|---|
 | **Kind of good** | goods that spoil have inelastic supply; goods that last can be stored |

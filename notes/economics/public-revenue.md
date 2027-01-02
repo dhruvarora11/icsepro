@@ -51,11 +51,12 @@ S: CGST ₹180 and SGST ₹180. The buyer pays ₹2,360.
 | **Proportional** | stays the same | 10% for all |
 | **Regressive** | goes down | a tax on salt |
 | **Degressive** | goes up slowly, then stays the same | |
-| Income (₹) | Progressive | Proportional | Regressive |
+
+| Income | Progressive | Proportional | Regressive |
 |---|---|---|---|
-| 1,00,000 | 5% | 10% | 10% |
-| 5,00,000 | 15% | 10% | 8% |
-| 10,00,000 | 25% | 10% | 5% |
+| ₹1 lakh | 5% | 10% | 10% |
+| ₹5 lakh | 15% | 10% | 8% |
+| ₹10 lakh | 25% | 10% | 5% |
 !! Look at the **rate**, not at the sum. In a proportional tax the rich also pay more rupees, but the same percent.
 ## Non-tax revenue
 | Source | Meaning | Example |
@@ -68,6 +69,7 @@ S: CGST ₹180 and SGST ₹180. The buyer pays ₹2,360.
 | **Special assessment** | from owners whose land became worth more | a new road |
 | **Grants, gifts** | from other governments and people | relief fund |
 | **Interest** | on loans to states | |
+
 | | Tax | Fee |
 |---|---|---|
 | By force? | yes | only if you use the service |

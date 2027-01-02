@@ -7,6 +7,7 @@ International trade :: Buying and selling goods and services between different c
 | **Export** | selling to another country | rice, medicines, software |
 | **Import** | buying from another country | crude oil, gold, machines |
 | **Entrepot trade** | goods are imported and exported again | |
+
 | | Trade at home | International trade |
 |---|---|---|
 | Money | one currency | different currencies |

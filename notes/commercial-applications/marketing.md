@@ -86,6 +86,7 @@ Branding :: The work of giving a product that name and sign.
 | **Brand loyalty** | the customer buys the same brand again and again |
 | **Brand equity** | the extra value a product has because of its name |
 | **Brand promotion** | work to make the brand known |
+
 | For the buyer | For the seller |
 |---|---|
 | easy to find again | keeps customers |
