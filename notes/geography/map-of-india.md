@@ -149,9 +149,8 @@ s.b 134 314 Palk Strait
 s.b 118 336 Gulf of Mannar
 s.b 246 280 Andaman;Sea
 t.g 30 244 ARABIAN;SEA
-t.g 218 250 BAY OF;BENGAL
-a.b 56 184 54 164
-a.b 24 162 30 160
+t.g 262 222 BAY OF;BENGAL
+a.b 66 190 55 166
 ```
 | Feature | Where |
 |---|---|
@@ -190,7 +189,7 @@ s 142 272 Chennai
 f.k 95.3 305.8 3
 n 88 304 Kochi
 f.r 44.8 202.6 4
-n.r 38 200 Mumbai;High
+t.r 36 222 Mumbai;High
 f.r 292.7 115.3 4
 t.r 276 92 Digboi
 f.r 192.7 168.8 4
@@ -211,7 +210,7 @@ p.g M13.2 155.7L19.3 149.2L31.5 150.2L42.8 148.1L38.7 135L32.6 130.6L26.4 120.8L
 a.b 14 300 62 236
 a.b 10 250 54 204
 a.b 24 318 84 290
-t.b 40 334 SW monsoon;Arabian Sea branch
+s.b 4 336 SW monsoon;Arabian Sea branch
 a.b 196 318 226 206
 a.b 236 300 252 182
 p.b M226 170Q222 138 170 124
