@@ -1,0 +1,274 @@
+## 1i
+(b) 2. 7 * 8 is done first: 56 % 3 = 2
+## 1ii
+(c) Character.toUpperCase(char)
+## 1iii
+(b) Integer.parseInt("4578")
+## 1iv
+(d) substring
+## 1v
+(a) 80 bytes. A double takes 8 bytes: 10 × 8 = 80
+## 1vi
+(b) double m = perform(45, 'A')
+## 1vii
+(c) Default constructor
+## 1viii
+(d) System.out.println(x>y? "Precious":"Priceless");
+## 1ix
+(a) 5. Counting starts at 0.
+## 1x
+(d) 6
+## 1xi
+(a) \n
+## 1xii
+(a) String, char, double
+## 1xiii
+(c) initialisation
+## 1xiv
+(c) ob.next().charAt(0)
+## 1xv
+(a) Apparel BridalGown = new Apparel(34);
+## 1xvi
+(a) Dear Child, then "May God Bless You" on the next line, with its quotation marks.
+## 1xvii
+(c) A H L W S. H is the smallest of S, L, W, H, so it changes places with S.
+## 1xviii
+(c) Both (A) and (R) are true.
+## 1xix
+(d) Switch. The keyword is switch, with a small s.
+## 1xx
+(b) -44. x[0][2] is 4 and x[2][0] is -11
+## 2i
+x = x - (x++ + ++x - x + x)
+= 7 - (7 + 9 - 9 + 9)
+= 7 - 16
+= -9
+## 2ii
+Logical error. 2/3 is integer division and gives 0, so the answer is always 1.0.
+Correct code: System.out.println(Math.pow(m, 2.0/3));
+## 2iii
+double s = Math.sqrt(M) + N * N;
+## 2iv
+Searching: finding whether a value is in the array, and where. The array does not change.
+Sorting: arranging the elements in ascending or descending order. The positions of the elements change.
+## 2v
+(a) 9 characters × 2 bytes = 18 bytes
+(b) x[1][2] (row 1, column 2)
+## 2vi
+Output: -10
+The loop runs 4 times (k = 10, 7, 4, 1). It ends with a semicolon, so nothing is printed inside it. After it k is -2, and -2 * 5 = -10.
+## 2vii
+switch (a)
+{
+    case 1:
+    case 2:
+    case 3: System.out.println("Moderate");
+            break;
+    default: System.out.println("Tough");
+}
+(a must be an int.)
+## 2viii
+(a) 5. The first letters that differ are S and N: 83 - 78 = 5
+(b) 15.0 + 17.0 = 32.0
+## 2ix
+void CALCULATE(int a, int b, String s)
+## 2x
+k = 1; m = 5;
+do
+{
+    System.out.println(k * m);
+    k++;
+    m++;
+} while (k <= 10);
+## 3
+import java.util.*;
+class performance
+{
+    String n;           // name of the employee
+    int a, r, ad;       // accuracy, reliability, adaptability
+    double basic, bonus;
+
+    void input()
+    {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Name: ");
+        n = sc.nextLine();
+        System.out.print("Accuracy, reliability, adaptability (1 to 10): ");
+        a = sc.nextInt();
+        r = sc.nextInt();
+        ad = sc.nextInt();
+        System.out.print("Basic salary: ");
+        basic = sc.nextDouble();
+    }
+
+    void calculate()
+    {
+        double average = (a + r + ad) / 3.0;
+        if (average > 7)
+            bonus = basic * 7.5 / 100;
+        else
+            bonus = basic * 5 / 100;
+    }
+
+    void print()
+    {
+        System.out.println("Name: " + n);
+        System.out.println("Bonus: " + bonus);
+    }
+
+    public static void main(String args[])
+    {
+        performance ob = new performance();
+        ob.input();
+        ob.calculate();
+        ob.print();
+    }
+}
+## 4
+import java.util.*;
+class SpecialBuzz
+{
+    public static void main(String args[])
+    {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter a number: ");
+        int n = sc.nextInt();
+        int copy = n, sum = 0;      // sum of the digits
+        while (copy > 0)
+        {
+            sum = sum + copy % 10;
+            copy = copy / 10;
+        }
+        if (n % 10 == 7 && sum % 7 == 0)
+            System.out.println(n + " is a Special buzz number");
+        else
+            System.out.println(n + " is not a Special buzz number");
+    }
+}
+## 5
+import java.util.*;
+class NameSort
+{
+    public static void main(String args[])
+    {
+        Scanner sc = new Scanner(System.in);
+        String nm[] = new String[10];
+        int i, j;
+        System.out.println("Enter 10 names:");
+        for (i = 0; i < 10; i++)
+            nm[i] = sc.nextLine();
+
+        System.out.println("Original array:");
+        for (i = 0; i < 10; i++)
+            System.out.println(nm[i]);
+
+        for (i = 0; i < 9; i++)             // bubble sort
+        {
+            for (j = 0; j < 9 - i; j++)
+            {
+                if (nm[j].compareTo(nm[j + 1]) > 0)
+                {
+                    String t = nm[j];
+                    nm[j] = nm[j + 1];
+                    nm[j + 1] = t;
+                }
+            }
+        }
+
+        System.out.println("Sorted array:");
+        for (i = 0; i < 10; i++)
+            System.out.println(nm[i]);
+    }
+}
+## 6
+import java.util.*;
+class Encode
+{
+    public static void main(String args[])
+    {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the message: ");
+        String s = sc.nextLine();
+        char first = Character.toUpperCase(s.charAt(0));
+        String code;
+        if (first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U')
+            code = "@";
+        else
+            code = "#";
+        for (int i = s.length() - 1; i >= 1; i--)   // the other letters, reversed
+            code = code + s.charAt(i);
+        System.out.println("Original String: " + s);
+        System.out.println("Encoded String: " + code);
+    }
+}
+## 7
+class Overload
+{
+    void display()
+    {
+        int k = 1;
+        for (int i = 1; i <= 3; i++)
+        {
+            for (int j = 1; j <= 3; j++)
+            {
+                System.out.print(k + " ");
+                k++;
+            }
+            System.out.println();
+        }
+    }
+
+    void display(int n, char ch)
+    {
+        if (ch == 'S')
+            System.out.println("Square root: " + Math.sqrt(n));
+        else if (ch == 'C')
+            System.out.println("Cube root: " + Math.cbrt(n));
+        else
+            System.out.println("Wrong choice");
+    }
+
+    double display(double r, double h)
+    {
+        double area = 22.0 / 7 * r * r;
+        return area * h;
+    }
+
+    public static void main(String args[])
+    {
+        Overload ob = new Overload();
+        ob.display();
+        ob.display(64, 'S');
+        ob.display(64, 'C');
+        System.out.println("Volume: " + ob.display(7.0, 10.0));
+    }
+}
+## 8
+import java.util.*;
+class SuperArray
+{
+    public static void main(String args[])
+    {
+        Scanner sc = new Scanner(System.in);
+        int a[][] = new int[4][4];
+        int even = 0, odd = 0;      // sums of the even and odd elements
+        System.out.println("Enter 16 numbers:");
+        for (int i = 0; i < 4; i++)
+        {
+            for (int j = 0; j < 4; j++)
+            {
+                a[i][j] = sc.nextInt();
+                if (a[i][j] % 2 == 0)
+                    even = even + a[i][j];
+                else
+                    odd = odd + a[i][j];
+            }
+        }
+        System.out.println("Sum of even elements = " + even);
+        System.out.println("Sum of odd elements = " + odd);
+        if (even > odd)
+            System.out.println("Array is a super array.");
+        else
+            System.out.println("Array is not a super array.");
+    }
+}
