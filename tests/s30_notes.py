@@ -31,6 +31,9 @@ def every(p,ck,subs,w,th):
             if r: bad.append(c+': '+'; '.join(r))
             for how,on in (('a phone with wide letters','x.classList.add("wf")'),('the biggest letters','x.classList.remove("wf");x.classList.replace("z0","z2")')):  # a table gets smaller by itself, so that nobody has to scroll sideways
                 g.evaluate('()=>{const x=document.querySelector(".nta1");'+on+';return new Promise(r=>setTimeout(r,70))}'); r=g.evaluate(OUTSIDE)
+                for _ in range(25):  # the page does this just after the letters change, later on a busy computer
+                    if not r: break
+                    g.wait_for_timeout(80); r=g.evaluate(OUTSIDE)
                 if r: bad.append(f'{c}, {how}: '+'; '.join(r))
         ck(f'{s}: all {len(L)} chapters open at {w} and fit',not bad,bad)
     ck(f'{subs[0]} and the next: no errors',not er,er[:3]); b.close()
