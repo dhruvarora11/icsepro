@@ -2,7 +2,9 @@
 
 Every chapter in `SYL` (in `index.html`) has one file of notes in `notes/<subject>/<chapter>.md`. `notes.js` turns the file into the page `#notes`. `python tests/notes.py` checks every file and makes `notes/index.js`, the list that the page reads. Run it after every change to a chapter, and raise `NTV` in `index.html` so that browsers take the new list.
 
-File names come from the chapter name. Hindi names are in `notes/files.json`. How often a chapter was asked is in `notes/papers.json`: `[in how many of the last 5 papers, average marks]`, counted from the question database of the 80/20 report.
+File names come from the chapter name. Hindi names are in `notes/files.json`. How often a chapter was asked is in `notes/papers.json`: `[in how many of the last 5 papers, average marks when it came]`, counted from the question database of the 80/20 report. 0 marks means that the marks depend on which book a student chose, so the page gives only the count. A third number is there when fewer than five papers had these texts (English Literature changed in 2025). The commerce subjects have no counts, because those papers are not in the database.
+
+`python tests/notes_java.py` compiles and runs every Java program in the notes and compares what it prints with the ` ```out ` block under it. `%% in: 5 7` after a program is what the student types.
 
 ## How to write a chapter
 
@@ -34,3 +36,19 @@ Rules: our own words, short plain sentences, no long dashes. Never copy a poem, 
 
 | Subject | Chapters | State |
 |---|---|---|
+| Physics | 12 | done |
+| Chemistry | 12 | done |
+| Biology | 14 | done |
+| Mathematics | 18 | done |
+| Computer Applications | 15 | done |
+| History & Civics | 15 | done |
+| Geography | 11 | done |
+| Economics | 14 | done |
+| Economic Applications | 9 | done |
+| Commercial Applications | 12 | done |
+| English Language | 9 | done |
+| English Literature | 13 | done |
+| Hindi | 19 | done |
+| **All** | **173** | written 2 January 2027, no teacher has read them yet |
+
+Where the facts come from: the CISCE syllabus for 2027, the board papers and examiners’ reports of 2023 to 2026, and for a few stories and new laws public web pages. No textbook was at hand, so Hindi and English Literature deserve the first look by a teacher. Two numbers in Civics changed in 2026 (judges of the Supreme Court, the largest size of the Lok Sabha); the notes tell the student to ask the teacher which to write.

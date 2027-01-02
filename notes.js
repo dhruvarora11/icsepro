@@ -157,7 +157,7 @@ window.NOTES = (function () {
 
   /* ---------- the list ---------- */
   function subs() { var me = SUBS.filter(function (s) { return IX[s]; }); return ALLS || !me.length ? me.concat(Object.keys(IX).filter(function (s) { return !me.includes(s); })) : me; }
-  function asked(r) { var f = r[8]; return !f ? "" : f[0] ? "In " + (f[0] == 5 ? "all" : f[0] + " of the") + " last 5 papers, about " + plural(f[1], "mark") : "Not in the last 5 papers"; }
+  function asked(r) { var f = r[8]; return !f ? "" : f[0] ? "In " + (f[2] ? (f[0] == f[2] ? "all " : f[0] + " of the ") + f[2] + " papers with these texts" : (f[0] == 5 ? "all" : f[0] + " of the") + " last 5 papers") + (f[1] ? ", about " + plural(f[1], "mark") + (f[0] > 1 ? " each" : "") : "") : "Not in the last 5 papers"; }
   function crow(s, r, n) {
     var p = pct(s, r[0]), ic = p >= 100 ? '<i class="ntok" data-ic="check" role="img" aria-label="Read"></i>' : '<i class="ntn" aria-hidden="true">' + n + "</i>";
     return '<button class="mr" data-c="' + E(r[0]) + '">' + ic + "<span><b" + lang(s) + ">" + E(r[0]) + "</b><small>" + r[3] + " min" + (r[8] ? " · " + asked(r) : "") + (p > 0 && p < 100 ? ' · <span class="ntpc">' + p + "% read</span>" : p >= 100 ? " · Read" : "") + "</small></span></button>";
@@ -180,7 +180,7 @@ window.NOTES = (function () {
     if ($("ntal")) $("ntal").onclick = function () { ALLS = 1; library(); }; if ($("ntgo")) $("ntgo").onclick = function () { open(l[0], l[1], "last"); };
     $("ntq").oninput = function () { find(this.value); }; 
   }
-  function note(s) { return "“The last 5 papers” are the board papers of 2023, 2024, 2025 and 2026 and the 2026 Improvement paper. These notes were written by AI for ICSE Pro and checked against the CISCE syllabus for 2027. They are not official. If your teacher or your textbook says something different, follow them."; }
+  function note(s) { return (IX[s].ch.some(function (r) { return r[8]; }) ? "“The last 5 papers” are the board papers of 2023, 2024, 2025 and 2026 and the 2026 Improvement paper. " : "") + "These notes were written by AI for ICSE Pro and checked against the CISCE syllabus for 2027. They are not official. If your teacher or your textbook says something different, follow them."; }
   function last() { var l = S.nt && S.nt.l, a = typeof l == "string" ? l.split("|") : 0; if (!a || !IX[a[0]]) return null; var c = a.slice(1).join("|"); return row(a[0], c) ? [a[0], c] : null; }
   function marks() { var b = look("b"); return Object.keys(b).map(function (k) { var i = k.indexOf("#"), q = k.slice(0, i).split("|"); return { k: k, s: q[0], c: q.slice(1).join("|"), h: k.slice(i + 1), t: +b[k] || 0 }; }).filter(function (x) { return row(x.s, x.c); }).sort(function (a, b) { return b.t - a.t; }); }
 

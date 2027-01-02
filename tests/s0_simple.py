@@ -47,7 +47,7 @@ def pages(p,out,w,h,theme):
     ck('five tabs',g.evaluate('[...document.querySelectorAll("#nav button")].map(e=>e.textContent)')==['Home','Checklist','Planner','Practice','More'] )
     if w<700: ck('the same five in the bottom bar',[x.strip() for x in g.locator('.dkp button').all_inner_texts()]==['Home','Checklist','Planner','Practice','More'],g.locator('.dkp button').all_inner_texts())
     g.evaluate('go("more")'); g.wait_for_timeout(300)
-    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
+    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['Notes','My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
     g.click('#mol .mr:has-text("Study timer")'); g.wait_for_timeout(300); ck('a line in More opens its tool',g.evaluate('cur')=='timer')
     g.evaluate('go("home")'); g.wait_for_timeout(300); H=g.inner_text('#p-home')
     ck('Home: next step, next exam, tasks, in that order',0<=H.find('Do this next')<H.find('Next exam')<H.find('Today’s tasks')<H.find('See my progress'),H[:300])

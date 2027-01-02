@@ -1,1 +1,587 @@
-{}
+{
+"Physics": {
+"Force": [
+5,
+7
+],
+"Work, Power and Energy": [
+5,
+5
+],
+"Machines": [
+5,
+6
+],
+"Refraction of Light at Plane Surfaces": [
+5,
+11
+],
+"Refraction through Lens": [
+5,
+5
+],
+"Spectrum": [
+5,
+3
+],
+"Sound": [
+5,
+8
+],
+"Current Electricity": [
+5,
+9
+],
+"Household Circuits": [
+5,
+3
+],
+"Electro-magnetism": [
+5,
+6
+],
+"Calorimetry": [
+5,
+9
+],
+"Radioactivity": [
+5,
+7
+]
+},
+"Chemistry": {
+"Periodic Table and Periodicity": [
+5,
+9
+],
+"Chemical Bonding": [
+5,
+6
+],
+"Acids, Bases and Salts": [
+5,
+7
+],
+"Analytical Chemistry": [
+5,
+7
+],
+"Mole Concept and Stoichiometry": [
+5,
+8
+],
+"Electrolysis": [
+5,
+8
+],
+"Metallurgy": [
+5,
+6
+],
+"Study of Compounds: Hydrogen Chloride": [
+5,
+2
+],
+"Study of Compounds: Ammonia": [
+5,
+6
+],
+"Study of Compounds: Nitric Acid": [
+5,
+4
+],
+"Study of Compounds: Sulphuric Acid": [
+5,
+3
+],
+"Organic Chemistry": [
+5,
+14
+]
+},
+"Biology": {
+"Cell Cycle, Cell Division and Structure of Chromosomes": [
+5,
+5
+],
+"Genetics": [
+5,
+4
+],
+"Absorption by Roots": [
+5,
+4
+],
+"Transpiration": [
+5,
+5
+],
+"Photosynthesis": [
+5,
+6
+],
+"Chemical Coordination in Plants": [
+5,
+3
+],
+"The Circulatory System": [
+5,
+7
+],
+"The Excretory System": [
+5,
+5
+],
+"The Nervous System and Sense Organs": [
+5,
+13
+],
+"The Endocrine System": [
+5,
+8
+],
+"The Reproductive System": [
+5,
+8
+],
+"Human Population": [
+5,
+3
+],
+"Human Evolution": [
+4,
+3
+],
+"Pollution": [
+5,
+6
+]
+},
+"Mathematics": {
+"GST": [
+5,
+3
+],
+"Banking (Recurring Deposit)": [
+5,
+4
+],
+"Shares and Dividends": [
+4,
+3
+],
+"Linear Inequations": [
+5,
+2
+],
+"Quadratic Equations": [
+5,
+6
+],
+"Ratio and Proportion": [
+5,
+3
+],
+"Factorisation of Polynomials": [
+5,
+4
+],
+"Matrices": [
+5,
+4
+],
+"Coordinate Geometry": [
+5,
+10
+],
+"Similarity": [
+5,
+4
+],
+"Loci": [
+4,
+2
+],
+"Circles": [
+5,
+7
+],
+"Constructions": [
+4,
+2
+],
+"Mensuration": [
+5,
+6
+],
+"Trigonometry": [
+5,
+6
+],
+"Statistics": [
+5,
+7
+],
+"Probability": [
+5,
+3
+],
+"Arithmetic and Geometric Progression": [
+5,
+5
+]
+},
+"English Language": {
+"Essay Writing": [
+5,
+20
+],
+"Letter Writing (Formal and Informal)": [
+5,
+10
+],
+"Notice and Email Writing": [
+5,
+10
+],
+"Reading Comprehension": [
+5,
+20
+],
+"Grammar: Tenses and Verb Forms": [
+5,
+4
+],
+"Grammar: Prepositions and Conjunctions": [
+5,
+7
+],
+"Grammar: Transformation of Sentences": [
+5,
+7
+],
+"Grammar: Direct and Indirect Speech": [
+5,
+1
+],
+"Grammar: Active and Passive Voice": [
+4,
+1
+]
+},
+"English Literature": {
+"Drama: Julius Caesar, Act III": [
+3,
+0,
+3
+],
+"Drama: Julius Caesar, Act IV": [
+3,
+0,
+3
+],
+"Drama: Julius Caesar, Act V": [
+3,
+0,
+3
+],
+"Prose: With the Photographer (Stephen Leacock)": [
+3,
+0,
+3
+],
+"Prose: The Elevator (William Sleator)": [
+3,
+0,
+3
+],
+"Prose: The Girl Who Can (Ama Ata Aidoo)": [
+3,
+0,
+3
+],
+"Prose: The Pedestrian (Ray Bradbury)": [
+3,
+0,
+3
+],
+"Prose: The Last Lesson (Alphonse Daudet)": [
+3,
+0,
+3
+],
+"Poetry: Haunted Houses (H.W. Longfellow)": [
+3,
+0,
+3
+],
+"Poetry: The Glove and the Lions (Leigh Hunt)": [
+3,
+0,
+3
+],
+"Poetry: When Great Trees Fall (Maya Angelou)": [
+3,
+0,
+3
+],
+"Poetry: A Considerable Speck (Robert Frost)": [
+3,
+0,
+3
+],
+"Poetry: The Power of Music (Sukumar Ray)": [
+3,
+0,
+3
+]
+},
+"Computer Applications": {
+"Revision of Class IX": [
+5,
+2
+],
+"Elementary Concept of Objects and Classes": [
+5,
+8
+],
+"Values and Data Types": [
+5,
+2
+],
+"Operators in Java": [
+5,
+5
+],
+"Input in Java": [
+4,
+1
+],
+"Mathematical Library Methods": [
+5,
+2
+],
+"Conditional Constructs": [
+5,
+8
+],
+"Iterative Constructs": [
+5,
+15
+],
+"Nested Loops": [
+5,
+4
+],
+"Constructors": [
+5,
+2
+],
+"Library Classes": [
+5,
+3
+],
+"Encapsulation": [
+3,
+1
+],
+"Arrays": [
+5,
+25
+],
+"Functions (Methods)": [
+5,
+6
+],
+"String Handling": [
+5,
+18
+]
+},
+"History & Civics": {
+"Civics: The Union Legislature": [
+5,
+9
+],
+"History: The First War of Independence, 1857": [
+5,
+7
+],
+"History: Growth of Nationalism": [
+4,
+3
+],
+"History: First Phase of the Indian National Movement": [
+5,
+2
+],
+"History: Second Phase of the Indian National Movement": [
+5,
+6
+],
+"History: Mahatma Gandhi and the National Movement": [
+5,
+6
+],
+"History: Forward Bloc and the INA": [
+5,
+3
+],
+"History: Independence and Partition of India": [
+4,
+5
+],
+"History: The First World War": [
+5,
+6
+],
+"History: Non-Aligned Movement": [
+5,
+2
+],
+"Civics: The Union Executive": [
+5,
+10
+],
+"Civics: The Judiciary": [
+5,
+10
+],
+"History: The Second World War": [
+5,
+6
+],
+"History: The United Nations": [
+5,
+4
+],
+"History: Major Agencies of the UN": [
+5,
+3
+]
+},
+"Geography": {
+"Map of India": [
+5,
+9
+],
+"Climate of India": [
+5,
+7
+],
+"Soil Resources": [
+5,
+7
+],
+"Natural Vegetation": [
+5,
+7
+],
+"Water Resources": [
+5,
+7
+],
+"Mineral and Energy Resources": [
+5,
+7
+],
+"Agriculture": [
+5,
+6
+],
+"Manufacturing Industries": [
+5,
+6
+],
+"Transport": [
+5,
+6
+],
+"Waste Management": [
+5,
+7
+],
+"Topographical Map Study": [
+5,
+10
+]
+},
+"Hindi": {
+"साहित्य सागर: कविता 1 (सूर के पद)": [
+3,
+0
+],
+"साहित्य सागर: कविता 2 (विनय के पद)": [
+1,
+0
+],
+"साहित्य सागर: कविता 3 (भिक्षुक)": [
+2,
+0
+],
+"साहित्य सागर: कविता 4 (चलना हमारा काम है)": [
+2,
+0
+],
+"साहित्य सागर: कविता 5 (मातृ मंदिर की ओर)": [
+1,
+0
+],
+"साहित्य सागर: कहानी 1 (बड़े घर की बेटी)": [
+2,
+0
+],
+"साहित्य सागर: कहानी 2 (संदेह)": [
+2,
+0
+],
+"साहित्य सागर: कहानी 3 (भीड़ में खोया आदमी)": [
+1,
+0
+],
+"साहित्य सागर: कहानी 4 (भेड़ें और भेड़िये)": [
+2,
+0
+],
+"साहित्य सागर: कहानी 5 (दो कलाकार)": [
+1,
+0
+],
+"एकांकी संचय": [
+5,
+0
+],
+"नया रास्ता": [
+5,
+0
+],
+"निबंध लेखन": [
+5,
+15
+],
+"पत्र लेखन": [
+5,
+7
+],
+"अपठित गद्यांश": [
+5,
+10
+],
+"व्याकरण: संधि और समास": [
+0,
+0
+],
+"व्याकरण: मुहावरे और लोकोक्तियाँ": [
+5,
+1
+],
+"व्याकरण: विलोम, पर्यायवाची और अनेकार्थी शब्द": [
+5,
+2
+],
+"व्याकरण: वाक्य शुद्धि": [
+5,
+5
+]
+}
+}

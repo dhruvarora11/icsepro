@@ -18,6 +18,8 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - The username is only a name online: students sign in with their email. `CL.rename` asks the database function in `docs/change_username.sql`. On a device-only account it is also the sign-in name and part of every key, so `reLocal` moves the keys in `UKS`. A new `icse_…:<user>` key must go in `UKS` and in `wipe` too.
 - A chapter’s name is the key of a student’s work. To rename one in `SYL`, move the old work too, as `hindiN` does, and change it in `traps.js`.
 - A new chapter in `SYL` reaches students who already have a list only through `SYN` in `index.html` (`newCh`). It adds the chapter once and notes that in `S.syA`, so a deleted chapter stays deleted.
+- The Notes page (`#notes`) is `notes.js`, loaded when it is opened. Each chapter in `SYL` has one file in `notes/<subject>/`, and `tests/notes.py` checks them all and writes `notes/index.js`. How to write one is in `docs/NOTES.md`. After a change to a chapter run it, and raise `NTV` in `index.html`. A new chapter in `SYL` needs a file, or the check fails. Open notes from elsewhere with `ntGo(subject, chapter)`, after asking `ntHas`.
+- What a student did in Notes is in `S.nt`: `p` how far each chapter was read, `b` bookmarks, `k` cards they know, `l` the chapter read last. When two devices disagree, the larger number wins.
 - AI tools use the student's own key, straight from their browser. The site never holds a key.
 
 ## Rules
