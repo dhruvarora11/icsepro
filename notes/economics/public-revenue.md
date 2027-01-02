@@ -45,12 +45,12 @@ S: Tax: 18% of 2,000 = ₹360
 S: CGST ₹180 and SGST ₹180. The buyer pays ₹2,360.
 %% 2000*.18 ~= 360; 360/2 == 180; 2000+360 == 2360
 ## Four tax systems
-| System | When income rises, the **rate** | Example |
+| System | The **rate**, if income rises | Example |
 |---|---|---|
 | **Progressive** | goes up | income tax in India |
 | **Proportional** | stays the same | 10% for all |
-| **Regressive** | goes down; the poor feel it most | a tax on salt |
-| **Degressive** | goes up, but slowly, then stays the same | |
+| **Regressive** | goes down | a tax on salt |
+| **Degressive** | goes up slowly, then stays the same | |
 | Income (₹) | Progressive | Proportional | Regressive |
 |---|---|---|---|
 | 1,00,000 | 5% | 10% | 10% |

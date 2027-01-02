@@ -1197,7 +1197,7 @@ const pLeak=(s,c)=>{const x=String(c).toLowerCase();return(S.leaks||[]).reduce((
 /* The generator: same idea as before (closer exams and more remaining work get more time), now also weighted by weaknesses */
 /* How tough a chapter is, 1 (easy) to 3 (tough). The student's marks and own rating come first (learn.js; weak = tough, strong = easy); a chapter with neither
    starts from the list below, in the same order as SYL. Marks lost in that chapter push it up. Chapters a student typed in start at 2. */
-const HARD={"Physics":"222331231231","Chemistry":"122233212223","Biology":"3322213232211","Mathematics":"112121222332323321","English Language":"321221321","English Literature":"3221222121331","Computer Applications":"121111223212333","History & Civics":"322222331222111","Geography":"23221233113","Hindi":"222221111132113213","Economics":"12322122232221","Economic Applications":"3212232","Commercial Applications":"13322112"};
+const HARD={"Physics":"222331231231","Chemistry":"122233212223","Biology":"33222132322121","Mathematics":"112121222332323321","English Language":"321221321","English Literature":"3221222121331","Computer Applications":"121111223212333","History & Civics":"322222331222111","Geography":"23221233113","Hindi":"2222211111322113213","Economics":"12322122232221","Economic Applications":"312212232","Commercial Applications":"133322112112"};
 function pTough(s,c){const a=LN.look(s,c),r=a.lv,j=SYL[s]?SYL[s].split("|").indexOf(c):-1,l=r?4-r:j<0?2:+(HARD[s]||"")[j]||2;return Math.min(3,l+(a.by=="marks"&&r==3?0:Math.min(1,pLeak(s,c)/4)))}
 /* Shares the day's minutes out again: a tough chapter gets about 2.5 times as long as an easy one. The day's total and its chapters stay the same. */
 function pShare(L,w){const n=L.length;if(n<2)return;const G=Math.floor(L.reduce((a,t)=>a+t.m,0)/5)*5,av=G/n/5,lo=Math.max(5,Math.min(15,Math.floor(av)*5)),hi=Math.max(90,Math.ceil(av*1.5)*5),at=k=>w.map(x=>Math.max(lo,Math.min(hi,k*x)));
@@ -1456,7 +1456,7 @@ setInterval(()=>{const u=osOpen();if(!u||!u.x||document.hidden)return;if(cur=="h
 /* common mistakes (trap cards): traps.js has the cards and both screens, and is loaded only when it is needed.
    A few cards come before a paper, but not before a new student's very first one, and not before a timed exam.
    TC0 lists the chapters that have no card yet, by their place in SYL, so a button never leads to an empty page. Today every chapter has one. */
-const TCS=ALL.slice(),tcUse=()=>useJS("traps.js?v=5"),TC0={};let EXG=0;
+const TCS=ALL.slice(),tcUse=()=>useJS("traps.js?v=6"),TC0={};let EXG=0;
 const tcHas=(s,c)=>{if(!TCS.includes(s))return false;if(!c)return true;const i=SYL[s].split("|").indexOf(c);return i>=0&&!(TC0[s]||[]).includes(i)};
 /* the Mistakes page has two parts: m the student's own, c the common ones. MLP is the one on show, so going back finds it again */
 let MLP="m";
@@ -1761,8 +1761,8 @@ const SYL={"Physics":"Force|Work, Power and Energy|Machines|Refraction of Light 
 "Geography":"Map of India|Climate of India|Soil Resources|Natural Vegetation|Water Resources|Mineral and Energy Resources|Agriculture|Manufacturing Industries|Transport|Waste Management|Topographical Map Study",
 "Hindi":"साहित्य सागर: कविता 1 (सूर के पद)|साहित्य सागर: कविता 2 (विनय के पद)|साहित्य सागर: कविता 3 (भिक्षुक)|साहित्य सागर: कविता 4 (चलना हमारा काम है)|साहित्य सागर: कविता 5 (मातृ मंदिर की ओर)|साहित्य सागर: कहानी 1 (बड़े घर की बेटी)|साहित्य सागर: कहानी 2 (संदेह)|साहित्य सागर: कहानी 3 (भीड़ में खोया आदमी)|साहित्य सागर: कहानी 4 (भेड़ें और भेड़िये)|साहित्य सागर: कहानी 5 (दो कलाकार)|एकांकी संचय|नया रास्ता|निबंध लेखन|पत्र लेखन|अपठित गद्यांश|व्याकरण: संधि और समास|व्याकरण: मुहावरे और लोकोक्तियाँ|व्याकरण: विलोम, पर्यायवाची और अनेकार्थी शब्द|व्याकरण: वाक्य शुद्धि",
 "Economics":"Factors of Production|Elementary Theory of Demand|Elasticity of Demand|Theory of Supply|Meaning and Types of Markets|Meaning and Functions of Money|Commercial Banks|Central Bank|Introduction to Public Finance|Public Revenue|Public Expenditure|Public Debt|Inflation|Consumer Awareness",
-"Economic Applications":"Elementary Theory of Demand and Supply|Money and Banking|Consumer Awareness|Public Finance|Inflation|International Trade|Role of Government in the Economy",
-"Commercial Applications":"Business and Commerce Basics|Types of Business Organisations|Banking|Insurance|Marketing|Advertising|Salesmanship|Transport and Warehousing"};
+"Economic Applications":"Elementary Theory of Demand and Supply|Factors of Production|Market Structures|Money and Banking|Consumer Awareness|Public Finance|Inflation|International Trade|Role of Government in the Economy",
+"Commercial Applications":"Business and Commerce Basics|Types of Business Organisations|Banking|Finance and Accounting|Insurance|Marketing|Advertising|Salesmanship|Human Resources|Public Relations|Issues of the Environment|Transport and Warehousing"};
 /* The poems and stories of साहित्य सागर had only a number until 31 Dec 2026. Their names are from CISCE's list of prescribed books for 2027.
    Everything a student did under the number moves to the full name. This runs each time work is loaded, because another device may still send the old names.
    It keeps the time of the last change (no save()), so an old copy never looks newer than it is. */
@@ -1775,14 +1775,18 @@ function hindiN(){const N={};SYL.Hindi.split("|").forEach(n=>{const m=/^(सा�
    newCh puts each into a list once and notes that in S.syA, so a chapter that is deleted stays deleted. A list with less than half of the
    standard chapters is the student's own and is left alone. For an online account it runs only on the joined copy (cloudTake), because
    another device may have added the chapter, and the student deleted it, already. It keeps the time of the last change, like hindiN. */
-const SYN=[["Biology","Human Evolution","Human Population",/evolution/i],["Hindi","नया रास्ता","एकांकी संचय",/नया\s*रास|na+ya\s*ra+s/i]];
+const SYN=[["Biology","Human Evolution","Human Population",/evolution/i],["Hindi","नया रास्ता","एकांकी संचय",/नया\s*रास|na+ya\s*ra+s/i],
+ ["Economic Applications","Factors of Production","Elementary Theory of Demand and Supply",/factors?\s+of\s+prod/i],["Economic Applications","Market Structures","Factors of Production",/market/i],
+ ["Commercial Applications","Finance and Accounting","Banking",/financ|account/i],["Commercial Applications","Human Resources","Salesmanship",/human\s*res|recruit/i],["Commercial Applications","Public Relations","Human Resources",/public\s*rel/i],["Commercial Applications","Issues of the Environment","Public Relations",/environment/i]];
 function newCh(add){const out=[],p=c=>String(c).split(" (")[0];SYN.forEach(([s,c,af,rx])=>{const L=S.ch&&S.ch[s],k=s+"|"+c;if(!Array.isArray(L)||!L.length||!SYL[s])return;if(!S.syA||typeof S.syA!="object"||Array.isArray(S.syA))S.syA={};if(S.syA[k])return;
-  if(L.some(x=>rx.test(x))){S.syA[k]=1;return}if(!add)return;S.syA[k]=1;const O=SYL[s].split("|").filter(x=>x!=c).map(p),n=L.map(p);if(O.filter(x=>n.includes(x)).length*2<O.length)return;
+  if(L.some(x=>rx.test(x))){S.syA[k]=1;return}if(!add)return;S.syA[k]=1;const O=SYL[s].split("|").filter(x=>!SYN.some(y=>y[0]==s&&y[1]==x)).map(p),n=L.map(p);if(O.filter(x=>n.includes(x)).length*2<O.length)return;
   const i=L.indexOf(af);L.splice(i<0?L.length:i+1,0,c);out.push([s,c])});if(out.length)LN.fresh();return out}
 /* says what is new. A school teaches two of the three Hindi books, so the novel can be taken out again at once */
-function newSay(a){a=a.filter(x=>SUBS.includes(x[0]));if(!a.length||!USER)return;const b=a.filter(x=>x[0]!="Hindi"),h=a.find(x=>x[0]=="Hindi");if(b.length)setTimeout(()=>toast("New in "+b.map(x=>x[0]+": "+x[1]).join(", ")+" ✓"),900);
+function newSay(a){a=a.filter(x=>SUBS.includes(x[0]));if(!a.length||!USER)return;const b=a.filter(x=>x[0]!="Hindi"),h=a.find(x=>x[0]=="Hindi"),g={};b.forEach(([s,c])=>(g[s]=g[s]||[]).push(c));if(b.length)setTimeout(()=>toast("New in "+Object.keys(g).map(s=>s+": "+g[s].join(", ")).join("; ")+" ✓"),900);
  if(h)setTimeout(()=>undoT("New in Hindi: "+h[1]+". Not one of your two books?",()=>{S.ch.Hindi=(S.ch.Hindi||[]).filter(c=>c!=h[1]);save();render()},"Remove"),b.length?3300:900)}
-const BK2=(s,c)=>s=="Hindi"&&["एकांकी संचय","नया रास्ता"].includes(c)&&["एकांकी संचय","नया रास्ता"].every(x=>(S.ch.Hindi||[]).includes(x))?`<p class="mu chv">Schools teach two of the three Hindi books. If this is not one of yours, delete this chapter.</p>`:"";
+const BK2=(s,c)=>s=="Hindi"&&["एकांकी संचय","नया रास्ता"].includes(c)&&["एकांकी संचय","नया रास्ता"].every(x=>(S.ch.Hindi||[]).includes(x))?`<p class="mu chv">Schools teach two of the three Hindi books. If this is not one of yours, delete this chapter.</p>`:(OUT27[s]||[]).includes(c)?`<p class="mu chv">Not in the official syllabus for 2027. You can delete this chapter.</p>`:"";
+/* chapters of older syllabuses. They stay, because students may have work in them */
+const OUT27={"Economic Applications":["Consumer Awareness","International Trade"],"Commercial Applications":["Types of Business Organisations","Insurance","Transport and Warehousing"]};
 const OLD_EL="Drama: The Merchant of Venice, Act I|Drama: The Merchant of Venice, Act II|Drama: The Merchant of Venice, Act III|Drama: The Merchant of Venice, Act IV|Drama: The Merchant of Venice, Act V|Poetry: Treasure Trove (ICSE poems)|Prose: Treasure Trove (short stories)";
 /* Official CISCE ICSE Class 10 (2027) timetable, issued 10 Nov 2026. Exam dates fill in by themselves.
    Row: [date, start, hours, name shown in the full table, subjects in this app, short detail] */
