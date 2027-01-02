@@ -1,0 +1,171 @@
+## 1i
+(d) ₹21,240. 18,000 × 1.18 = 21,240
+## 1ii
+(b) 1 : 2. Ratio = (1/2)² × (2/1) = 1/2
+## 1iii
+(d) double. Interest is directly proportional to the rate.
+## 1iv
+(b) face value
+## 1v
+(d) 3. 25 − 8c = 1, so c = 3
+## 1vi
+(b) 6. (x + 6)² = (x + 3)(x + 10), so 12x + 36 = 13x + 30 and x = 6
+## 1vii
+(d) 2. 1 + 2 − 1 − k = 0, so k = 2
+## 1viii
+(b) −3. −1 × m = 3, so m = −3
+## 1ix
+(a) −1. Slope AB = slope BC gives 1/(x + 1) = y + 1, so xy + x + y = 0. Divide by xy: 1/x + 1/y = −1
+## 1x
+(d) (√2 + 1) : 1. Triangle APQ is half of triangle ABC, so AP : AB = 1 : √2. AP : PB = 1 : (√2 − 1) = (√2 + 1) : 1
+## 1xi
+(c) 60°. Triangle PAB is equilateral, so ∠APB = 60° and ∠AOB = 120°. ∠ACB is half of that.
+## 1xii
+(b) 7 cm. The radius of the sheet becomes the slant height.
+## 1xiii
+(b) A is false, R is true. The left side is secθ(1 + sinθ)(secθ + tanθ) = (secθ + tanθ)², which is not always 1.
+## 1xiv
+(c) Both are true, and R is the correct explanation of A.
+## 1xv
+(c) m + 2
+## 2i
+Volume of cylinder = 22/7 × 3.5² × 7 = 269.5 cm³
+Volume of sphere = 4/3 × 22/7 × 3.5³ = 179.67 cm³
+Water needed = 269.5 − 179.67 = 89.83
+= 90 cm³ (nearest whole number)
+## 2ii
+Let the original speed be x km/h. 1 hour 40 minutes = 5/3 hours.
+400/x − 400/(x + 12) = 5/3
+4800 × 3 = 5x(x + 12)
+x² + 12x − 2880 = 0
+(x + 60)(x − 48) = 0, so x = 48
+(a) Original speed = 48 km/h
+(b) Time at 60 km/h = 400/60 = 6 hours 40 minutes
+## 2iii
+(a) (a + 5 − 5)/3 = 2/3, so a = 2
+(b − 3 + 3)/3 = 1/3, so b = 1
+A is (2, 1)
+(b) Midpoint of AB = (7/2, −1)
+Slope of the median = (−1 − 3)/(7/2 + 5) = −8/17
+y − 3 = −8/17 (x + 5)
+8x + 17y = 11
+## 3i
+(a) Anamika: n = 36
+I = 300 × (36 × 37)/(2 × 12) × 10/100 = ₹1,665
+(b) Sanjeev: n = 24
+I = 500 × (24 × 25)/(2 × 12) × 10/100 = ₹1,250
+Anamika got more, by 1,665 − 1,250 = ₹415
+## 3ii
+The terms are √2, 2√2, 3√2, …
+(a) Arithmetic Progression, with common difference √2
+(b) S₁₀ = 10/2 × (2√2 + 9√2) = 55√2
+p = 55
+## 3iii
+(a) Plot A (2, 3) and B (4, 5).
+(b) A′ (2, −3) and B′ (4, −5)
+(c) A″ (−2, −3)
+(d) Reflection in the origin
+## 4i
+(a) Discount = 20% of 5,000 + 30% of 6,500 = 1,000 + 1,950 = ₹2,950
+(b) Amount after discount = 11,500 − 2,950 = ₹8,550
+GST = 18% of 8,550 = ₹1,539
+## 4ii
+(a) A² = [29  −25 ; −20  24]
+5A = [15  −25 ; −20  10]
+(Each matrix is written row by row, with ; between the rows.)
+(b) A² − 5A = [14  0 ; 0  14] = 14 I
+k = 14
+## 4iii
+Left side = [(secθ + 1) + (secθ − 1)] / √[(secθ − 1)(secθ + 1)]
+= 2 secθ / √(sec²θ − 1)
+= 2 secθ / tanθ
+= (2/cosθ) × (cosθ/sinθ)
+= 2/sinθ = 2 cosecθ = right side
+## 5i
+(a) Number of shares = 7500/150 = 50
+(b) Income = 50 × 6% of 100 = ₹300
+(c) Shares sold = 25. Gain = 25 × (175 − 150) = ₹625
+## 5ii
+3x + 14 > 4x − 2 gives x < 16
+4x − 2 ≥ 3x − 4 gives x ≥ −2
+Solution set = {x : −2 ≤ x < 16, x ∈ R}
+On the number line: a filled circle at −2, a hollow circle at 16, and a thick line joining them.
+## 5iii
+(a) AB/DE = AC/DC = BC/EC
+(b) ∠DEC
+(c) 2² : 3² = 4 : 9
+## 6i
+(a) PQRS is cyclic, so ∠PSR = 180° − 112° = 68°
+(b) The angle between tangent PB and chord PR equals the angle in the other segment.
+∠BPR = ∠PQR = 112°
+(c) PS = SR, so ∠PRS = (180° − 68°)/2 = 56°
+∠PTS = ∠PRS = 56° (angles in the same segment)
+## 6ii
+Take A = 32.5 and i = 5. The mid-values are 22.5, 27.5, 32.5, 37.5, 42.5, 47.5
+t = −2, −1, 0, 1, 2, 3
+ft = −20, −7, 0, 13, 10, 18
+Σf = 50, Σft = 14
+Mean = 32.5 + (14/50) × 5 = 33.9
+= 34 (nearest whole number)
+## 6iii
+(a) At x = 2: 4m − 6 + 6 = 4m
+At x = −3: 27 − 15 − m = 12 − m
+4m = 2(12 − m), so 6m = 24 and m = 4
+(b) Remainder = 4m = 16
+## 7i
+Sample space = {B, I, N, O, C, U, L, A, R, S}, so 10 outcomes
+(a) Vowels: I, O, U, A. P = 4/10 = 2/5
+(b) From A to H, the word has B, C, A. P = 3/10
+## 7ii
+By componendo and dividendo:
+2√(2x + 3) / 2√(2x − 3) = (3 + 1)/(3 − 1) = 2
+Square both sides: (2x + 3)/(2x − 3) = 4
+2x + 3 = 8x − 12
+x = 5/2
+## 7iii
+(a) In triangles PTR and QTP:
+∠T is common.
+∠TPR = ∠TQP (angle between tangent and chord equals the angle in the other segment)
+So ∆PTR ~ ∆QTP (AA)
+(b) PT/QT = TR/TP
+PT² = QT × TR = 25 × 16 = 400
+PT = 20 cm
+## 8i
+Draw the histogram. The tallest bar is 50 – 60.
+Join its top left corner to the top left corner of the next bar, and its top right corner to the top right corner of the bar before it. Drop a line from where they cross to the x-axis.
+Mode = about 54
+## 8ii
+x = [6 ± √(36 + 32)]/2 = [6 ± √68]/2 = (6 ± 8.246)/2
+x = 7.12 or x = −1.12
+## 8iii
+(a) 4 × 22/7 × r² = 616, so r² = 49 and r = 7 cm
+(b) Number of cones = (4/3 × π × 7³) ÷ (1/3 × π × 1.75² × 3.5)
+= 1372 ÷ 10.71875 = 128
+## 9i
+(a) Draw the lighthouse AB, 80 m tall, upright on a level line. Mark the ship at C (nearer) and D (further), with ∠ACB = 55° and ∠ADB = 35°.
+(b) BD = 80 × tan 55° = 80 × 1.4281 = 114.25 m
+BC = 80 × tan 35° = 80 × 0.7002 = 56.02 m
+Distance travelled = 114.25 − 56.02 = 58.23
+= 58 m (nearest metre)
+## 9ii
+Cumulative frequencies: 8, 23, 47, 64, 75, 80
+Plot them against the upper limits 155, 160, 165, 170, 175, 180, start from (150, 0), and draw a smooth curve.
+(a) Median (40th student) = about 163.5 cm
+(b) Lower quartile (20th student) = about 159 cm
+(c) About 71 students are up to 173 cm tall. 80 − 71 = about 9 students
+Answers read from your own graph can differ slightly.
+## 10i
+Let the terms be a/r, a, ar.
+Product: a³ = 27, so a = 3
+Sum: 3/r + 3 + 3r = 21, so r² − 6r + 1 = 0
+(a) r = 3 − 2√2 (about 0.17), because r < 1
+(b) The terms are 9 + 6√2, 3, 9 − 6√2
+## 10ii
+(a) 4y = 3x + 7, so the slope = 3/4
+(b) Slope of the perpendicular line = −4/3
+y = −4/3 x + 2
+4x + 3y = 6
+## 10iii
+(a) Draw AB = 5 cm. At B, make an angle of 60°. With centre A and radius 6.3 cm, cut the arm of the angle at C. Join AC.
+(b) Draw the perpendicular bisectors of AB and BC. They meet at O. With centre O and radius OA, draw the circle through A, B and C.
+(c) Draw the bisector of ∠ABC. This line is the locus.
