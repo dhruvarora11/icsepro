@@ -12,7 +12,10 @@ function r2(v){return Math.round(v*100)/100}
    on a new connection ("omit" makes the browser open one, "no-store" keeps it from waiting for the first request). The first whole file wins and runs once.
    No answer after 20 seconds: it gives up, and the page says so. A file that is coming in slowly gets a minute more. */
 var FILES={};
-window.useJS=function(f){
+window.useJS=function(f){return fetchFile(f,function(t){var s=document.createElement("script");s.textContent=t+"\n//# sourceURL="+f;document.head.appendChild(s)})};
+/* the same for a file of words, such as the notes of a chapter: useText(file) gives its text */
+window.useText=function(f){return fetchFile(f,function(t){return t})};
+function fetchFile(f,use){
   return FILES[f]||(FILES[f]=new Promise(function(ok,no){
     var C=[],run=0,got=0,end=0,t1,t2;
     function stop(){end=1;clearTimeout(t1);clearTimeout(t2);C.forEach(function(c){c.abort()})}
@@ -23,15 +26,14 @@ window.useJS=function(f){
       if(C.length){o.credentials="omit";o.cache="no-store"}
       C.push(c);run++;
       fetch(f,o).then(function(r){if(!r.ok)throw new Error(r.status);my=1;got++;return r.text()}).then(function(t){
-        if(end)return;stop();
-        var s=document.createElement("script");s.textContent=t+"\n//# sourceURL="+f;document.head.appendChild(s);ok();
+        if(end)return;stop();ok(use(t));
       }).catch(function(){if(end)return;run--;got-=my;if(C.length<2)ask();else if(!run)fail()});
     }
     ask();
     t1=setTimeout(function(){if(!got)ask()},5000);
     t2=setTimeout(function(){if(!got)return fail();ask();t2=setTimeout(fail,60000)},20000);
   }));
-};
+}
 
 /* ---------- KaTeX lazy loader ---------- */
 function loadKatex(){
