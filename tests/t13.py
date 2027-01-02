@@ -15,7 +15,7 @@ with sync_playwright() as p:
     check('scramble removed',pg.evaluate('document.querySelectorAll("[class*=scr-]").length')==0)
     pg.screenshot(path=OUT+'/f_home.png')
     # rolling
-    v=pg.evaluate('''async()=>{document.getElementById("prg").open=true;S.log[today()]=5;render();await new Promise(r=>setTimeout(r,900));S.log[today()]=60;render();const a=[];for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,100));a.push([...document.querySelectorAll("#stats .stat")].find(e=>/Minutes/.test(e.textContent)).querySelector("b").textContent)}return a}''')
+    v=pg.evaluate('''async()=>{document.getElementById("prg").open=true;S.log[today()]=5;render();document.getElementById("stats").scrollIntoView({block:"center",behavior:"instant"});await new Promise(r=>setTimeout(r,900));S.log[today()]=60;render();const a=[];for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,100));a.push([...document.querySelectorAll("#stats .stat")].find(e=>/Minutes/.test(e.textContent)).querySelector("b").textContent)}return a}''')
     check('stats roll and land on the right number',v[-1]=='60' and len(set(v))>2 and [int(z) for z in v]==sorted(int(z) for z in v),v)
     # glide
     n=pg.evaluate('''async()=>{document.querySelector("#nav").children[1].dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));await new Promise(r=>setTimeout(r,90));const g=document.querySelectorAll("#nav .glp").length;await new Promise(r=>setTimeout(r,800));return[g,document.querySelectorAll(".glp,.gl").length,cur]}''')
