@@ -26,6 +26,8 @@ Everything else is ordinary text for `MD.fmt`: **bold**, tables, bullets, `$math
 
 Blocks: ` ```java ` for a program, ` ```out ` for what it prints, and ` ```draw width height what it shows ` for a figure. One shape goes on each line: `l` line, `d` dashed line, `a` arrow with its name at the tip, `A` arrow with two heads, `v` line with an arrow in the middle, `c` circle, `f` dot, `e` ellipse, `r` box, `q` box with round corners, `t` `s` `n` words in the middle, from the left, from the right, `T` `S` bold words, `p` path, `z` polygon. `C E R Q P Z` are the same shapes filled. A colour goes after a full stop: `a.p` violet, `.r` red, `.b` blue, `.n` green, `.o` orange, `.g` grey. `;` starts a new line in words.
 
+` ```mol ` draws structures, one on a line: `C-C(d:CH3)-C | 2-methylpropane | C4H10`. Branches go up (`u:`) or down (`d:`), `=` and `#` are double and triple bonds, and the hydrogens are filled in. `tests/notes.py` compares it with the formula. ` ```lewis ` draws electron dots: `Water | O 2, l H 1 0, d H 1 0` is the middle atom with its lone pairs, then each neighbour with its side, shared pairs and lone pairs.
+
 Rules: our own words, short plain sentences, no long dashes. Never copy a poem, a story or a textbook. Nothing here is official. “Mistakes the examiners reported” is added by the page from `traps.js`.
 
 ## What is done

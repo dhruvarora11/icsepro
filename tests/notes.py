@@ -56,6 +56,20 @@ def equation(f,l):
     except Exception as x: return bad(f,f'{x} in {l}')
     if a!=b: bad(f,f'does not balance: {l}  {a} / {b}')
 
+# ---------- structures: the formula of a molecule in a mol block, with the hydrogens filled in from the valency ----------
+VAL=dict(C=4,O=2,N=3,H=1,Cl=1,Br=1,I=1,F=1); BO={'-':1,'=':2,'#':3,'':0}
+def structure(f,l):
+    p=[x.strip() for x in l.split(' | ')]; A=re.findall(r'([A-Z][a-z]?)((?:\([ud]:[^)]*\))*)([-=#]?)',p[0].replace(' ','')); tot={}; prev=''
+    if len(p)<3: return bad(f,'a structure needs its name and formula: '+l)
+    def add(d,k=1):
+        for e,v in d.items(): tot[e]=tot.get(e,0)+v*k
+    for a,br,b in A:
+        n=VAL[a]-BO[b]-BO[prev]; add({a:1}); prev=b
+        for x,g in re.findall(r'\([ud]:([-=#]?)([^)]*)\)',br): n-=BO[x or '-']; add(atoms(g))
+        if n<0: bad(f,f'too many bonds on {a}: {l}')
+        add({'H':n})
+    if {e:v for e,v in tot.items() if v}!=atoms(p[2]): bad(f,f'the structure is {tot}, not {p[2]}: {l}')
+
 # ---------- sums: %% a == b, with the functions of maths ----------
 ENV={k:getattr(math,k) for k in 'sqrt pi log10 ceil floor comb hypot'.split()}|{'sin':lambda d:math.sin(math.radians(d)),'cos':lambda d:math.cos(math.radians(d)),'tan':lambda d:math.tan(math.radians(d)),'atan':lambda v:math.degrees(math.atan(v)),'sum':sum,'abs':abs,'round':round,'range':range,'len':len,'sorted':sorted,'max':max,'min':min,'__builtins__':{}}
 def sums(f,l):
@@ -86,20 +100,22 @@ def check(f,t,s,c):
     if words<480: bad(f,f'only {words} words')
     if not re.search(r'^(!! |= )',t,re.M): bad(f,'nothing to learn by heart (!! …)')
     for k,l in enumerate(L,1):
-        if '—' in l or '–' in l: bad(f,f'line {k}: a long dash')
+        if '—' in l or re.search(r'\s–\s|\w– ',l): bad(f,f'line {k}: a long dash')
         if re.search(r'\b(TODO|TBD|lorem|XXX)\b',l): bad(f,f'line {k}: not finished')
         if l.startswith('~ '): equation(f,l[2:])
         if l.startswith('%%'): sums(f,l[2:])
         if re.match(r'(#[^# ]|##[^# ]|Q\d+ |Q: |E |A:\S|!!\S|=\S(?!>)|%% *$)',l) and not l.startswith('=>'): bad(f,f'line {k}: mark not written properly: {l[:40]}')
         if l.startswith('=> ') and ' | ' not in l: bad(f,f'line {k}: a flow needs steps with | between them')
         if l.startswith('>') and not re.match(r'>{1,2} ',l): bad(f,f'line {k}: {l[:30]}')
+    for m in re.finditer(r'```mol\n(.*?)```',t,re.S):
+        for l in m[1].strip().split('\n'): structure(f,l)
     if t.count('```')%2: bad(f,'a block that is not closed')
     plain=re.sub(r'`[^`\n]*`','',T)
     for l in plain.split('\n'):
         if l.count('**')%2: bad(f,'a ** that is not closed: '+l[:60])
         if len(re.findall(r'(?<!\\)\$',l))%2: bad(f,'a $ that is not closed: '+l[:60])
     for m in re.finditer(r'```(\w*)',t):
-        if m[1] and m[1] not in ('java','out','draw','svg','graph','text'): bad(f,'unknown block '+m[1])
+        if m[1] and m[1] not in ('java','out','draw','svg','graph','text','mol','lewis'): bad(f,'unknown block '+m[1])
     for m in re.finditer(r'^(\{"type".*)$',t,re.M):
         try: json.loads(m[1])
         except Exception as x: bad(f,f'figure: {x}')
