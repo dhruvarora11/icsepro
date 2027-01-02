@@ -76,6 +76,7 @@ S: (b) Of the four children, one is colour blind: **25%**.
 
 E: A man with haemophilia marries a normal woman. What will the children be?
 S: Mother X X, father Xʰ Y. All daughters get Xʰ from the father: **all are carriers**. All sons get Y from the father: **all are normal**.
+
 >> Draw the square first. Then read the question again: does it ask about **all the children** or only about **the sons**?
 
 Q2: What is the phenotypic and the genotypic ratio in F₂ of a monohybrid cross?

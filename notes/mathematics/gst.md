@@ -45,6 +45,7 @@ E: (Working back.) A person pays ₹4,720 for an article, with 18% GST in it. Fi
 S: Let the price be x. Then x × 118 ÷ 100 = 4,720
 S: x = 4,720 × 100 ÷ 118 = **₹4,000**
 %% 4720*100/118 == 4000
+
 >> When many items have different rates, make a table: item, price, discount, taxable value, rate, GST. Add at the end.
 
 Q3: A TV has a marked price of ₹30,000. The discount is 20% and GST is 18%. Find the amount the customer pays.

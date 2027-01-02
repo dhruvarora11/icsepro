@@ -87,6 +87,7 @@ E: A girl stands between two cliffs and fires a toy gun. She hears the first ech
 S: d₁ = 340 × 1 ÷ 2 = 170 m and d₂ = 340 × 1.5 ÷ 2 = 255 m
 S: Distance between the cliffs = 170 + 255 = **425 m**
 %% 340*1/2+340*1.5/2 == 425
+
 >> The sound goes there **and back**. Do not forget the 2.
 
 Q2: A person cannot hear an echo in a small room. Why?

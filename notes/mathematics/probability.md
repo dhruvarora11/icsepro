@@ -63,6 +63,7 @@ S: (b) 1 − 4/15 = **11/15**
 E: A bag has 6 red balls and some blue balls. The probability of a blue ball is twice that of a red one. How many blue balls are there?
 S: Let there be x blue balls: x ÷ (x + 6) = 2 × 6 ÷ (x + 6), so x = **12**
 %% 12/18 == 2*6/18
+
 >> List the favourable outcomes in the answer, not just their number. Write the fraction in its simplest form.
 
 Q2: Cards numbered 1 to 20 are in a box. Find the probability that a card drawn is a perfect square.

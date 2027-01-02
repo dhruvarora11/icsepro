@@ -85,6 +85,7 @@ E: A nucleus $^{226}_{88}Ra$ gives out an alpha particle, and then two beta part
 S: After alpha: A = 226 − 4 = 222, Z = 88 − 2 = 86
 S: After two beta: A = 222, Z = 86 + 2 = **88**. So A = 222 and Z = 88.
 %% 88-2+2 == 88; 226-4 == 222
+
 >> Add the top numbers and the bottom numbers on both sides of every nuclear equation. They must match.
 
 Q2: A nucleus has Z = 84 and A = 210. It gives out an alpha particle. Write Z and A of the new nucleus.

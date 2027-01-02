@@ -151,6 +151,7 @@ Net salary: 24400.0
 | basic | double | basic salary |
 | net | double | net salary |
 | da, hra, pf | double | allowances and deduction |
+
 ^ The variable description for this program.
 >> Write `new ClassName(…)` with a value for each parameter, in the right order and of the right type.
 

@@ -87,6 +87,7 @@ S: Water loses 400 × 4.2 × 30 = 50 400 J
 S: Each gram of ice takes 336 + 4.2 × 10 = 378 J
 S: m = 50 400 ÷ 378 = **133.3 g**
 %% 400*4.2*30/(336+42) ~= 133.3
+
 >> Write one line for each step: warming, melting, warming again. Leaving out the last warming of the melted ice is the commonest slip.
 
 Q2: Why does a burn from hot water hurt, and why is water used in hot water bottles?

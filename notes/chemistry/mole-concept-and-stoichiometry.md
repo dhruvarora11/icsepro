@@ -70,6 +70,7 @@ E: What mass of calcium carbonate is needed to give 5.6 litres of carbon dioxide
 S: CaCO₃ -> CaO + CO₂. 1 mole (100 g) gives 22.4 litres.
 S: Mass = 100 × 5.6 ÷ 22.4 = **25 g**
 %% 40+12+48 == 100; 100*5.6/22.4 == 25
+
 >> Write the balanced equation first. Under it write the mole ratio, then the grams or litres. Put units in every line.
 
 Q2: Calculate the number of moles in 4.9 g of sulphuric acid. (H = 1, S = 32, O = 16)

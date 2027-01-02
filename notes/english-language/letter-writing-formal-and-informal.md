@@ -8,7 +8,7 @@
 | Language | warm, simple | polite, short, exact |
 | Short forms (I'm, don't) | yes | **no** |
 | Subject line | no | **yes** |
-| Ends with | Yours affectionately, | **Yours faithfully,** |
+| Ends with | **Yours lovingly,** | **Yours faithfully,** |
 Formal letter :: A letter to a person in an office, written in polite and exact language.
 Informal letter :: A letter to a friend or relative, written in a warm and simple way.
 ## Layout of an informal letter
@@ -21,7 +21,7 @@ l.g 20 92 300 92
 l.g 20 106 300 106
 l.g 20 120 260 120
 t.b 236 136 4 body, in paragraphs
-s.p 20 160 5 Yours affectionately,
+s.p 20 160 5 Yours lovingly,
 s.p 20 178 6 first name only
 ```
 ## Layout of a formal letter
@@ -41,9 +41,9 @@ s.p 20 220 7 Yours faithfully,
 s.p 20 238 8 full name
 ```
 Salutation :: The greeting of a letter: "Dear Meera," or "Sir,".
-Subscription :: The closing words above your name: "Yours faithfully," or "Yours affectionately,".
+Subscription :: The closing words above your name: "Yours faithfully," or "Yours lovingly,".
 Put a comma after the salutation and after the subscription. Do not mix two styles: write all lines from the left margin.
-!! **Sir** or **Madam** goes with "Yours **faithfully**,". A friend or parent gets "Yours **affectionately**," or "Your loving friend,".
+!! **Sir** or **Madam** goes with "Yours **faithfully**,". A friend or relative gets "Yours **lovingly**,".
 ## The body of an informal letter
 | Paragraph | What |
 |---|---|
@@ -72,7 +72,7 @@ Letter to the editor :: A formal letter to a newspaper, meant to be read by the 
 The question always names two or three things. Example: "Give details of how you plan to revise **and** explain why it would be helpful." Number them in the question and tick them in your letter.
 ## Mistakes in layout that cost marks
 - no date, or no address,
-- "Respected Sir" with "Yours affectionately",
+- "Respected Sir" with "Yours lovingly",
 - a subject line in a friendly letter,
 - "Your's" with an apostrophe: it is **Yours**,
 - your real name or school, if the question gives other names.

@@ -59,6 +59,7 @@ E: If Tₙ = 3n + 2, show that the list is an A.P. and find S₂₀.
 S: T₁ = 5, T₂ = 8, T₃ = 11: the difference is always 3.
 S: S₂₀ = 20/2 × [10 + 19 × 3] = 10 × 67 = **670**
 %% 10*(10+57) == 670; sum(3*n+2 for n in range(1,21)) == 670
+
 >> Write a, d (or r) and n before you use a formula. If two values of n come, check both.
 
 Q2: Find the 20th term of the A.P. 7, 10, 13, …

@@ -114,6 +114,7 @@ S: 1/u = 1/v − 1/f = −1/10 + 1/15 = −1/30, so the object is **30 cm** from
 E: Find the power of a convex lens of focal length 25 cm.
 S: P = 1 ÷ 0.25 = **+4 D**
 %% 1/.25 == 4
+
 >> Write u with its minus sign in the very first line. Most wrong answers in this chapter come from forgetting it.
 
 Q2: Where must an object be placed so that a convex lens forms an image of the same size? Is the image real?

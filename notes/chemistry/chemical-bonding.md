@@ -84,6 +84,7 @@ S: An electrovalent bond. The formula is **AB₂**.
 E: How many shared pairs and lone pairs are there in a molecule of water?
 S: O has 6 outer electrons. Two are shared with two H atoms, so there are **2 shared pairs**. The other four make **2 lone pairs**.
 %% (6-2)/2 == 2
+
 >> After drawing a dot structure, count the electrons round each atom: 8 for all, 2 for hydrogen. Check that the lone pairs are there.
 
 Q2: Draw the electron dot structure of ammonia. How many lone pairs does nitrogen have?

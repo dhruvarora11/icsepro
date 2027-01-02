@@ -41,6 +41,7 @@ E: The temple is 4 tenths to the right of line 21 and 6 tenths above line 45. Wr
 S: Easting: 21 and 4 tenths → 214
 S: Northing: 45 and 6 tenths → 456
 S: Answer: **214456**
+
 Use four figures for big things such as a village or a tank, six for small ones such as a temple, a well or a height.
 ## Contours
 Contour :: A brown line that joins places of the same height above sea level.
@@ -166,7 +167,9 @@ S: 7.4 ÷ 2 = **3.7 km**
 E: An area goes from easting 20 to 25 and from northing 45 to 49. Find the area.
 S: 5 km × 4 km = **20 km²**
 %% (25-20)*(49-45) == 20
+
 For a curved road lay a thread along it, then measure the thread.
+
 >> Always write the unit: km, km² or m. Without it a mark is lost. Count the grid squares twice.
 
 Q2: What do closely spaced contours show? What do widely spaced ones show?

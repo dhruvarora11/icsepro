@@ -25,6 +25,7 @@ S: f(3) = 3: 27 + 9a + 3b + 6 = 3, so 3a + b = −10
 S: f(2) = 0: 8 + 4a + 2b + 6 = 0, so 2a + b = −7
 S: Subtract: **a = −3**, and then **b = −1**
 %% 27+9*(-3)+3*(-1)+6 == 3; 8+4*(-3)+2*(-1)+6 == 0
+
 **What must be added or subtracted?**
 - To make it exactly divisible, **subtract the remainder**.
 - Or **add** the remainder with its sign changed.
@@ -63,6 +64,7 @@ E: What number must be subtracted from 2x³ − 5x² + 5x so that the result has
 S: f(3/2) = 2 × 27/8 − 5 × 9/4 + 15/2 = 6.75 − 11.25 + 7.5 = 3
 S: Subtract the remainder: **3**
 %% 2*1.5**3-5*1.5**2+5*1.5 == 3
+
 Remainder :: What is left after division. Dividend = divisor × quotient + remainder.
 Degree :: The highest power of x in a polynomial. Here it is never more than 3.
 >> End with one line that shows **all the factors multiplied together**. Do not stop at (x − 1)(x² + x − 6).

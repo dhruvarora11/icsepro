@@ -60,6 +60,7 @@ E: The product of two consecutive even natural numbers is 168. Find them.
 S: x(x + 2) = 168, so x² + 2x − 168 = 0 and (x + 14)(x − 12) = 0
 S: x = 12. The numbers are **12 and 14**.
 %% 12*14 == 168
+
 >> Put brackets round b before you square it: (−4)² is 16, not −16. Keep all the digits to the last step, then round once.
 
 Q3: Solve x² − 3x − 10 = 0.

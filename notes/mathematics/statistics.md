@@ -29,6 +29,7 @@ E: Find the mean by the step-deviation method.
 | | **80** | | | **−6** |
 S: Mean = 35 + (−6 ÷ 80) × 10 = 35 − 0.75 = **34.25**
 %% 4+10+16+24+14+8+4 == 80; -12-20-16+14+16+12 == -6; 35-6/80*10 == 34.25; (20+150+400+840+630+440+260)/80 == 34.25
+
 **Classes like 1–10, 11–20 (discontinuous):** make them continuous first. Subtract 0.5 from each lower limit and add 0.5 to each upper limit: 0.5–10.5, 10.5–20.5.
 ## Histogram and mode
 Histogram :: A graph of bars without gaps, in which the height of each bar is the frequency of the class.

@@ -93,11 +93,11 @@ Correlative conjunctions :: Pairs that must stay together: either ... or, neithe
 - No sooner **did** he sit down **than** the bell rang.
 >> If you are not sure, say the whole phrase aloud in your head: "fond in music, fond for music, fond of music". Your ear often knows it.
 
-Q2: Fill in: She is good \_\_\_ chess but afraid \_\_\_ dogs.
+Q2: Fill in: She is good _____ chess but afraid _____ dogs.
 A: at; of.
-Q2: Fill in: He was accused \_\_\_ theft. The case was looked \_\_\_ by the police.
+Q2: Fill in: He was accused _____ theft. The case was looked _____ by the police.
 A: of; into.
-Q2: Fill in: Divide the sweets \_\_\_ the ten children. I have not seen her \_\_\_ Monday.
+Q2: Fill in: Divide the sweets _____ the ten children. I have not seen her _____ Monday.
 A: among; since.
 Q2: Correct: "Although he was ill, but he came." "We discussed about the plan."
 A: Although he was ill, he came. We discussed the plan.

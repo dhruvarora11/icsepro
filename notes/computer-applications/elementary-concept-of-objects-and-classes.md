@@ -101,6 +101,7 @@ class Box
 ```out
 Volume = 24
 ```
+
 >> Use the class name, variable names and method names **exactly** as the question gives them. Declare the member variables at the top of the class, outside every method.
 
 Q2: Write two differences between a class and an object.

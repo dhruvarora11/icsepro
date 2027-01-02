@@ -151,6 +151,7 @@ class Ser
 30.0
 ```
 %% 2+4+8+16 == 30
+
 >> Copy the prototype from the question word for word. If it says `int`, return the answer; if it says `void`, print it inside the method.
 
 Q2: Write the prototype of a method `check` that takes a char and an int, and gives true or false.

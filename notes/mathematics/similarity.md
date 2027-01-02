@@ -57,6 +57,7 @@ E: A model of a ship is made to a scale of 1 : 200. The model is 1.5 m long and 
 S: Length = 1.5 × 200 = **300 m**
 S: Area = 4.5 × 200² = **1,80,000 m²**
 %% 1.5*200 == 300; 4.5*200**2 == 180000
+
 >> Write a reason in brackets after every pair of equal angles, and name the test (AA). Without reasons you lose marks.
 
 Q3: △PQR ~ △XYZ. PQ = 6 cm, XY = 9 cm and QR = 8 cm. Find YZ and the ratio of their areas.

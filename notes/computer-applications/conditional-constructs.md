@@ -132,6 +132,7 @@ class Menu
 1. Circle  2. Square
 Area = 36.0
 ```
+
 >> In a menu question, never forget the default message and the break after every case. Both have marks.
 
 Q2: What happens if break is left out of a switch?

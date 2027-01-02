@@ -136,9 +136,9 @@
     if (formal) {
       if (sir ? w != "faithfully" : !/^(faithfully|sincerely)$/.test(w)) add("fix", e, sir ? "“Dear Sir” or “Dear Madam” goes with “Yours faithfully”." : "This ending does not suit a formal " + (email ? "email" : "letter") + ".", "Write “Yours " + (sir ? "faithfully" : "sincerely") + ",”.");
       else if (!sir && w == "faithfully") add("check", e, "With a name in the greeting, the usual pair is “Yours sincerely”.", "Or start with “Dear Sir,” or “Dear Madam,” and keep “Yours faithfully”.");
-    } else if (w == "faithfully" || /servant|obedient/.test(k)) add("fix", e, "This is the ending of a formal letter.", "Write “Yours lovingly,” or “Yours affectionately,”.");
-    else if (/^your (child|son|daughter|grandson|granddaughter|grandchild)$/.test(k)) add("fix", e, "Examiners list endings like “Your child” as a mistake.", "Write “Yours lovingly,” or “Yours affectionately,”.");
-    else if (!/^(lovingly|affectionately)$/.test(w)) add("check", e, "“Yours lovingly” and “Yours affectionately” are the endings examiners suggest.", "Change it if you are writing to family or a close friend.");
+    } else if (w == "faithfully" || /servant|obedient/.test(k)) add("fix", e, "This is the ending of a formal letter.", "Write “Yours lovingly,”.");
+    else if (/^your (child|son|daughter|grandson|granddaughter|grandchild)$/.test(k)) add("fix", e, "Examiners list endings like “Your child” as a mistake.", "Write “Yours lovingly,”.");
+    else if (!/^(lovingly|affectionately)$/.test(w)) add("check", e, "“Yours lovingly,” is the usual ending of a friendly letter.", "Change it if you are writing to family or a close friend.");
     if (/^[a-z]/.test(e)) add("fix", e, "The ending begins with a capital letter.", "Write “Yours”.");
     if (/^Your['’]?s?\s+[A-Z]/.test(e)) add("check", e, "Only the first word needs a capital letter.", "Write “" + e.replace(/(\s)([A-Z])/g, function (_, a, b) { return a + b.toLowerCase(); }) + "”.");
     if (!/,$/.test(e)) add("check", e, "The ending usually has a comma after it.", "Write “" + e.replace(/\.+$/, "") + ",”.");

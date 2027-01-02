@@ -6,6 +6,7 @@ It needs two things: **most** prices go up, and they **go on** going up. One dea
 E: ₹500 buys 10 kg of a grain at ₹50. Prices rise by 25%. How much can it buy now?
 S: New price: 50 × 1.25 = ₹62.50. Quantity: 500 ÷ 62.50 = **8 kg**
 %% 50*1.25 == 62.5; 500/62.5 == 8
+
 Value of money :: What one rupee can buy. When prices go up, it goes down.
 ## Four types by speed
 | Type | Rate per year (about) | Meaning |

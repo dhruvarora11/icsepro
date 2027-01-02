@@ -344,11 +344,11 @@ button.busy .bpr{position:absolute;left:0;bottom:0;height:4px;width:100%;backgro
 #dock>*{pointer-events:auto}.dkp,.dks,.dkq{touch-action:none}
 #dock button{position:relative;overflow:hidden;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--mu);font:600 10.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;min-height:0!important;-webkit-touch-callout:none}
 .dkp,.dks,.dkf,.dkm,.dkq,.dkr{box-sizing:border-box;background:var(--pan);border:1px solid var(--pbd);box-shadow:0 14px 34px -10px #000c,inset 0 1px 0 rgba(255,255,255,.08)}
-.dkp{position:relative;z-index:2;flex:1 1 auto;max-width:360px;height:60px;padding:4px;border-radius:30px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));contain:layout;transition:height .38s var(--eo),max-width .38s var(--eo),opacity .22s,transform .38s var(--eo),box-shadow .25s,border-color .25s}
+.dkp{position:relative;z-index:2;flex:1 1 auto;max-width:430px;height:60px;padding:4px;border-radius:30px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));contain:layout;transition:height .38s var(--eo),max-width .38s var(--eo),opacity .22s,transform .38s var(--eo),box-shadow .25s,border-color .25s}
 .dkp button{z-index:1;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:color .25s}
 .dkp button span:not(.rp){max-height:12px;white-space:nowrap;transition:opacity .2s,max-height .38s var(--eo),margin .38s var(--eo)}
 #dock .dkp button.on{color:var(--on)}
-.dki{position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/5);border-radius:26px;background:var(--grad);transition:transform .42s var(--eo);will-change:transform}
+.dki{position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/6);border-radius:26px;background:var(--grad);transition:transform .42s var(--eo);will-change:transform}
 .dks{z-index:2;flex:none;width:60px;height:60px;border-radius:30px!important;display:grid;place-items:center;transition:width .38s var(--eo),height .38s var(--eo),opacity .2s,transform .38s var(--eo)}
 #dock .dks{background:var(--pan);border:1px solid var(--pbd);box-shadow:0 14px 34px -10px #000c;color:var(--tx)}
 .dk #dock.kb{transform:translateY(160%)}
@@ -398,7 +398,8 @@ button.busy .bpr{position:absolute;left:0;bottom:0;height:4px;width:100%;backgro
 #dock .go .i-pl{animation:iPl .6s ease-out}@keyframes iPl{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}}
 .i-gd,.i-x{transition:transform .4s var(--eo),opacity .2s}.i-x{opacity:0;transform:rotate(-90deg) scale(.5)}
 #dock.mo .i-gd{opacity:0;transform:rotate(90deg) scale(.5)}#dock.mo .i-x{opacity:1;transform:none}
-@media (max-width:349px){#dock button{font-size:9.5px}.dkp{height:56px}.dks{width:52px}.dk #stk{display:none}}
+@media (max-width:419px){.dk #dock{left:8px;right:8px;gap:6px}.dks{width:54px}}
+@media (max-width:349px){.dk #dock{left:6px;right:6px;gap:4px}#dock button{font-size:9.5px}.dkp{height:56px}.dks{width:46px}.dk #stk{display:none}}
 @media (prefers-reduced-motion:reduce){#dock,#dock *,#dksc,#dwr,#ht,.top h1 span{transition-duration:.01s!important;animation:none!important}}
 @media print{#dock,#dwr,#dksc,#hb{display:none!important}.dk .pg::before{display:none}}
 /* ---- motion layer (html.mo = motion is allowed; html.me = page entrances are run by the script). At rest nothing here changes how the site looks. ---- */
@@ -797,7 +798,7 @@ footer{color:var(--mu)}#ambt{padding:2px 4px;font-size:inherit;min-height:0;disp
 [data-ic=paste],[data-ie=paste]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 3.500h5a1 1 0 0 1 1 1v1.500a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1zM15.5 5H16a3 3 0 0 1 3 3v9.500a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h.5'/%3E%3C/svg%3E")}
 :root{--i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.500l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");--i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.500l4.3 4.300L18.5 7.8'/%3E%3C/svg%3E")}
 
-/* ===== simpler first look: first screen, five tabs, More, Account menu, Home ===== */
+/* ===== simpler first look: first screen, six tabs, More, Account menu, Home ===== */
 [hidden]{display:none!important}
 [data-ic=user],[data-ie=user]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8.500' r='4'/%3E%3Cpath d='M4.500 20c1-3.600 3.900-5.500 7.500-5.500s6.500 1.900 7.500 5.500'/%3E%3C/svg%3E")}
 #boot .bbrand p{font-size:16px;line-height:1.45;margin:8px 0 0;color:var(--tx)}
@@ -886,7 +887,7 @@ summary.mu{font-size:14px}summary{cursor:pointer}
 .ost2{margin:0;font-size:18px}.ost2 b{font:400 44px/1.1 var(--fd);margin-right:6px}ul.osu,.osd ul{margin:8px 0 12px;padding-left:20px}.osd li{margin:4px 0}.osd .osl{margin:16px 0;padding:14px 0;border-block:1px solid var(--ln)}.osd .osl p{margin:0}.osd .osl .row{margin:0}.lkv{margin:16px 0 0}
 @media(max-width:480px){.osb .p{flex:1 1 100%}.osb button:not(.p){flex:1 1 0}}
 /* phones: the main button stays in reach while choosing chapters */
-.dk #p-q .fg{position:sticky;bottom:calc(80px + var(--sb));z-index:3;margin:0 -16px;padding:10px 16px;background:var(--pl);border-radius:var(--r2)}.dk #p-q .fg #qsum{margin:0;font-size:13px}.dk #dock .dkp button{overflow:visible;font-size:11px}
+.dk #p-q .fg{position:sticky;bottom:calc(80px + var(--sb));z-index:3;margin:0 -16px;padding:10px 16px;background:var(--pl);border-radius:var(--r2)}.dk #p-q .fg #qsum{margin:0;font-size:13px}.dk #dock .dkp button{overflow:visible;font-size:11px}@media(max-width:349px){.dk #dock .dkp button{font-size:9.8px}}
 @media(max-width:700px){.keygate .row{width:100%}.keygate .row button{flex:1 1 100%;min-height:44px}#nxt .p{width:100%;justify-content:center}.mu{font-size:14px}footer{font-size:13px!important;line-height:2.2}}
 @media(pointer:coarse),(max-width:640px){button,.btnlink,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px}summary{display:flex;align-items:center}.chip[tabindex]{min-height:44px;padding-left:14px;padding-right:14px}}
 /* ---- answers to a mouse, the keyboard and real progress. At rest none of this shows: every rule waits for a hover, a focus or an event, so the pages look the same as without it. ---- */
@@ -1015,7 +1016,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
  var b=d.querySelector("button");b.onclick=function(){location.reload()};d.onkeydown=function(e){if(e.key=="Tab"){e.preventDefault();b.focus()}};document.body.appendChild(d);b.focus()}
  window.noStart=function(){bad=1;say()};window.started=function(){if(bad)return;ok=1;if(d)d.remove();d=null};window.canStart=function(){if(!bad&&!(window.CL&&window.MDF&&window.LN&&window.BF5&&window.QGEN))noStart();return !bad};
  setTimeout(function(){if(!ok)say()},12000);addEventListener("load",function(){if(!ok)say()})})()</script>
-<script src="cloud.js?v=7" onerror="noStart()"></script><script src="md.js?v=3"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=10" onerror="noStart()"></script><script src="ask.js?v=15"></script>
+<script src="cloud.js?v=7" onerror="noStart()"></script><script src="md.js?v=3"></script><script src="figs.js" onerror="noStart()"></script><script src="learn.js?v=2" onerror="noStart()"></script><script src="bf5.js?v=1" onerror="noStart()"></script><script src="qgen.js?v=10" onerror="noStart()"></script><script src="ask.js?v=16"></script>
 <script>
 if(!canStart())throw new Error("ICSE Pro: a file did not load");
 const ALL=["Physics","Chemistry","Biology","Mathematics","English Language","English Literature","Computer Applications","History & Civics","Geography","Hindi","Economics","Economic Applications","Commercial Applications"];let SUBS=ALL.slice(0,10);
@@ -1082,9 +1083,9 @@ addEventListener("keydown",e=>{const x=dlgTop();if(!x||e.isComposing)return;cons
 function undoT(m,f,l){const o=$("und");if(o)o.remove();const t=document.createElement("div"),b=document.createElement("button");t.id="und";t.className="toast";t.setAttribute("role","status");t.textContent=m;b.className="g";b.textContent=l||"Undo";b.dataset.ic=l?"trash":"undo";t.append(b);document.body.append(t);b.onclick=()=>{t.remove();f();toast(l?"Removed ✓":"Put back ✓")};const end=()=>t.matches(":hover")||t.contains(document.activeElement)?setTimeout(end,2000):t.remove();setTimeout(end,7000)}
 function theme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}
 const PG=[["home","🏠 Home"],["list","✅ Checklist"],["plan","📅 Planner"],["q","🧪 Practice"],["notes","📖 Notes"],["more","⋯ More"],["ck","✍ Check my answer"],["a","🗝 Get answers for a paper"],["lk","🗂 My test marks"],["ml","📉 Mistakes"],["ia","📌 Projects and practicals"],["bf","🎯 Best of 5 percentage"],["pr","📈 My progress"],["timer","⏱ Study timer"],["ch","🔥 Boss challenge"],["acc","👤 My account and backup"],["adm","📊 Admin"]];
-/* The five tabs, the same on phones and computers. Every other page is listed under More with one line saying what it is for (the account page is in the Account menu). */
-const TAB=["home","list","plan","q","more"],tabOf=p=>TAB.includes(p)?p:"more";
-const MORE=[["notes","book","Short notes for every chapter, with flashcards and a test"],["pr","chart","See which chapters are strong and which need work"],["ck","check","See how many marks an answer or an essay might get, in English or Hindi"],["a","file","Upload a question paper and get model answers"],["lk","book","Keep your school test and mock marks together"],["ml","alert","Common mistakes from real exams, and the ones you keep making"],["ia","flask","Track what you still have to submit"],["bf","target","Work out your ICSE percentage"],["timer","clock","Study for 25 minutes, then take a break"],["ch","flame","Try a very hard paper, the same for everyone"]];
+/* The six tabs, the same on phones and computers. Every other page is listed under More with one line saying what it is for (the account page is in the Account menu). */
+const TAB=["home","list","plan","notes","q","more"],tabOf=p=>TAB.includes(p)?p:"more";
+const MORE=[["pr","chart","See which chapters are strong and which need work"],["ck","check","See how many marks an answer or an essay might get, in English or Hindi"],["a","file","Upload a question paper and get model answers"],["lk","book","Keep your school test and mock marks together"],["ml","alert","Common mistakes from real exams, and the ones you keep making"],["ia","flask","Track what you still have to submit"],["bf","target","Work out your ICSE percentage"],["timer","clock","Study for 25 minutes, then take a break"],["ch","flame","Try a very hard paper, the same for everyone"]];
 /* What the tools used to be called, so searching for an old name still finds them */
 const OLDN={notes:"open notes revision notes summary key words formula sheet flashcards",pr:"open chapters strong weak revise results marks",ch:"open challenge daily boss challenge",ck:"open answer check answer checker",a:"open answer key answer key generator",lk:"open mock records",ml:"my mistakes common mistakes where i lose marks mark-leak tracker mark leak tracker lost marks examiners quiz",ia:"open projects internal assessment",bf:"open best of 5 calculator",timer:"open timer focus timer",q:"open practice test questions model papers mock",acc:"backup export import email delete my data account"};
 /* the name of the tab: a running timer first, then the page. Signed out it keeps the long title that search engines read */
@@ -2146,7 +2147,7 @@ function fmKeep(){FM.t=$("fmt").value;FM.q=$("fmq").value;try{sessionStorage.set
 function ckTab(t,go1){CKT=t=="f"||CKS[t]?t:"a";if(CKT!="f")ckSet(CKT);document.querySelectorAll("#p-ck [data-ck]").forEach(e=>e.hidden=!e.dataset.ck.split(" ").includes(CKT)||e.id=="fmc"&&!$("fmo").innerHTML||e.id=="ckr"&&!!CKR&&CKR!=CKT);
  $("ckw").querySelectorAll("button").forEach(b=>{const on=b.dataset.t==CKT;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
  $("ckl").textContent=CKT=="f"?"Check the format of a letter, notice or email. No AI key needed.":CKS[CKT]?"See how many marks your "+(CKT=="h"?"Hindi":"English")+" essay might get, and what to fix first.":"See how many marks your answer might get.";
- if(CKT=="f"){fmDraw();useJS("format.js?v=1").catch(()=>{})}if(go1)go("ck")}
+ if(CKT=="f"){fmDraw();useJS("format.js?v=2").catch(()=>{})}if(go1)go("ck")}
 function fmDraw(){$("fmk").innerHTML=FMK.map(([k,n])=>`<button class="${k==FM.k?"on":""}" aria-pressed="${k==FM.k}" onclick="fmKind('${k}')">${n}</button>`).join("");
  if($("fmt").value!=FM.t)$("fmt").value=FM.t;if($("fmq").value!=FM.q)$("fmq").value=FM.q;$("fmqw").hidden=FM.k!="notice";
  $("fmt").placeholder="Type or paste your "+(FM.k=="notice"?"notice here, starting with the title":FM.k=="email"?"email here, starting with the email address":"whole letter here, from the address down to your name");
@@ -2154,7 +2155,7 @@ function fmDraw(){$("fmk").innerHTML=FMK.map(([k,n])=>`<button class="${k==FM.k?
 function fmKind(k){FM.k=k;fmKeep();$("fmo").innerHTML="";ckTab("f");const b=$("fmk").querySelector(".on");if(b)b.focus()}
 async function fmGo(){fmKeep();const o=$("fmo"),c=$("fmc"),n=FMK.find(x=>x[0]==FM.k)[1].toLowerCase(),show=h=>{o.innerHTML=h;c.hidden=false;o.focus({preventScroll:true});c.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
  if(FM.t.trim().split(/\s+/).length<5){c.hidden=true;o.innerHTML="";toast("Type or paste your "+n+" first");$("fmt").focus();return}
- try{await useJS("format.js?v=1")}catch(e){show("<p>The checker could not load. Check your internet and try again.</p>");return}
+ try{await useJS("format.js?v=2")}catch(e){show("<p>The checker could not load. Check your internet and try again.</p>");return}
  const r=FMT.check(FM.k,FM.t,FM.k=="notice"?FM.q:""),fx=r.filter(x=>x.l=="fix"),ck=r.filter(x=>x.l!="fix"),li=a=>'<ul class="fmr">'+a.map(x=>`<li><b>${x.x?"“"+esc(x.w)+"”":esc(x.w)}</b><p>${esc(x.y)}</p><p class="mu">${esc(x.h)}</p></li>`).join("")+"</ul>";
  show((fx.length?`<h3 class="warn">Fix this (${fx.length})</h3>`+li(fx):`<h3 class="fmok">${ck.length?"Nothing you must fix":"The format looks right"}</h3>`)+(ck.length?`<h3>Check this (${ck.length})</h3><p class="mu">These may be fine. Read each one and decide.</p>`+li(ck):"")+'<p class="mu fmn">This checks the format only, not what you wrote. It does not give a mark.</p>')}
 
@@ -2221,9 +2222,9 @@ let NX=null;
 function drawNext(){const n=nextUp();NX=n;$("nxt").innerHTML=`<p class="nxh">${esc(n.h)}</p><p class="mu">${esc(n.p)}</p>${n.b?`<button class="p" data-ic="${n.i}" onclick="NX.f()">${n.b}</button>`:""}${n.c&&ntHas(n.s,n.c)?`<button class="g" id="nxr" data-ic="book" onclick="ntGo(NX.s,NX.c)">Read the notes</button>`:""}`;
  const t0=today(),w=Object.keys(S.log).some(d=>S.log[d]>0&&d>=padd(pmon(t0),-7)&&d<=t0);$("wkc").hidden=!w;$("stats").hidden=!$("stats").children.length;$("pr0").hidden=w||!$("stats").hidden||!$("sbc").hidden||!$("pgc").hidden}
 /* ---------- Notes: the page is notes.js, loaded the first time it is opened. Each chapter is one file in notes/, see docs/NOTES.md ---------- */
-const NTV=1;let NTL=0,NTW=null;/* what the page should open: an address like notes/physics/force, or {s,c,at} */
+const NTV=2;let NTL=0,NTW=null;/* what the page should open: an address like notes/physics/force, or {s,c,at} */
 const ntHas=(s,c)=>(SYL[s]||"").split("|").includes(c),ntAt=()=>window.NOTES?NOTES.addr():typeof NTW=="string"&&NTW||"notes";
-function ntShow(){const w=NTW;if(window.NOTES){NTW=null;return NOTES.show(w)}$("ntv").innerHTML='<div class="ph"><div><h2>Notes</h2></div></div><p class="mu">Loading…</p><div class="tk-lines sl" aria-hidden="true"><u></u><u></u><u></u></div>';if(NTL)return;NTL=1;useJS("notes.js?v=1").then(()=>{NTL=0;if(cur=="notes")ntShow()},()=>{NTL=0;$("ntv").innerHTML='<div class="card"><p>The notes could not load. Check your internet and try again.</p><button onclick="ntShow()">Try again</button></div>'})}
+function ntShow(){const w=NTW;if(window.NOTES){NTW=null;return NOTES.show(w)}$("ntv").innerHTML='<div class="ph"><div><h2>Notes</h2></div></div><p class="mu">Loading…</p><div class="tk-lines sl" aria-hidden="true"><u></u><u></u><u></u></div>';if(NTL)return;NTL=1;useJS("notes.js?v=2").then(()=>{NTL=0;if(cur=="notes")ntShow()},()=>{NTL=0;$("ntv").innerHTML='<div class="card"><p>The notes could not load. Check your internet and try again.</p><button onclick="ntShow()">Try again</button></div>'})}
 function ntGo(s,c,at){NTW={s:s||"",c:c||"",at:at||""};if(cur=="notes")ntShow();else go("notes")}
 /* the Notes part of Home: the chapter being read, and a way into each subject */
 function ntHome(){const o=$("ntho"),n=S.nt||{},l=typeof n.l=="string"?n.l:"",i=l.indexOf("|"),s=l.slice(0,i),c=l.slice(i+1),p=+(n.p||{})[l]||0,h=(i>0&&ntHas(s,c)&&p<100?`<div class="lkx"><span><strong${s=="Hindi"?' lang="hi"':""}>${esc(c)}</strong><small>${esc(s)}, ${p}% read</small></span><button data-ic="book" id="nthg">Carry on</button></div>`:`<p class="mu">Every chapter in short, with key words, flashcards and a test.</p>`)+`<div class="chips">${SUBS.map((x,j)=>`<button class="chip" style="--c:${colOf(x)}" data-j="${j}"><span class="dot"></span>${esc(x)}</button>`).join("")}</div>`;
@@ -2516,6 +2517,7 @@ function focusNow(){go('timer');if(!T.run)tStart()}
 var QK={home:[['play','Study for 25 minutes',focusNow],['spark','Plan my day',function(){planAsk()}],['share','Share ICSE Pro',shareSite]],
  list:[['search','Search chapters',findOn],['book','My subjects',function(){subjDlg()}],['edit','Edit chapters',function(){editSyl()}]],
  plan:[['spark','Plan my day',function(){planAsk()}],['plus','Add a task',function(){go('plan');taskDlg()}],['clock','Study for 25 minutes',focusNow]],
+ notes:[['book','Carry on reading',function(){var l=String((S.nt||{}).l||''),i=l.indexOf('|'),s=l.slice(0,i),c=l.slice(i+1);if(i>0&&ntHas(s,c))ntGo(s,c,'last');else go('notes')}],['search','Search the notes',function(){var n=0,t;ntGo();t=setInterval(function(){var e=$('ntq');if(e)e.focus();if(e||++n>40||cur!='notes')clearInterval(t)},80)}]],
  q:[['file','Full mock paper',function(){go('q');QT='f';render();qtUI()}],['file','Get answers for a paper',function(){go('a')}],['check','Check my answer',function(){go('ck')}]],
  more:[['look','Colours and background',function(){theme()}],['book','My subjects',function(){subjDlg()}],['device','My account and backup',function(){go('acc')}]]};
 var qp=null,hT=0,held=0;

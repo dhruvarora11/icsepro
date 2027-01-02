@@ -127,6 +127,7 @@ E: Three circles with centres A, B and C touch each other outside. AB = 10 cm, B
 S: x + y = 10, y + z = 8, z + x = 6. Add: x + y + z = 12
 S: **x = 4 cm, y = 6 cm, z = 2 cm**
 %% 4+6 == 10; 6+2 == 8; 2+4 == 6
+
 >> A diameter in the figure? Think of 90°. A tangent? Think of 90° at the radius and of the alternate segment. A radius? Look for an isosceles triangle.
 
 Q2: ABCD is a cyclic quadrilateral with ∠A = 75°. Find ∠C. Give the reason.

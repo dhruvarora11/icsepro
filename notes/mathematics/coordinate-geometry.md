@@ -92,6 +92,7 @@ S: y − 5 = −4(x − 1), so **y = −4x + 9**
 E: The line joining (2, a) and (3, 1) is parallel to y = 4x − 7. Find a.
 S: (1 − a) ÷ (3 − 2) = 4, so 1 − a = 4 and **a = −3**
 %% (1+3)/1 == 4
+
 >> A median goes to the **mid-point** of the opposite side. An altitude is **perpendicular** to it. Draw a rough sketch before you start.
 
 Q2: Write the image of (−4, 3) in (a) the x-axis, (b) the origin.

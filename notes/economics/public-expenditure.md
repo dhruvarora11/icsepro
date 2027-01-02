@@ -65,6 +65,7 @@ E: A state spends ₹40 crore on salaries, ₹25 crore on a dam, ₹10 crore on 
 S: Revenue: salaries + interest = 40 + 10 = **₹50 crore**
 S: Capital: dam + loan = 25 + 15 = **₹40 crore**
 %% 40+10 == 50; 25+15 == 40
+
 >> For "growth of public expenditure" each reason needs its "so": more people, **so** more schools and hospitals.
 
 Q2: Distinguish between revenue and capital expenditure.

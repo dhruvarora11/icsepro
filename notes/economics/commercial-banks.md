@@ -47,6 +47,7 @@ S: The ₹800 comes as a deposit to bank B. It keeps ₹160 and lends ₹640.
 S: The ₹640 goes to bank C, and so on.
 S: In the end: 1,000 ÷ 0.20 = **₹5,000** of deposits.
 %% 1000*.2 == 200; 800*.2 == 160; 800-160 == 640; 1000/.2 == 5000
+
 = Total deposits = first deposit ÷ reserve ratio | 20% = 0.20
 If the reserve ratio is higher, banks can create less credit.
 **Limits:** the amount of cash, the reserve ratio, how many good borrowers there are, and the habit of using cash.

@@ -75,6 +75,7 @@ E: P is a point that moves so that it is always 3 cm from a fixed point O, and A
 S: First locus: a circle with centre O and radius 3 cm. Second locus: a circle with centre A and radius 4 cm.
 S: 3 + 4 = 7 is more than 5, and 4 − 3 = 1 is less than 5, so the circles cut at **two** points.
 %% 3+4 == 7
+
 >> Leave all the arcs. In words, write which locus each line is: "the bisector of ∠B is the locus of points equidistant from AB and BC".
 
 Q2: What is the locus of a point equidistant from two intersecting lines?

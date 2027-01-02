@@ -71,6 +71,7 @@ E: A has an income of ₹2,00,000 and pays ₹10,000. B has ₹10,00,000 and pay
 S: A: 10,000 ÷ 2,00,000 × 100 = 5%. B: 1,50,000 ÷ 10,00,000 × 100 = 15%
 S: The rate goes up with income, so the tax is **progressive**.
 %% 10000/200000*100 == 5; 150000/1000000*100 == 15
+
 !! Always work out the **percentage**. The number of rupees alone does not tell you the kind of tax.
 ## Where the money goes
 | Kind | Meaning | Example |

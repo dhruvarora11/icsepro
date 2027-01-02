@@ -44,10 +44,15 @@ def pages(p,out,w,h,theme):
         s=g.evaluate(TINY); tiny.update({k:s} if s else {})
     ck('one highlighted button on every page that has a main action, none elsewhere',not many,many); ck('no sideways scrolling',not wide,wide); ck('every page opens at its top',not off,off); ck('no text under 12 px',not tiny,tiny)
     if w<700: ck('everything to tap is at least 44 px high',not low,low)
-    ck('five tabs',g.evaluate('[...document.querySelectorAll("#nav button")].map(e=>e.textContent)')==['Home','Checklist','Planner','Practice','More'] )
-    if w<700: ck('the same five in the bottom bar',[x.strip() for x in g.locator('.dkp button').all_inner_texts()]==['Home','Checklist','Planner','Practice','More'],g.locator('.dkp button').all_inner_texts())
+    ck('six tabs, Notes beside Planner',g.evaluate('[...document.querySelectorAll("#nav button")].map(e=>e.textContent)')==['Home','Checklist','Planner','Notes','Practice','More'] )
+    if w<700: ck('the same six in the bottom bar',[x.strip() for x in g.locator('.dkp button').all_inner_texts()]==['Home','Checklist','Planner','Notes','Practice','More'],g.locator('.dkp button').all_inner_texts())
     g.evaluate('go("more")'); g.wait_for_timeout(300)
-    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['Notes','My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
+    if w<700:
+        g.evaluate('go("home")'); q=[]
+        for z in (320,360,w):
+            g.set_viewport_size({'width':z,'height':h}); g.wait_for_timeout(450); s=g.evaluate('[...document.querySelectorAll(".dkp button span")].map(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return [b.left,b.right]})'); q+=[(z,i) for i in range(5) if s[i+1][0]-s[i][1]<3]
+        ck('the names of the six tabs never touch, down to the smallest phone',not q,q); g.evaluate('go("more")'); g.wait_for_timeout(300)
+    ck('More lists each tool with one line',[x.split('\n')[0] for x in g.locator('#mol .mr:visible').all_inner_texts()]==['My progress','Check my answer','Get answers for a paper','My test marks','Mistakes','Projects and practicals','Best of 5 percentage','Study timer','Boss challenge'],g.locator('#mol .mr:visible').all_inner_texts())
     g.click('#mol .mr:has-text("Study timer")'); g.wait_for_timeout(300); ck('a line in More opens its tool',g.evaluate('cur')=='timer')
     g.evaluate('go("home")'); g.wait_for_timeout(300); H=g.inner_text('#p-home')
     ck('Home: next step, next exam, tasks, in that order',0<=H.find('Do this next')<H.find('Next exam')<H.find('Today’s tasks')<H.find('See my progress'),H[:300])

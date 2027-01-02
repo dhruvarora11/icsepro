@@ -48,6 +48,7 @@ S: $2000n + 2000 \times \dfrac{n(n+1)}{24} \times \dfrac{10}{100} = 83100$
 S: $2000n + \dfrac{25n(n+1)}{3} = 83100$, so n² + 241n − 9972 = 0
 S: (n − 36)(n + 277) = 0, so n = 36 months = **3 years**
 %% 2000*36+2000*36*37/24*.1 == 83100; 36**2+241*36-9972 == 0
+
 >> Write P, n and r in the first line. If the time is in years, change it into months there.
 Instalment :: The fixed sum put in every month.
 Rate of interest :: The interest on ₹100 for one year.

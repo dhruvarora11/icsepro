@@ -3,6 +3,7 @@
 ## The neuron
 Neuron :: A nerve cell, the unit of structure and work of the nervous system.
 {"type":"std","name":"neuron"}
+^ A dendrite, B cell body (cyton), C nucleus, D axon, E myelin sheath, F node of Ranvier, G axon ending.
 | Part | Work |
 |---|---|
 | Dendrites | bring impulses to the cell body |
@@ -51,6 +52,7 @@ Ganglion :: A group of cell bodies outside the brain and spinal cord.
 Reflex action :: A quick, automatic action of the body in answer to a stimulus, without thinking.
 Reflex arc :: The shortest path taken by a nerve impulse in a reflex action.
 {"type":"std","name":"reflex_arc"}
+^ A receptor in the skin, B sensory neuron, C dorsal root ganglion, D white matter, E grey matter, F relay neuron, G synapse, H central canal, I motor neuron, J effector (muscle).
 => receptor (skin) | sensory neuron | relay neuron in the spinal cord | motor neuron | effector (muscle)
 | | Natural reflex | Conditioned (acquired) reflex |
 |---|---|---|
@@ -63,7 +65,8 @@ Reflex arc :: The shortest path taken by a nerve impulse in a reflex action.
 | from the brain | mostly from the spinal cord |
 | writing, walking | sneezing, knee jerk |
 ## The eye
-{"type":"std","name":"eye"}
+{"type":"std","name":"eye","ask":["cornea","iris","pupil","lens","ciliary","sclera","choroid","retina","yellowspot","opticnerve"]}
+^ A cornea, B iris, C pupil, D lens, E ciliary body, F sclera, G choroid, H retina, I yellow spot, J optic nerve.
 | Part | Work |
 |---|---|
 | Sclera | tough white outer layer |
@@ -116,11 +119,12 @@ d.r 266 52 292 50
 f.r 292 50 3
 t 236 104 Hyperopia: would meet
 t 236 119 behind the retina
-t.g 78 148 correct with a concave lens
+t.g 78 164 correct with a concave lens
 t.g 236 164 correct with a convex lens
 ```
 ## The ear
 {"type":"std","name":"ear"}
+^ A pinna, B ear canal, C eardrum, D malleus (hammer), E incus (anvil), F stapes (stirrup), G oval window, H semicircular canals, I cochlea, J auditory nerve.
 | Part | Work |
 |---|---|
 | **Outer ear:** pinna, ear canal, ear drum | collects sound; the drum vibrates |

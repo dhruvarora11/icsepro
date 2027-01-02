@@ -51,6 +51,7 @@ E: Gold worth ₹1,00,000 is given as security. The margin is 25%. How much can 
 S: Margin: 25% of 1,00,000 = ₹25,000
 S: Loan: 1,00,000 − 25,000 = **₹75,000**
 %% 100000*.25 == 25000; 100000-25000 == 75000
+
 A higher margin means a smaller loan.
 | Quantitative | Qualitative |
 |---|---|

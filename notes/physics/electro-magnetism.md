@@ -105,8 +105,8 @@ t 284 64 secondary
 t 284 80 (output)
 t 160 158 laminated soft iron core
 ```
-= V_s ÷ V_p = N_s ÷ N_p = n | turns ratio; s secondary, p primary
-= V_p I_p = V_s I_s | for a transformer with no energy loss
+= $\dfrac{V_s}{V_p} = \dfrac{N_s}{N_p} = n$ | turns ratio; s secondary, p primary
+= $V_p I_p = V_s I_s$ | for a transformer with no energy loss
 | | Step-up | Step-down |
 |---|---|---|
 | Turns | more in the **secondary** | more in the **primary** |
@@ -119,7 +119,7 @@ t 160 158 laminated soft iron core
 - A transformer cannot work with **DC**, because a steady current makes no change in the field lines.
 ## Solved sums
 E: A transformer has 500 turns in the primary and 50 in the secondary. The primary is joined to 220 V AC. Find the output voltage. Which kind is it?
-S: V_s = 220 × 50 ÷ 500 = **22 V**. It is a **step-down** transformer.
+S: $V_s$ = 220 × 50 ÷ 500 = **22 V**. It is a **step-down** transformer.
 %% 220*50/500 == 22
 
 Q2: State the rule that gives the direction of the force on a current-carrying wire in a magnetic field, and name one device that uses this force.

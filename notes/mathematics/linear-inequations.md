@@ -52,6 +52,7 @@ S: Second part: 3x/5 − 2 ≤ x − 2/5. Multiply by 5: 3x − 10 ≤ 5x − 2,
 S: Solution set: **{x : −4 ≤ x < 5, x ∈ R}**
 {"type":"numberline","min":-6,"max":7,"segs":[{"a":-4,"b":5,"bo":1}]}
 %% (95-10)/17 == 5; (-10+2)/2 == -4
+
 >> Show the two parts separately. In the last line write the solution set in curly brackets, and only then draw.
 
 Q2: Solve 3x − 5 ≥ 7, x ∈ R.

@@ -49,6 +49,7 @@ E: $M \times \begin{bmatrix}3&0\\0&2\end{bmatrix} = \begin{bmatrix}6&8\end{bmatr
 S: M has 2 columns (to match) and 1 row (as the answer has). Order **1 × 2**.
 S: Let M = [a b]. Then [3a 2b] = [6 8], so a = 2, b = 4 and **M = [2 4]**.
 %% 3*2 == 6; 2*4 == 8
+
 >> Write the order under each matrix before you multiply. Write the middle step with the sums in it: marks are given for it.
 
 Q2: $A = \begin{bmatrix}1&2\\3&0\end{bmatrix}$, $B = \begin{bmatrix}4&-1\\2&5\end{bmatrix}$. Find 2A − B.

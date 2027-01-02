@@ -85,6 +85,7 @@ S: The plants **are being watered** by the gardener.
 E: Change into the active: The letter had been posted by Ravi.
 S: Doer: Ravi → subject. Past perfect → had + third form
 S: Ravi **had posted** the letter.
+
 >> If the new sentence has to begin with a given word, that word is your subject. Ask only: which form of "be" fits this subject and this tense?
 
 Q2: Change: The police have caught the thief.

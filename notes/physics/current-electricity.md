@@ -11,7 +11,8 @@ An ammeter goes **in series** and has a very low resistance. A voltmeter goes **
 ## Ohm's law
 Ohm's law :: The current through a conductor is directly proportional to the potential difference across its ends, if its temperature and other physical conditions stay the same.
 = V = I R | V in volt, I in ampere, R in ohm
-{"type":"circuit","series":[["cell","6 V"],["switch","K"],["resistor","R"],["ammeter","A"]],"v":"V","cap":"To check Ohm's law: change the current, and read the ammeter and the voltmeter each time. V ÷ I stays the same."}
+{"type":"circuit","cell":"6 V","items":["sw:K","rheo","amm",{"par":["res:R","volt"]}]}
+^ To check Ohm's law: change the current with the rheostat, and read the ammeter and the voltmeter each time. V ÷ I stays the same.
 ```draw 320 160 Graph of V against I for an ohmic and a non-ohmic conductor
 a 30 130 30 24 V
 a 30 130 136 130 I
@@ -54,8 +55,8 @@ If a wire is **stretched to double its length**, its area becomes half, so its r
 | Potential difference | divides: more across the bigger resistance | same across each |
 | Combined resistance | bigger than the biggest | smaller than the smallest |
 | If one breaks | all stop | the others go on |
-= R_s = R₁ + R₂ + R₃ | in series
-= 1/R_p = 1/R₁ + 1/R₂ + 1/R₃ | in parallel
+= $R_s$ = R₁ + R₂ + R₃ | in series
+= $\dfrac{1}{R_p} = \dfrac{1}{R_1} + \dfrac{1}{R_2} + \dfrac{1}{R_3}$ | in parallel
 **Series, why:** the current I is the same and V = V₁ + V₂ + V₃. So IR = IR₁ + IR₂ + IR₃, and R = R₁ + R₂ + R₃.
 **Parallel, why:** V is the same and I = I₁ + I₂ + I₃. So V/R = V/R₁ + V/R₂ + V/R₃, and 1/R = 1/R₁ + 1/R₂ + 1/R₃.
 For two in parallel, R = R₁R₂ ÷ (R₁ + R₂). For n equal resistances R in parallel, the answer is R ÷ n.
@@ -91,6 +92,7 @@ E: A heater is marked 1100 W, 220 V. Find its resistance, and the cost of using 
 S: R = V² ÷ P = 220² ÷ 1100 = **44 Ω**
 S: Energy = 1.1 × 2 × 30 = 66 kWh. Cost = 66 × 6 = **₹396**
 %% 220**2/1100 == 44; 1.1*2*30*6 == 396
+
 >> Redraw the circuit first. Join the parallel parts into one resistor, then add the series parts, step by step.
 
 Q2: A wire of resistance 8 Ω is stretched to double its length. What is its new resistance? What happens to its specific resistance?

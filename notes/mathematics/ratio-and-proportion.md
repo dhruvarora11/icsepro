@@ -57,6 +57,7 @@ E: What number must be added to each of 3, 5, 7 and 10 to make them proportional
 S: (3 + x)/(5 + x) = (7 + x)/(10 + x)
 S: 30 + 13x + x² = 35 + 12x + x², so **x = 5**
 %% 8/10 == 12/15
+
 >> When the question says "using properties of proportion", write the name of the property next to the step. Cross-multiplying gets no marks there.
 
 Q2: Find the mean proportional between 9 and 16.

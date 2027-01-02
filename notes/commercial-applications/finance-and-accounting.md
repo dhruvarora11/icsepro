@@ -89,6 +89,7 @@ E: Rent ₹10,000 a month. Cloth and wages ₹200 for each shirt. Find the cost 
 S: Total: 10,000 + 200 × 100 = ₹30,000
 S: One shirt: 30,000 ÷ 100 = **₹300**
 %% 10000+200*100 == 30000; 30000/100 == 300
+
 !! Balance sheet: **one day**. Income and expenditure: **one year**. Receipt and payment: **only cash**.
 >> Ask two questions of each item: Was money paid? Does it belong to this year? They tell you in which account it goes.
 

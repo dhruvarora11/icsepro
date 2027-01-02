@@ -107,6 +107,14 @@ def check(f,t,s,c):
         if re.match(r'(#[^# ]|##[^# ]|Q\d+ |Q: |E |A:\S|!!\S|=\S(?!>)|%% *$)',l) and not l.startswith('=>'): bad(f,f'line {k}: mark not written properly: {l[:40]}')
         if l.startswith('=> ') and ' | ' not in l: bad(f,f'line {k}: a flow needs steps with | between them')
         if l.startswith('>') and not re.match(r'>{1,2} ',l): bad(f,f'line {k}: {l[:30]}')
+    inb=code=False
+    for k,l in enumerate(L,1):  # a tip, a key word or a formula straight after an example or an answer would be swallowed by it
+        if l.startswith('```'): code=not code
+        elif code: continue
+        elif not l.strip() or l.startswith('#'): inb=False
+        elif re.match(r'(Q\d+|[AES]): ',l): inb=l[:3] if l[:3] in ('E: ','S: ') else True
+        elif inb=='S: ' and not re.match(r'%%|\||\{',l): bad(f,f'line {k}: an empty line is missing after the example: {l[:40]}'); inb=False
+        elif inb and re.match(r'(>> |!! |\^ |= |~ |=> |> |\S.{0,88}? :: )',l): bad(f,f'line {k}: an empty line is missing before this line: {l[:40]}'); inb=False
     n=0
     for k,l in enumerate(T.split('\n')):  # tables: a gap between two of them, and every row as wide as the first
         if not l.startswith('|'): n=0; continue
@@ -117,15 +125,22 @@ def check(f,t,s,c):
     for m in re.finditer(r'```mol\n(.*?)```',t,re.S):
         for l in m[1].strip().split('\n'): structure(f,l)
     if t.count('```')%2: bad(f,'a block that is not closed')
+    if '\\_' in t: bad(f,'a blank to fill in is five _ without a backslash')
     plain=re.sub(r'`[^`\n]*`','',T)
     for l in plain.split('\n'):
         if l.count('**')%2: bad(f,'a ** that is not closed: '+l[:60])
         if len(re.findall(r'(?<!\\)\$',l))%2: bad(f,'a $ that is not closed: '+l[:60])
+        r=re.search(r'(?<![\w\\])[A-Za-z]{1,2}_[A-Za-z](?!\w)',re.sub(r'\$[^$]*\$|^\{"type".*','',l))
+        if r: bad(f,f'write {r[0]} as maths, between $ signs: '+l[:60])
     for m in re.finditer(r'```(\w*)',t):
         if m[1] and m[1] not in ('java','out','draw','svg','graph','text','mol','lewis'): bad(f,'unknown block '+m[1])
     for m in re.finditer(r'^(\{"type".*)$',t,re.M):
-        try: json.loads(m[1])
-        except Exception as x: bad(f,f'figure: {x}')
+        try: g=json.loads(m[1])
+        except Exception as x: bad(f,f'figure: {x}'); continue
+        if g['type']=='std' and not re.match(r'\n\^ A .*, B ',t[m.end():]): bad(f,'a diagram with letters needs the names under it: ^ A …, B …')
+        if g['type']=='circuit':
+            I=[y for x in g.get('items',[]) for y in (x['par'] if isinstance(x,dict) else [x])]
+            if not I or any(y.split(':')[0] not in ('res','lamp','amm','volt','sw','fuse','rheo') for y in I) or set(g)-{'type','cell','r','items'}: bad(f,'a circuit needs "items" that figs.js can draw: '+m[1][:60])
     clean=lambda x:re.sub(r'\*\*|`','',x)
     return dict(words=words,heads=[clean(h) for h in heads],defs=[clean(d) for d in defs],q=len(qs),marks=sum(qs),f=len(re.findall(r'^= ',t,re.M)))
 

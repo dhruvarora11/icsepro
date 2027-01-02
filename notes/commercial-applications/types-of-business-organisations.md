@@ -66,6 +66,7 @@ E: Three friends with ₹60,000, ₹40,000 and ₹20,000 share the profit in the
 S: Ratio 6 : 4 : 2 = 3 : 2 : 1
 S: 36,000 ÷ 6 = 6,000. Shares: **₹18,000, ₹12,000, ₹6,000**
 %% 36000/6 == 6000; 3*6000 == 18000; 2*6000 == 12000
+
 !! Sole trader and partners: **unlimited** liability. Company: **limited** liability.
 >> A public **company** is not the public **sector**. The first sells shares to the public, the second belongs to the government.
 

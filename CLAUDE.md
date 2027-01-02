@@ -18,7 +18,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - The username is only a name online: students sign in with their email. `CL.rename` asks the database function in `docs/change_username.sql`. On a device-only account it is also the sign-in name and part of every key, so `reLocal` moves the keys in `UKS`. A new `icse_…:<user>` key must go in `UKS` and in `wipe` too.
 - A chapter’s name is the key of a student’s work. To rename one in `SYL`, move the old work too, as `hindiN` does, and change it in `traps.js`.
 - A new chapter in `SYL` reaches students who already have a list only through `SYN` in `index.html` (`newCh`). It adds the chapter once and notes that in `S.syA`, so a deleted chapter stays deleted.
-- The Notes page (`#notes`) is `notes.js`, loaded when it is opened. Each chapter in `SYL` has one file in `notes/<subject>/`, and `tests/notes.py` checks them all and writes `notes/index.js`. How to write one is in `docs/NOTES.md`. After a change to a chapter run it, and raise `NTV` in `index.html`. A new chapter in `SYL` needs a file, or the check fails. Open notes from elsewhere with `ntGo(subject, chapter)`, after asking `ntHas`.
+- The Notes page (`#notes`) is `notes.js`, loaded when it is opened. Each chapter in `SYL` has one file in `notes/<subject>/`, and `tests/notes.py` checks them all and writes `notes/index.js`. How to write one is in `docs/NOTES.md`. After a change to a chapter run it, and raise `NTV` in `index.html`. Then run `python tests/notes_pdf.py`, which makes the PDF of the chapter again (`--all` after a change to the print style). A new chapter in `SYL` needs a file, or the check fails. Open notes from elsewhere with `ntGo(subject, chapter)`, after asking `ntHas`.
 - What a student did in Notes is in `S.nt`: `p` how far each chapter was read, `b` bookmarks, `k` cards they know, `l` the chapter read last. When two devices disagree, the larger number wins.
 - AI tools use the student's own key, straight from their browser. The site never holds a key.
 
@@ -34,7 +34,7 @@ Free study site for ICSE Class 10 students in India. Live at icsepro.vercel.app.
 - A sign-in box is made with `FL`, which gives it a visible label. A subject’s colour comes from `colOf`.
 - A start-up script needs `onerror="noStart()"` and a place in `canStart`, unless the site works without it (`ask.js`, `md.js`).
 - Never call our questions official or invent a CISCE marking scheme.
-- Decided by the owner: students need an account (no guest mode), five tabs, Home shows Do this next, Next exam, Today’s tasks and Notes (asked for on 2 January 2027), and progress sits under “See my progress”. Results of the daily puzzle stay on the device.
+- Decided by the owner: students need an account (no guest mode), six tabs (Notes beside Planner, asked for on 2 January 2027), Home shows Do this next, Next exam, Today’s tasks and Notes (asked for on 2 January 2027), and progress sits under “See my progress”. Results of the daily puzzle stay on the device.
 - Motion is an answer to something: a hover, a focus, a press, real progress. At rest the pages look the same as without it. Everything that moves sits under `.mo`, which is off for people who asked for less motion and in low-power mode. Card light and leaning obey `data-tilt`. No sound unless a student switched sounds on.
 - Do not read `innerWidth` or element sizes inside `render()`. It makes the browser lay out the page twice. Use `matchMedia`.
 - Write for a 15-year-old: short, plain sentences. No fake urgency, no guilt about streaks.

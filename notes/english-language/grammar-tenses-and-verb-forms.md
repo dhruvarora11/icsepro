@@ -82,19 +82,19 @@ After **let, make, help, can, must** the verb stands without "to": He made me **
 | **Too late** | If you **had called**, | I **would have** come. |
 Never write "will" in the if part. With "were": If I **were** you, I would go.
 ## A worked passage
-It (1) \_\_\_ (be) late when I (2) \_\_\_ (reach) the station. The train (3) \_\_\_ already (4) \_\_\_ (leave). A guard (5) \_\_\_ (sweep) the platform. "You (6) \_\_\_ (miss) it," he said.
+It (1) _____ (be) late when I (2) _____ (reach) the station. The train (3) _____ already (4) _____ (leave). A guard (5) _____ (sweep) the platform. "You (6) _____ (miss) it," he said.
 **Answers:** (1) was (2) reached (3) had (4) left (5) was sweeping (6) have missed
 >> Read the whole passage first. If the story is in the past, most blanks are simple past. Then look for the one "had" and the one "-ing".
 
-Q2: Fill in: She \_\_\_ (live) here since 2018. When I met her, she \_\_\_ (buy) fruit.
+Q2: Fill in: She _____ (live) here since 2018. When I met her, she _____ (buy) fruit.
 A: has lived (or has been living); was buying.
 Q2: Correct: "If it will rain, we will not play."
 A: If it rains, we will not play.
-Q2: Fill in: By the time the doctor came, the patient \_\_\_ (die).
+Q2: Fill in: By the time the doctor came, the patient _____ (die).
 A: had died.
-Q2: Fill in: He avoided \_\_\_ (answer) me and decided \_\_\_ (leave).
+Q2: Fill in: He avoided _____ (answer) me and decided _____ (leave).
 A: answering; to leave.
 Q2: Correct: "One of my friends are coming." "Neither Ravi nor his brothers is at home."
 A: One of my friends is coming. Neither Ravi nor his brothers are at home.
-Q1: Fill in: I look forward to \_\_\_ (see) you.
+Q1: Fill in: I look forward to _____ (see) you.
 A: seeing.

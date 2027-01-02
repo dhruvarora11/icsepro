@@ -32,6 +32,7 @@ Commercial bank :: A bank that takes deposits from the public and lends money to
 E: A bank gets ₹5,000. The reserve ratio is 10%. How much can the banks create in all?
 S: 5,000 ÷ 0.10 = **₹50,000**
 %% 5000/.1 == 50000
+
 Agency functions :: Jobs that a bank does in the name of its customer.
 ## The Reserve Bank of India
 Central bank :: The highest bank of a country, which issues notes and controls money and other banks.
@@ -68,6 +69,7 @@ Margin :: The part of the value of a security that the bank does not lend.
 E: Shares worth ₹80,000 are given as security. The margin is 40%. Find the largest loan.
 S: Loan = 60% of 80,000 = **₹48,000**
 %% 80000*.6 == 48000
+
 Current deposit :: An account for business people with no limit on taking out money and no interest.
 >> A "quantitative method" question wants the name first, then what happens to loans, then what happens to prices. Three steps, three marks.
 

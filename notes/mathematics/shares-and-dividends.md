@@ -50,6 +50,7 @@ S: Income from the rest = (50,000 − x) ÷ 200 × 12 = 3(50,000 − x) ÷ 50
 S: 4x ÷ 50 + (1,50,000 − 3x) ÷ 50 = 3,600, so x + 1,50,000 = 1,80,000
 S: x = **₹30,000**, and the rest is **₹20,000**.
 %% 30000/125*10+20000/200*12 == 3600
+
 >> Write FV, MV and rate of dividend in the first line of every sum. Say "number of shares" before you find the income.
 
 Q3: Find the number of ₹25 shares that can be bought for ₹12,000 when they are at a premium of ₹5. Find the income at 9%.

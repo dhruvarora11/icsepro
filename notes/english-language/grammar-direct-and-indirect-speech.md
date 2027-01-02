@@ -92,6 +92,7 @@ S: Question without wh-word → asked ... **if**
 S: you, your → he, his (Ravi)
 S: did take → **had taken**; yesterday → **the previous day**
 S: The doctor asked Ravi if he had taken his medicine the previous day.
+
 >> In the exam the new sentence often begins for you: "The doctor asked Ravi ...". Start exactly with those words.
 
 Q2: Change: She said, "I will come tomorrow."

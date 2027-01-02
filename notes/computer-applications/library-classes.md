@@ -118,6 +118,7 @@ Enter a sentence
 Capital 5, small 4
 Digits 4, spaces 2, others 1
 ```
+
 >> Call these methods with the class name: `Character.isDigit(ch)`. `ch.isDigit()` is wrong. And the return type is **boolean**, with a small b.
 
 Q2: Name the wrapper class of (a) int, (b) char, (c) double.

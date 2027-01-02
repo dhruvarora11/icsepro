@@ -9,9 +9,9 @@ Mechanical advantage (MA) :: The ratio of the load to the effort.
 Velocity ratio (VR) :: The ratio of the velocity of the effort to the velocity of the load. It is also the distance moved by the effort ÷ the distance moved by the load.
 Efficiency (η) :: The ratio of the useful work done by the machine to the work put into it.
 = MA = L ÷ E | no unit
-= VR = d_E ÷ d_L | distance moved by the effort ÷ distance moved by the load, in the same time
+= VR = $\dfrac{d_E}{d_L}$ | distance moved by the effort ÷ distance moved by the load, in the same time
 = η = output ÷ input = MA ÷ VR | multiply by 100 to get a percentage
-**Why η = MA ÷ VR:** η = (L × d_L) ÷ (E × d_E) = (L/E) ÷ (d_E/d_L) = MA ÷ VR.
+**Why η = MA ÷ VR:** $\eta = \dfrac{L \times d_L}{E \times d_E} = \dfrac{L}{E} \div \dfrac{d_E}{d_L}$ = MA ÷ VR.
 Ideal machine :: A machine with no friction and weightless parts. Its efficiency is 100%, so MA = VR.
 - In a real machine some work is wasted against **friction** and in lifting the **moving parts**. So η is less than 1 and **MA < VR**.
 - Friction changes MA and η. It does **not** change VR.
@@ -124,7 +124,7 @@ S: MA = 100 ÷ 20 = **5**, so E = 300 ÷ 5 = **60 N**
 E: A block and tackle has VR 5. It lifts a load of 1000 N with an effort of 250 N. Find its MA and its efficiency. How far must the effort move to lift the load by 2 m?
 S: MA = 1000 ÷ 250 = **4**
 S: η = 4 ÷ 5 = 0.8 = **80%**
-S: d_E = VR × d_L = 5 × 2 = **10 m**
+S: $d_E$ = VR × $d_L$ = 5 × 2 = **10 m**
 %% 1000/250 == 4; 4/5 == .8; 5*2 == 10
 
 E: A pulley system with 4 pulleys lifts 480 N with an effort of 150 N. Find the energy wasted when the load rises 1 m.

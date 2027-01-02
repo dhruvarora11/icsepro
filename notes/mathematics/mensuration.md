@@ -78,6 +78,7 @@ S: R = 5, r = 3. Volume = 22/7 × (25 − 9) × 21 = 66 × 16 = **1056 cm³**
 E: A solid sphere of radius 3 cm is put in a cylinder of radius 6 cm that has some water in it. The sphere is fully under water. By how much does the water rise?
 S: π × 6² × h = 4/3 × π × 3³, so 36h = 36 and h = **1 cm**
 %% (4/3*27)/36 == 1
+
 >> Keep π as a letter until the last step; it often cancels. Check whether you are given the radius or the **diameter**.
 
 Q3: A cylinder has radius 7 cm and height 10 cm. Find its total surface area and its volume. (π = 22/7)

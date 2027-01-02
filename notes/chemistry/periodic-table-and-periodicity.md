@@ -91,6 +91,7 @@ S: It is a non-metal (chlorine). It gains 1 electron, so its valency is 1. The f
 E: Arrange Na, Cl, Mg and S in increasing order of atomic size, and of ionisation potential.
 S: They are all in period 3: Na, Mg, S, Cl from left to right.
 S: Size: **Cl < S < Mg < Na**. Ionisation potential: **Na < Mg < S < Cl**.
+
 >> Read the question again: "increasing" or "decreasing"? Put the sign < or > between the symbols, and check the first and the last one.
 
 Q1: Name the element in period 3 and group 2.

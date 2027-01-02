@@ -70,6 +70,7 @@ S: Now: 100 × 900 = ₹90,000
 S: Later: 100 × 1,050 = ₹1,05,000. Rent: 100 × 20 × 3 = ₹6,000. Left: ₹99,000
 S: Storing brings **₹9,000** more.
 %% 100*900 == 90000; 100*1050 == 105000; 100*20*3 == 6000; 105000-6000-90000 == 9000
+
 !! **Bonded** warehouse: duty is not yet paid. **Public** warehouse: anyone may use it for rent.
 >> "How does a warehouse keep prices steady?" wants two halves: store when there is **plenty**, sell when there is **little**.
 

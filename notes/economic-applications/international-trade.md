@@ -45,6 +45,7 @@ S: It is **unfavourable**: a trade deficit of ₹150 crore.
 |---|---|---|---|
 | Balance of trade | yes | no | no |
 | Balance of payments | yes | yes | yes |
+
 !! Balance of trade counts **only goods**. Balance of payments counts **everything**.
 ## Free trade or protection
 Free trade :: Trade between countries without duties and limits.

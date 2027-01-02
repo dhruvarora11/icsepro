@@ -87,6 +87,7 @@ class Hypotenuse
 ```out
 Hypotenuse = 10.0
 ```
+
 >> Write the .0 in your answer when the method gives a double. 8 in place of 8.0 can lose the mark.
 
 Q2: Write the output: `Math.ceil(8.1) + Math.floor(8.9)`

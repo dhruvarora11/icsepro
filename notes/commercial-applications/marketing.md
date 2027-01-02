@@ -27,7 +27,7 @@ d.g 78 150 78 30
 d.g 138 150 138 30
 d.g 206 150 206 30
 d.g 266 150 266 30
-t 52 166 intro-;duction
+t 52 172 intro-;duction
 t 108 166 growth
 t 172 166 maturity
 t 236 166 decline
@@ -51,6 +51,7 @@ t 290 166 end
 E: A table costs ₹1,500 to make. The firm adds 20% profit. Find the price.
 S: Profit: 20% of 1,500 = ₹300. Price: **₹1,800**
 %% 1500*.2 == 300; 1500+300 == 1800
+
 Skimming :: Starting with a high price to take the "cream" of buyers who can pay it.
 Penetration pricing :: Starting with a low price to get a big share of the market quickly.
 **What decides a price?** Cost, demand, rivals, taxes, the aim of the firm, and the quality.

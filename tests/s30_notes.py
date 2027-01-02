@@ -36,7 +36,7 @@ def every(p,ck,subs,w,th):
     ck(f'{subs[0]} and the next: no errors',not er,er[:3]); b.close()
 
 def files(p,ck):
-    for f,a in (('notes.py',['--check']),('notes_java.py',[])):
+    for f,a in (('notes.py',['--check']),('notes_pdf.py',['--check']),('notes_java.py',[])):
         r=subprocess.run([sys.executable,str(HERE/f),*a],capture_output=True,text=True,encoding='utf-8',env={**os.environ,'PYTHONUTF8':'1'}); ck('files: '+f+' finds no problem',r.returncode==0,(r.stdout+r.stderr)[-900:])
 
 def look7(p,ck,w,h,th):
@@ -91,7 +91,7 @@ def ways(p,ck):
     g.evaluate('flt=0;go("list");render()'); g.wait_for_timeout(300); ck('checklist: one you added yourself has none',J('[...document.querySelectorAll(".ch")].filter(x=>x.textContent.includes("My own chapter")).every(x=>!x.querySelector(".chn,.chm"))'))
     g.locator('.chx').first.click(); g.wait_for_timeout(200); g.locator('.chm:visible').first.click(); ck('checklist: a tap on the chapter, then “Read the notes”, opens its notes',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Force' and J('cur')=='notes')
     g.evaluate('go("home")'); g.wait_for_timeout(400); t=J('NX.c'); g.click('#nxr'); ck('Do this next: “Read the notes” opens its chapter',until(g,'c=>(document.querySelector("#p-notes .nth1 h2")||{}).textContent==c&&!!document.querySelector(".nta1 .nts")',t),[J(TITLE),t])
-    g.evaluate('go("more")'); g.wait_for_timeout(300); g.locator('#p-more .mr',has_text='Notes').first.click(); ck('More has Notes',until(g,'()=>cur=="notes"&&!!document.querySelector(".ntls .mr")'))
+    g.evaluate('go("plan")'); g.wait_for_timeout(300); g.click('.dkp [data-p="plan"]+[data-p="notes"]'); ck('the Notes tab beside Planner opens Notes, and it is marked',g.evaluate('document.querySelector(".dkp .on").dataset.p')=='notes' and until(g,'()=>cur=="notes"&&!!document.querySelector(".ntls .mr")'))
     for q,want in (('notes on force','Force'),('read notes of sound','Sound'),('निबंध लेखन notes','निबंध लेखन')):
         search(g,1,q,False); r=g.inner_text('#dock [data-i="0"]'); ck('Ask: '+q,want in r,r); g.locator('#dock [data-i="0"]').click(); ck('Ask: '+q+' opens it',until(g,f'()=>{{const h=document.querySelector("#p-notes .nth1 h2");return !!h&&h.textContent=="{want}"}}'),J(TITLE))
     for q,w in (('physics notes','physics notes'),('notes','Notes'),('formula sheet','Notes')): r=J('q=>{const i=()=>{},o=ASK.read(q,{subs:SUBS,ch:Object.fromEntries(SUBS.map(s=>[s,SYL[s].split("|")]))});return o.id+" "+o.t}',q); ck('Ask understands: '+q,r=='tool notes',r)
@@ -107,7 +107,17 @@ def bad(p,ck):
     """when a file cannot be read, and on paper"""
     b,g,er=ctx(p,390,844,OUT); J=g.evaluate; off={'x':0}; g.route('**/notes/**',lambda r:r.abort() if off['x'] else r.continue_()); start(g,{**H1,'subs':['Physics']}); off['x']=1; g.evaluate('go("notes")'); ck('no internet: the page says so',until(g,'()=>document.getElementById("ntv").textContent.includes("could not load")')); off['x']=0; g.click('#ntag'); ck('no internet: Try again works',until(g,'()=>!!document.querySelector(".ntls .mr")'))
     off['x']=1; g.click('.ntls .mr:nth-child(3)'); ck('no internet: a chapter says so too',until(g,'()=>document.getElementById("ntv").textContent.includes("could not load")')); off['x']=0; g.click('#ntag'); ck('no internet: and opens later',until(g,'()=>!!document.querySelector(".nta1 .nts")') and J(TITLE)=='Machines'); ck('no internet: nothing else went wrong',not [e for e in er if 'ERR_FAILED' not in e],er)
-    op(g,'Physics','Force'); g.emulate_media(media='print'); ck('print: the answers are on the paper',J('[...document.querySelectorAll(".ntan")].every(e=>getComputedStyle(e).display=="block")')); ck('print: no buttons',J('[...document.querySelectorAll("#p-notes button")].every(e=>!e.getClientRects().length)'),J('[...document.querySelectorAll("#p-notes button")].filter(e=>e.getClientRects().length).map(e=>e.textContent)')); ck('print: black on white',J('getComputedStyle(document.querySelector(".nta1 .ntp")).color')=='rgb(0, 0, 0)'); b.close()
+    op(g,'Physics','Force'); g.emulate_media(media='print'); ck('print: the answers are on the paper',J('[...document.querySelectorAll(".ntan")].every(e=>getComputedStyle(e).display=="block")')); ck('print: no buttons',J('[...document.querySelectorAll("#p-notes button")].every(e=>!e.getClientRects().length)'),J('[...document.querySelectorAll("#p-notes button")].filter(e=>e.getClientRects().length).map(e=>e.textContent)')); ck('print: dark words on white',J('getComputedStyle(document.querySelector(".nta1 .ntp")).color')=='rgb(30, 27, 44)' and J('[...document.querySelectorAll("#p-notes,#p-notes .nta1")].every(e=>["rgba(0, 0, 0, 0)","rgb(255, 255, 255)"].includes(getComputedStyle(e).backgroundColor))')); b.close()
+
+def pdfs(p,ck):
+    """the button that opens a chapter as a PDF"""
+    IS='async u=>{const r=await fetch(u),b=new Uint8Array(await r.arrayBuffer());return [r.status,String.fromCharCode(...b.slice(0,5)),b.length]}'
+    for w,h,th in ((390,844,'dark'),(1280,860,'light')):
+        b,g,er=ctx(p,w,h,OUT,th); start(g,{**H1,'subs':['Physics','Hindi','Mathematics']}); op(g,'Physics','Force'); q=g.locator('#ntpd'); z=q.bounding_box(); ck(f'{w}: a chapter has the button Open as PDF, near the top',q.inner_text().strip()=='Open as PDF' and z['height']>=44 and z['y']<300,z)
+        ck(f'{w}: it is not the highlighted button',g.evaluate('()=>{const c=e=>getComputedStyle(e).backgroundColor,d=document.createElement("i");d.style.background="var(--ac)";document.body.append(d);const a=c(d);d.remove();return a!=c(document.getElementById("ntpd"))}'))
+        for s,c,f in (('Physics','Force','physics-force'),('Hindi',None,'hindi-'),('Mathematics',None,'mathematics-')):
+            op(g,s,c or g.evaluate('s=>S.ch[s][0]',s)); u=q.get_attribute('href'); r=g.evaluate(IS,u); ck(f'{w}: {s}: the link leads to a real PDF',u.startswith('notes/pdf/'+f) and r[0]==200 and r[1]=='%PDF-' and r[2]>20000,[u,r])
+        ck(f'{w}: it opens in a new tab, so the notes stay open',q.get_attribute('target')=='_blank' and q.get_attribute('rel')=='noopener'); ck(f'{w}: the PDF button: no errors',not er,er[:3]); b.close()
 
 def lists(p,ck):
     """six chapters of the two Applications subjects joined the checklist; five older ones are not in the 2027 syllabus"""
@@ -133,4 +143,4 @@ def two(p,ck):
     for b,g,er in V: ck('two devices: no errors',not er,er[:3]); b.close()
 
 if __name__=='__main__': main([(every,(['History & Civics','Geography'],390,'light')),(every,(['Mathematics','Physics'],390,'dark')),(every,(['Computer Applications','Chemistry'],360,'light')),(every,(['Biology','Hindi'],390,'light')),(every,(['Economics','Commercial Applications'],390,'light')),(every,(['English Language','English Literature','Economic Applications'],1280,'dark')),
-    (use,(390,)),(use,(1280,)),(ways,()),(wideway,()),(bad,()),(lists,()),(two,()),(files,()),(look7,(390,844,'light')),(look7,(360,740,'dark')),(look7,(768,1024,'light')),(look7,(1280,860,'dark'))])
+    (use,(390,)),(use,(1280,)),(ways,()),(wideway,()),(bad,()),(pdfs,()),(lists,()),(two,()),(files,()),(look7,(390,844,'light')),(look7,(360,740,'dark')),(look7,(768,1024,'light')),(look7,(1280,860,'dark'))])

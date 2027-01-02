@@ -97,6 +97,7 @@ E: A car of mass 800 kg speeds up from 10 m s⁻¹ to 20 m s⁻¹. How much work
 S: Work = gain in kinetic energy = ½ × 800 × (20² − 10²)
 S: = 400 × 300 = **1.2 × 10⁵ J**
 %% .5*800*(20**2-10**2) == 1.2e5
+
 >> Put everything in SI units first: g into kg, cm into m, km/h into m/s (multiply by 5/18).
 
 Q2: A man holds a 20 kg suitcase and waits for a bus for 10 minutes. How much work does he do against gravity? Give a reason.
