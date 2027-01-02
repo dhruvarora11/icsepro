@@ -67,10 +67,15 @@ Chennai is dry then: it is in the rain shadow of the Ghats, and the Bay branch r
 | **North-east monsoon** | Coromandel Coast (Tamil Nadu) | the winds cross the Bay of Bengal and pick up moisture |
 !! Chennai gets its rain in **October to December**, from the **north-east** (retreating) monsoon.
 ## Reading climate data
-| Station | J | F | M | A | M | J | J | A | S | O | N | D |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| °C | 24 | 25 | 27 | 29 | 30 | 29 | 27 | 27 | 27 | 28 | 27 | 25 |
-| cm | 0.2 | 0.2 | 0.3 | 0.5 | 1.5 | 48 | 62 | 34 | 26 | 6 | 1 | 0.2 |
+| Month | Jan | Feb | Mar | Apr | May | Jun |
+|---|---|---|---|---|---|---|
+| °C | 24 | 25 | 27 | 29 | 30 | 29 |
+| cm | 0.2 | 0.2 | 0.3 | 0.5 | 1.5 | 48 |
+
+| Month | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|
+| °C | 27 | 27 | 27 | 28 | 27 | 25 |
+| cm | 62 | 34 | 26 | 6 | 1 | 0.2 |
 = Annual range of temperature = highest month − lowest month
 = Annual rainfall = sum of all twelve months
 - Range: 30 − 24 = **6 °C**. This is small, so the place is on the **coast**.

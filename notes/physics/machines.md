@@ -45,11 +45,17 @@ t 174 180 E
 a.r 280 152 280 184 L
 t 66 184 F
 ```
-| Class | In the middle | MA | Examples | In the body |
-|---|---|---|---|---|
-| First | fulcrum | more than, equal to or less than 1 | seesaw, scissors, crowbar, pliers, beam balance | nodding of the head |
-| Second | load | always **more than 1** | nutcracker, wheelbarrow, bottle opener, paper cutter | raising the body on the toes |
-| Third | effort | always **less than 1** | fire tongs, forearm with a load, knife, fishing rod, spade | raising a load with the forearm |
+| Class | In the middle | MA |
+|---|---|---|
+| First | fulcrum | more than, equal to or less than 1 |
+| Second | load | always **more than 1** |
+| Third | effort | always **less than 1** |
+
+| Class | Examples | In the body |
+|---|---|---|
+| First | seesaw, scissors, crowbar, pliers, beam balance | nodding of the head |
+| Second | nutcracker, wheelbarrow, bottle opener, paper cutter | raising the body on the toes |
+| Third | fire tongs, forearm with a load, knife, fishing rod, spade | raising a load with the forearm |
 
 !! To remember what is in the middle: 1, 2, 3 is **F, L, E**.
 Scissors for cutting cloth have long blades and short handles: MA < 1, but the blades move further. Shears for cutting metal have short blades and long handles: MA > 1.

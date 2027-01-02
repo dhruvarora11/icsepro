@@ -3,9 +3,10 @@
 ## Blood
 Plasma :: The pale yellow liquid part of blood. It is about 90% water, with proteins, glucose, salts, hormones and waste.
 Serum :: Plasma from which fibrinogen has been removed by clotting.
-| | Red blood cells (erythrocytes) | White blood cells (leucocytes) | Platelets (thrombocytes) |
+Red blood cells are **erythrocytes**, white blood cells are **leucocytes**, platelets are **thrombocytes**.
+| | Red cells | White cells | Platelets |
 |---|---|---|---|
-| Shape | round, hollow on both sides (biconcave) | no fixed shape | tiny pieces of cells |
+| Shape | round, biconcave | no fixed shape | tiny pieces of cells |
 | Nucleus | **none** when mature | yes | none |
 | Number in 1 mm³ | about 5 million | 5,000 to 8,000 | 2 to 4 lakh |
 | Life | about 120 days | days to weeks | 3 to 5 days |
@@ -81,11 +82,12 @@ Chordae tendineae hold the flaps of the valves, so that they do not turn inside 
 Double circulation :: The blood passes through the heart twice in one full round: once for the lungs (pulmonary) and once for the body (systemic).
 Systole :: The contraction of a part of the heart.
 Diastole :: The relaxing of a part of the heart.
-| | Atria | Tricuspid and bicuspid | Ventricles | Semilunar valves |
-|---|---|---|---|---|
-| Atrial systole | contract | open | relax and fill | closed |
-| Ventricular systole | relax | **close (LUBB)** | contract | open |
-| Ventricular diastole | fill | open | relax | **close (DUP)** |
+| | Atrial systole | Ventricular systole | Ventricular diastole |
+|---|---|---|---|
+| Atria | contract | relax | fill |
+| Tricuspid, bicuspid valves | open | **close (LUBB)** | open |
+| Ventricles | fill | contract | relax |
+| Semilunar valves | closed | open | **close (DUP)** |
 The heart beats about **72 times a minute**. One beat takes about 0.8 s. The beat starts at the **SA node**, the pacemaker.
 %% 60/72 ~= .83
 **Blood pressure** is the push of blood on the walls of arteries. Normal: **120/80 mm of mercury** (systolic/diastolic). It is measured with a sphygmomanometer. High blood pressure is hypertension.

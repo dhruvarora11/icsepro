@@ -19,11 +19,11 @@ Radioactivity :: The spontaneous breaking up of a nucleus, with alpha or beta pa
 ## Alpha, beta and gamma
 | | Alpha (α) | Beta (β) | Gamma (γ) |
 |---|---|---|---|
-| What it is | helium nucleus, $^{4}_{2}He$ | fast electron from the nucleus, $^{0}_{-1}e$ | electromagnetic wave |
+| What it is | helium nucleus $^{4}_{2}He$ | fast electron $^{0}_{-1}e$ from the nucleus | wave, like X-rays |
 | Charge | +2 | −1 | 0 |
-| Speed | about 10⁷ m s⁻¹ | up to about 0.9 of the speed of light | 3 × 10⁸ m s⁻¹ |
+| Speed (m s⁻¹) | about 10⁷ | up to 0.9 of light | 3 × 10⁸ |
 | Ionising power | **greatest** | less | least |
-| Penetrating power | least: stopped by paper or skin | stopped by a few mm of aluminium | **greatest**: needs thick lead |
+| Goes through | least: paper stops it | a few mm of metal (aluminium) stop it | **greatest**: needs thick lead |
 | In an electric field | bends to the negative plate | bends more, to the positive plate | not bent |
 
 ```draw 320 190 Paths of alpha, beta and gamma in an electric field

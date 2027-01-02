@@ -68,14 +68,15 @@ Reeling :: Winding the thread off the cocoons after they are put in hot water.
 Raw materials: **iron ore, coking coal, limestone, manganese**.
 => ore, coke and limestone in the blast furnace | pig iron | carbon is removed | manganese is added | steel
 Mini steel plant :: A small plant that melts scrap iron in an electric furnace. It is cheap to build, needs no coal and pollutes less.
-| | Tata Steel | Rourkela | Visakhapatnam |
+| | Tata Steel | Rourkela | Vizag |
 |---|---|---|---|
-| Place | Jamshedpur, Jharkhand | Odisha | Andhra Pradesh, **on the coast** |
+| Place | Jharkhand | Odisha | Andhra Pradesh, **coast** |
 | Sector | **private**, 1907 | public, with **German** help | public |
-| Iron ore | Noamundi, Gurumahisani | Bonai, Keonjhar | Bailadila |
+| Iron ore | Noamundi | Bonai, Keonjhar | Bailadila |
 | Coal | Jharia | Jharia, Talcher | Talcher, and from abroad |
-| Water | Subarnarekha, Kharkai | Brahmani, Sankh | Yeleru canal |
-| Port | Kolkata | Kolkata, Paradip | Visakhapatnam |
+| Water | Kharkai river | Brahmani | Yeleru canal |
+| Port | Kolkata | Paradip | its own |
+"Vizag" is the short name of Visakhapatnam. Tata Steel also uses the Subarnarekha river and the ore of Gurumahisani.
 !! Visakhapatnam is the **first steel plant on the coast**. It can sell abroad and bring in coal easily.
 ```draw 320 262 The three steel plants and what they need
 p.g M35.2 294.2C36.4 289.9 36.4 274.5 42.4 268.5C48.4 262.5 62.4 261.7 71.2 258.2C80 254.8 87.2 254 95.2 248C103.2 242 110 232.1 119.2 222.3C128.4 212.4 142.4 197.5 150.4 188.9C158.4 180.3 159.6 176.1 167.2 170.9C174.8 165.8 189.6 162.8 196 158.1C202.4 153.4 202.8 148.2 205.6 142.7C208.4 137.1 208 128.1 212.8 124.7C217.6 121.3 227.2 123 234.4 122.1C241.6 121.3 252.4 120 256 119.6
