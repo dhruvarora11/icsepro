@@ -18,10 +18,10 @@ s.r 4 90 classes
 ```
 ## Access specifiers
 Access specifier :: A word that says from where a member can be used: private, protected or public.
-| Specifier | Same class | Same package | Subclass in another package | Everywhere |
+| Word | Its class | Its package | Subclass outside | All |
 |---|---|---|---|---|
 | **private** | yes | no | no | no |
-| default (no word) | yes | yes | no | no |
+| (no word) | yes | yes | no | no |
 | **protected** | yes | yes | yes | no |
 | **public** | yes | yes | yes | yes |
 !! From the strictest to the most open: **private, default, protected, public**.

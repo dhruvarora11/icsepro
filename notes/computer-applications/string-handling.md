@@ -10,26 +10,26 @@ The letters are numbered from **0**. The last one has index length() − 1.
 A String cannot be changed (it is **immutable**). A method gives a **new** String: write `s = s.trim();` to keep it.
 ## The methods
 In the examples s = "COMPUTER".
-| Method | Gives | Example | Answer |
-|---|---|---|---|
-| length() | int | s.length() | 8 |
-| charAt(i) | char | s.charAt(2) | M |
-| indexOf(ch) | int: first place | s.indexOf('T') | 5 |
-| lastIndexOf(ch) | int: last place | "BANANA".lastIndexOf('A') | 5 |
-| substring(i) | String, from i to the end | s.substring(3) | PUTER |
-| substring(i, j) | String, from i to **j − 1** | s.substring(1, 4) | OMP |
-| toUpperCase() | String | "icse".toUpperCase() | ICSE |
-| toLowerCase() | String | s.toLowerCase() | computer |
-| trim() | String without spaces at the ends | " hi ".trim() | hi |
-| concat(t) | String, joined | "sun".concat("set") | sunset |
-| replace(a, b) | String | "level".replace('e', 'o') | lovol |
-| equals(t) | boolean | "A".equals("a") | false |
-| equalsIgnoreCase(t) | boolean | "A".equalsIgnoreCase("a") | true |
-| compareTo(t) | int | "CAT".compareTo("CUT") | −20 |
-| compareToIgnoreCase(t) | int | "a".compareToIgnoreCase("B") | −1 |
-| startsWith(t) | boolean | s.startsWith("COM") | true |
-| endsWith(t) | boolean | s.endsWith("ER") | true |
-| String.valueOf(n) | String | String.valueOf(25) | "25" |
+| Method | Gives | Example |
+|---|---|---|
+| length() | int | s.length() is 8 |
+| charAt(i) | char | s.charAt(2) is M |
+| indexOf(ch) | int | first place: 'T' gives 5 |
+| lastIndexOf(ch) | int | last place: 'A' in BANANA gives 5 |
+| substring(i) | String | from i to the end: 3 gives PUTER |
+| substring(i, j) | String | from i to **j − 1**: (1, 4) gives OMP |
+| toUpperCase() | String | icse becomes ICSE |
+| toLowerCase() | String | COMPUTER becomes computer |
+| trim() | String | takes away the spaces at both ends |
+| concat(t) | String | sun with set gives sunset |
+| replace(a, b) | String | level, 'e' to 'o', gives lovol |
+| equals(t) | boolean | A and a: false |
+| equalsIgnoreCase(t) | boolean | A and a: true |
+| compareTo(t) | int | CAT with CUT gives −20 |
+| compareToIgnoreCase(t) | int | a with B gives −1 |
+| startsWith(t) | boolean | COMPUTER with COM: true |
+| endsWith(t) | boolean | COMPUTER with ER: true |
+| String.valueOf(n) | String | the number 25 becomes the word 25 |
 %% 65-85 == -20
 indexOf and lastIndexOf give **−1** if the letter is not there.
 !! `substring(i, j)` stops **before** j. It has j − i letters.

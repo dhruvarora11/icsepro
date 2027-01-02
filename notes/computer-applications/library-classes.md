@@ -27,12 +27,12 @@ System.out.println(a + b);
 50
 ```
 ## From words to numbers
-| Method | Gives | Example | Answer |
-|---|---|---|---|
-| Integer.parseInt(s) | int | Integer.parseInt("45") | 45 |
-| Long.parseLong(s) | long | Long.parseLong("9000") | 9000 |
-| Float.parseFloat(s) | float | Float.parseFloat("2.5") | 2.5 |
-| Double.parseDouble(s) | double | Double.parseDouble("7") | 7.0 |
+| Method | Gives | Example |
+|---|---|---|
+| Integer.parseInt(s) | int | "45" gives 45 |
+| Long.parseLong(s) | long | "9000" gives 9000 |
+| Float.parseFloat(s) | float | "2.5" gives 2.5 |
+| Double.parseDouble(s) | double | "7" gives 7.0 |
 ```java
 String a = "12", b = "30";
 System.out.println(a + b);
