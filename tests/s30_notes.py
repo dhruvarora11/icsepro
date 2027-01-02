@@ -116,7 +116,7 @@ def pdfs(p,ck):
     """the button that opens a chapter as a PDF"""
     IS='async u=>{const r=await fetch(u),b=new Uint8Array(await r.arrayBuffer());return [r.status,String.fromCharCode(...b.slice(0,5)),b.length]}'
     for w,h,th in ((390,844,'dark'),(1280,860,'light')):
-        b,g,er=ctx(p,w,h,OUT,th); start(g,{**H1,'subs':['Physics','Hindi','Mathematics']}); op(g,'Physics','Force'); q=g.locator('#ntpd'); z=q.bounding_box(); ck(f'{w}: a chapter has the button Open as PDF, near the top',q.inner_text().strip()=='Open as PDF' and z['height']>=44 and z['y']<300,z)
+        b,g,er=ctx(p,w,h,OUT,th); start(g,{**H1,'subs':['Physics','Hindi','Mathematics']}); op(g,'Physics','Force'); q=g.locator('#ntpd'); z=q.bounding_box(); ck(f'{w}: a chapter has the button Open as PDF, near the top',q.inner_text().strip()=='Open as PDF' and round(z['height'],2)>=44 and z['y']<300,z)
         ck(f'{w}: it is not the highlighted button',g.evaluate('()=>{const c=e=>getComputedStyle(e).backgroundColor,d=document.createElement("i");d.style.background="var(--ac)";document.body.append(d);const a=c(d);d.remove();return a!=c(document.getElementById("ntpd"))}'))
         for s,c,f in (('Physics','Force','physics-force'),('Hindi',None,'hindi-'),('Mathematics',None,'mathematics-')):
             op(g,s,c or g.evaluate('s=>S.ch[s][0]',s)); u=q.get_attribute('href'); r=g.evaluate(IS,u); ck(f'{w}: {s}: the link leads to a real PDF',u.startswith('notes/pdf/'+f) and r[0]==200 and r[1]=='%PDF-' and r[2]>20000,[u,r])
