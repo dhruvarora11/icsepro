@@ -103,7 +103,7 @@ def check(f,t,s,c):
         if '—' in l or re.search(r'\s–\s|\w– ',l): bad(f,f'line {k}: a long dash')
         if re.search(r'\b(TODO|TBD|lorem|XXX)\b',l): bad(f,f'line {k}: not finished')
         if l.startswith('~ '): equation(f,l[2:])
-        if l.startswith('%%'): sums(f,l[2:])
+        if l.startswith('%%') and not l.startswith('%% in:'): sums(f,l[2:])
         if re.match(r'(#[^# ]|##[^# ]|Q\d+ |Q: |E |A:\S|!!\S|=\S(?!>)|%% *$)',l) and not l.startswith('=>'): bad(f,f'line {k}: mark not written properly: {l[:40]}')
         if l.startswith('=> ') and ' | ' not in l: bad(f,f'line {k}: a flow needs steps with | between them')
         if l.startswith('>') and not re.match(r'>{1,2} ',l): bad(f,f'line {k}: {l[:30]}')
